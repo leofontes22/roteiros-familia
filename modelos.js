@@ -250,6 +250,11 @@ window.TEM_MODELOS=[
 "arquivo": "modelos/retificacao-de-registro-civil-grafia-naturalidade-ou-nome-da-genitora.docx"
 },
 {
+"grupo": "Registro civil",
+"nome": "Retirada do sobrenome paterno por abandono",
+"arquivo": "modelos/retirada-do-sobrenome-paterno-por-abandono.docx"
+},
+{
 "grupo": "Alvarás",
 "nome": "Alvará para escritura de imóvel quitado de pessoa curatelada",
 "arquivo": "modelos/alvara-para-escritura-de-imovel-quitado-de-pessoa-curatelada.docx"

@@ -78,7 +78,7 @@ input{font:inherit;color:inherit;width:100%;max-width:560px;min-height:46px;padd
 </div></div>
 </div>
 <div id="toast" role="status" hidden></div>
-<script src="modelos.js?v=af3ae73e"></script>
+<script src="modelos.js?v=d094f6f9"></script>
 <script>
 {
 /* zip aberto sem extrair: avisa em vez de falhar em silêncio */
@@ -86,7 +86,7 @@ if(!window.TEM_MODELOS)document.getElementById("falta").hidden=false;
 const MODELOS=window.TEM_MODELOS||[];
 const $=i=>document.getElementById(i);
 /* Para trocar ou incluir uma ferramenta: nome da aba (#...), arquivo e título */
-const FERRAMENTAS={documentos:["documentos.html?v=a75130a9","Documentos por ação"],orientacoes:["orientacoes.html?v=42b54fed","Orientações para o assistido"],correcao:["correcao.html?v=c0d2be4c","Correção de peças"],atendimento:["atendimento.html?v=3588e2a2","Roteiro de atendimento"],defesa:["defesa.html?v=e066d045","Roteiro de defesa"],calculadora:["calculadora.html?v=92f94dd7","Calculadora do débito de alimentos"],manifestacoes:["manifestacoes.html?v=2c1448d5","Manifestações rápidas"]};
+const FERRAMENTAS={documentos:["documentos.html?v=a75130a9","Documentos por ação"],orientacoes:["orientacoes.html?v=42b54fed","Orientações para o assistido"],correcao:["correcao.html?v=2ad16b85","Correção de peças"],atendimento:["atendimento.html?v=97647a9e","Roteiro de atendimento"],defesa:["defesa.html?v=e066d045","Roteiro de defesa"],calculadora:["calculadora.html?v=92f94dd7","Calculadora do débito de alimentos"],manifestacoes:["manifestacoes.html?v=2c1448d5","Manifestações rápidas"]};
 const BASE="";  // no zip, os arquivos ficam na pasta "arquivos/"
 const quadros={};
 let tt;const toast=t=>{$("toast").textContent=t;$("toast").hidden=false;clearTimeout(tt);tt=setTimeout(()=>$("toast").hidden=true,5000)};
@@ -131,7 +131,7 @@ function lista(){
   const t=sem($("busca").value).split(/\s+/).filter(Boolean),ac=MODELOS.filter(m=>{const x=sem(m.grupo+" "+m.nome);return t.every(p=>x.includes(p))});
   $("grupos").replaceChildren(...[...new Set(ac.map(m=>m.grupo))].map(g=>{
     const s=document.createElement("section"),h=document.createElement("h2"),l=document.createElement("div");s.className="grupo";h.textContent=g;l.className="lista";
-    for(const m of ac.filter(m=>m.grupo==g)){const a=document.createElement("a");a.href=BASE+m.arquivo+"?v=af3ae73e";a.download=m.nome+".docx";a.textContent=m.nome;l.append(a)}
+    for(const m of ac.filter(m=>m.grupo==g)){const a=document.createElement("a");a.href=BASE+m.arquivo+"?v=d094f6f9";a.download=m.nome+".docx";a.textContent=m.nome;l.append(a)}
     s.append(h,l);return s}));
   $("achou").textContent=t.length?(ac.length?ac.length+(ac.length==1?" modelo encontrado":" modelos encontrados"):"Nenhum modelo com esse nome. Tente uma palavra só."):MODELOS.length+" arquivos";
 }
