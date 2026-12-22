@@ -25,6 +25,7 @@ h2{color:var(--ta);font-size:22px;line-height:1.2;margin:0 0 14px}
 p{margin:0 0 10px;max-width:68ch}.mut{color:var(--mut);font-size:14px}
 .portas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:26px 0 44px;border-radius:8px;overflow:hidden}
 .portas a{display:flex;flex-direction:column;min-height:190px;padding:clamp(18px,2.6vw,30px);color:#fff;text-decoration:none;background:var(--c)}
+.portas .larga{grid-column:1/-1;min-height:0}.portas .larga span{max-width:none}
 .portas a:hover b{text-decoration:underline;text-underline-offset:5px}
 .portas a:focus-visible{outline:3px solid #fff;outline-offset:-7px}
 .portas b{font-size:clamp(22px,2.8vw,31px);line-height:1.12;font-weight:800;letter-spacing:-.01em;margin-bottom:10px}
@@ -42,13 +43,14 @@ input{font:inherit;color:inherit;width:100%;max-width:560px;min-height:46px;padd
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:6px;z-index:9;max-width:92vw;width:max-content}
 @media(max-width:760px){.portas,.lista{grid-template-columns:minmax(0,1fr)}.portas a{min-height:0}ol{grid-template-columns:minmax(0,1fr);gap:12px}}
 </style></head><body>
-<nav aria-label="Ferramentas"><a href="#inicio">Início</a><a href="#atendimento">Atendimento</a><a href="#defesa">Defesa</a><a href="#manifestacoes">Manifestações</a><a href="#modelos">Modelos</a></nav>
+<nav aria-label="Ferramentas"><a href="#inicio">Início</a><a href="#documentos">Documentos</a><a href="#atendimento">Atendimento</a><a href="#defesa">Defesa</a><a href="#manifestacoes">Manifestações</a><a href="#modelos">Modelos</a></nav>
 <div id="palco">
 <div class="tela" id="t-inicio"><div class="wrap">
 <div class="falta" id="falta" role="alert" hidden><b>O site está incompleto.</b> Extraia o zip inteiro e abra o ABRIR AQUI de dentro da pasta extraída, ao lado da pasta “arquivos”.</div>
 <h1>O que a pessoa atendida precisa?</h1>
 <p>Escolha uma opção para abrir a ferramenta certa. Você pode trocar de aba no alto sem perder o que preencheu.</p>
 <div class="portas">
+<a class="larga" href="#documentos" style="--c:#1d5874"><b>Ver os documentos da ação</b><span>Marque o que falta e imprima a folha com o local de cada documento. Serve já no cadastro.</span><i>Documentos por ação</i></a>
 <a href="#atendimento" style="--c:#2f497c"><b>Entrar com uma ação</b><span>Perguntas por tipo de ação, para nada ficar de fora. Gera o texto para o SOLAR e a petição inicial em Word.</span><i>Roteiro de atendimento</i></a>
 <a href="#defesa" style="--c:#28753f"><b>Se defender de uma ação</b><span>Calcula o prazo, passa pelas alegações uma a uma, lista os documentos e gera a contestação em Word.</span><i>Roteiro de defesa</i></a>
 <a href="#manifestacoes" style="--c:#1c6a66"><b>Dar andamento a um processo</b><span>Endereço, débito, quitação, parcelamento, DNA, desistência e outros assuntos. Baixa a peça em Word.</span><i>Manifestações rápidas</i></a>
@@ -56,7 +58,7 @@ input{font:inherit;color:inherit;width:100%;max-width:560px;min-height:46px;padd
 </div>
 <h2>Onde cada ferramenta entra no caminho do caso</h2>
 <ol>
-<li><b>Cadastro</b>Dados pessoais e abertura da tarefa, no SOLAR.</li>
+<li><b>Cadastro</b>Dados pessoais e tarefa, no SOLAR. Folha com os documentos que faltam.</li>
 <li><b>Atendimento</b>Roteiro de atendimento ou de defesa. O texto vai para o SOLAR.</li>
 <li><b>Elaboração</b>Modelo em Word, ou manifestação feita na hora.</li>
 <li><b>Correção</b>Conferir campos em amarelo, valores e citações.</li>
@@ -81,7 +83,7 @@ if(!window.TEM_MODELOS)document.getElementById("falta").hidden=false;
 const MODELOS=window.TEM_MODELOS||[];
 const $=i=>document.getElementById(i);
 /* Para trocar ou incluir uma ferramenta: nome da aba (#...), arquivo e título */
-const FERRAMENTAS={atendimento:["atendimento.html","Roteiro de atendimento"],defesa:["defesa.html","Roteiro de defesa"],manifestacoes:["manifestacoes.html","Manifestações rápidas"]};
+const FERRAMENTAS={documentos:["documentos.html","Documentos por ação"],atendimento:["atendimento.html","Roteiro de atendimento"],defesa:["defesa.html","Roteiro de defesa"],manifestacoes:["manifestacoes.html","Manifestações rápidas"]};
 const BASE="";  // no zip, os arquivos ficam na pasta "arquivos/"
 const quadros={};
 let tt;const toast=t=>{$("toast").textContent=t;$("toast").hidden=false;clearTimeout(tt);tt=setTimeout(()=>$("toast").hidden=true,5000)};
