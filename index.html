@@ -83,7 +83,7 @@ if(!window.TEM_MODELOS)document.getElementById("falta").hidden=false;
 const MODELOS=window.TEM_MODELOS||[];
 const $=i=>document.getElementById(i);
 /* Para trocar ou incluir uma ferramenta: nome da aba (#...), arquivo e título */
-const FERRAMENTAS={documentos:["documentos.html?v=2a82f967","Documentos por ação"],atendimento:["atendimento.html?v=a8a59b3b","Roteiro de atendimento"],defesa:["defesa.html?v=fc1e0d2d","Roteiro de defesa"],manifestacoes:["manifestacoes.html?v=fecfc322","Manifestações rápidas"]};
+const FERRAMENTAS={documentos:["documentos.html?v=a75130a9","Documentos por ação"],atendimento:["atendimento.html?v=bdc2777f","Roteiro de atendimento"],defesa:["defesa.html?v=fc1e0d2d","Roteiro de defesa"],manifestacoes:["manifestacoes.html?v=fecfc322","Manifestações rápidas"]};
 const BASE="";  // no zip, os arquivos ficam na pasta "arquivos/"
 const quadros={};
 let tt;const toast=t=>{$("toast").textContent=t;$("toast").hidden=false;clearTimeout(tt);tt=setTimeout(()=>$("toast").hidden=true,5000)};
