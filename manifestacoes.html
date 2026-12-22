@@ -547,6 +547,7 @@ function montar(S,modelo){
  hab(){h("DA HABILITAÇÃO DA DEFENSORIA PÚBLICA");
   p("Inicialmente, ",A," procurou a Defensoria Pública do Estado da Paraíba por não ter condições de pagar advogado particular sem prejuízo do próprio sustento e do de sua família, conforme declaração anexa.");
   p("A habilitação é necessária para o acesso às peças do processo e para a regular representação da parte, observadas as prerrogativas de intimação pessoal e de prazo em dobro (art. 186 do CPC e art. 128, I, da Lei Complementar nº 80/94).");
+  if(f.hpra||modelo)p((modelo?N(lac("hpra","Se houver prazo em curso:"))+" ":"")+"A contagem em dobro alcança o prazo inteiro, desde a data em que ele começou a correr, e não apenas os dias que restavam na habilitação. Assim decidiu a Terceira Turma do Superior Tribunal de Justiça, em ação de alimentos na qual a Defensoria Pública se habilitou no curso do prazo recursal (REsp 2.239.659/PR, Rel. Min. Nancy Andrighi, julgado em 18/08/2026, DJEN 02/09/2026).");
   pd(N("A HABILITAÇÃO DA DEFENSORIA PÚBLICA")+" do Estado da Paraíba nestes autos, com vista pelo prazo legal"+(f.hpra?" e a devolução do prazo em curso, por não ter sido possível, até aqui, o acesso às peças":""));
   if(f.hgra||modelo)pd("a concessão da "+N("GRATUIDADE DA JUSTIÇA")+", nos termos dos arts. 98 e 99 do CPC");
   docs.push("Declaração de hipossuficiência assinada","Comprovante de renda da casa","Documento com foto e comprovante de residência","Cópia da intimação ou do mandado recebido");
@@ -581,7 +582,9 @@ function montar(S,modelo){
   if(d.length)p("Para a pesquisa, informa os seguintes dados ",dB,": ",d.join("; "),".");else al.push("Sem CPF, nome da mãe ou data de nascimento, a pesquisa de endereço costuma não dar resultado. Pergunte se a pessoa tem algum desses dados.");
   pd("a "+N("CONSULTA AOS SISTEMAS SIEL, INFOSEG, SISBAJUD, RENAJUD E INFOJUD")+", para a localização do endereço e do telefone "+dB);
   pd("se a consulta não der resultado, a expedição de ofícios ao INSS, à concessionária de energia elétrica e às operadoras de telefonia, para o mesmo fim");
-  pd("localizado o endereço, a imediata expedição de mandado de "+at)},
+  pd("localizado o endereço, a imediata expedição de mandado de "+at);
+  if(modelo||f.nfim=="cit"){pd((modelo?N(lac("nfim","Se a outra parte ainda não foi citada:"))+" ":"")+"de forma subsidiária, se as pesquisas e os ofícios não derem resultado, a "+N("CITAÇÃO POR EDITAL")+" (arts. 256, II e § 3º, e 257 do CPC), com a nomeação de curador especial em caso de revelia (art. 72, II, do CPC)");
+   al.push("O edital é subsidiário e só serve para quem ainda não foi citado. Se a parte já foi citada, escolha “intimação”.")}},
  dna(){h("DO EXAME DE DNA");const t=f.xti;
   if(!t){p(Am," informa: ",lac("xti","resultado do laudo ou motivo da nova data"),".");return}
   if(t=="pos"){p(Am," tomou ciência do laudo de exame de DNA (ID. ",v("xid"),"), que concluiu pela existência do vínculo biológico, e informa que ",N("NÃO TEM NADA A OPOR")," ao resultado.");
@@ -701,8 +704,8 @@ function montar(S,modelo){
    const s=tabela(true);p("Desse modo, conforme os comprovantes anexos, ",A," está com o débito cobrado nestes autos ",N("TOTALMENTE QUITADO"),".");
    if(s>0)al.push("Pela tabela ainda faltam "+reais(s)+". Não use a quitação antes de resolver essa diferença.");
    pd("a juntada dos comprovantes anexos e a intimação "+dB+" para se manifestar sobre eles");docs.push("Comprovantes de todos os pagamentos, com data e valor legíveis")}
-  else{p(Am," informa que recebeu integralmente o débito cobrado nestes autos, relativo a ",v("qper","período"),", e dá ",N("PLENA QUITAÇÃO")," desses valores. A quitação não alcança as parcelas que vencerem depois.");
-   docs.push("Assinatura da pessoa atendida na peça");al.push("Confirme se o dinheiro foi mesmo recebido. Se a pessoa só quer parar de cobrar, não é quitação: a pensão da criança não pode ser renunciada (art. 1.707 do Código Civil).")}
+  else{p(Am," informa que recebeu integralmente o débito cobrado nestes autos, relativo a ",v("qper","período"),", e dá ",N("PLENA QUITAÇÃO")," desses valores. A quitação não alcança as parcelas que vencerem depois. A assinatura desta quitação foi colhida presencialmente, na sede da Defensoria Pública.");
+   docs.push("Assinatura da pessoa atendida na peça, colhida na Defensoria");al.push("Os juízes exigem a quitação assinada presencialmente na Defensoria. Se o atendimento foi à distância, marque a vinda da pessoa antes de protocolar.");al.push("Confirme se o dinheiro foi mesmo recebido. Se a pessoa só quer parar de cobrar, não é quitação: a pensão da criança não pode ser renunciada (art. 1.707 do Código Civil).")}
   if(!f.qpri)lac("qpri");
   if(f.qpri=="m")pd("a suspensão imediata da ordem de prisão, com a expedição de "+N("CONTRAMANDADO DE PRISÃO")+" (art. 528, § 6º, do CPC)");
   if(f.qpri=="p"){pd("a suspensão imediata da ordem de prisão, com a expedição urgente de "+N("ALVARÁ DE SOLTURA")+" (art. 528, § 6º, do CPC)");al.push("Pessoa presa: avise a defensora agora e protocole como urgente.")}
