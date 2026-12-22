@@ -624,8 +624,8 @@ function montar(S,modelo){
   let tot,parcial=false;const cal=f.dcal=="cal"?S.cal:null;
   if(f.dcal=="pla"){tot=din("dtot","total da planilha");p("O demonstrativo de cálculo anexo abrange o período de ",v("dper","período")," e aponta o débito atualizado de ",N(tot),".");docs.push("Demonstrativo da calculadora");}
   else if(f.dcal=="cal"){if(!cal){tot=LAC+"total da calculadora"+LSEP+"dcal"+LFIM;p(LAC+"abra a Calculadora do débito, faça a conta e use “Levar para a manifestação”"+LSEP+"dcal"+LFIM);al.push("Ainda não há conta trazida da Calculadora do débito.")}
-   else{corpo.push({t:"tab",cab:cal.cab,r:cal.grupos[0].r});p(cal.legenda);parcial=cal.parcial;tot=reaisExt(cal.total);
-    if(cal.multa||cal.hon)p("Ao saldo da tabela somam-se "+[cal.multa?"a multa de 10%, de "+reais(cal.multa):"",cal.hon?"os honorários de 10%, de "+reais(cal.hon):""].filter(Boolean).join(", e ")+" (art. 523, § 1º, do CPC).");
+   else{corpo.push({t:"tab",cab:cal.cab,r:cal.grupos[0].r,plan:cal.plan});if(!cal.plan)p(cal.legenda);parcial=cal.parcial;tot=reaisExt(cal.total);
+    if(cal.multa||cal.hon)p((cal.plan?"O total já inclui ":"Ao saldo da tabela somam-se ")+[cal.multa?"a multa de 10%, de "+reais(cal.multa):"",cal.hon?"os honorários de 10%, de "+reais(cal.hon):""].filter(Boolean).join(", e ")+" (art. 523, § 1º, do CPC).");
     p("Desse modo, o débito alimentar, relativo ao período de "+cal.per+" e atualizado até "+cal.ate+", soma ",N(tot),", sem prejuízo da atualização posterior e das parcelas que vencerem.");docs.push("Demonstrativo da Calculadora do débito");
     if(cal.rito!=f.rito&&f.rito)al.push("A conta foi feita para o rito da "+(cal.rito=="pri"?"prisão":"penhora")+". Refaça na Calculadora para o rito escolhido aqui.");
     if(cal.fora)al.push("Parcelas antigas, de "+reais(cal.fora)+", não cabem no rito da prisão e ficaram fora desta peça. Cobre pelo rito da penhora.");
@@ -782,6 +782,44 @@ function pedacos(s){const o=[];let n=false,b="",i=false;const sai=()=>{if(b)o.pu
  sai();return o}
 const emTexto=bl=>bl.map(b=>b.t=="tab"?[b.cab||["PERÍODO","VALOR DEVIDO","VALOR PAGO","SALDO"],...b.r].map(r=>r.map(c=>pedacos(c).map(p=>p.x).join("")).join("\t")).join("\n"):b.t=="lin"?b.r.map(c=>pedacos(c).map(p=>p.x).join("")).join("\n"):pedacos(b.x).map(p=>p.x).join("")).join("\n\n");
 
+/* >>> planilha.js: cópia; editar em calculadora-debito/fonte */
+/* PLANILHA EM FIGURA: desenha o demonstrativo da calculadora como imagem, para entrar na peça como a página do PDF colada.
+   Usada na Calculadora e nas Manifestações rápidas (aplicar.py copia). D = {inf:[[rótulo,texto]], gr:[{t,cab,w,al,r,res,tot}], geral}
+   w = largura das colunas em partes de 100; al = alinhamento (e, c, d); devolve [{src,w,h}], uma figura por página da peça. */
+const VERDE="#1d6b3a",CLARO="#e6f4ea",LARG=720;
+function planFigs(D,max=1010){const E=2.5,FO='"Segoe UI",Roboto,Carlito,Arial,sans-serif',m=document.createElement("canvas").getContext("2d");
+ const fonte=(c,n,t)=>c.font=(n?"bold ":"")+t+"px "+FO;
+ const quebra=(s,l,n,t)=>{fonte(m,n,t);const o=[];let a="";for(const p of String(s).split(" ")){const x=a?a+" "+p:p;if(a&&m.measureText(x).width>l){o.push(a);a=p}else a=x}o.push(a);return o};
+ const caixa=(c,x,y,w,h,f,b,e=1)=>{if(f){c.fillStyle=f;c.fillRect(x,y,w,h)}if(b){c.strokeStyle=b;c.lineWidth=e;c.strokeRect(x+e/2,y+e/2,w-e,h-e)}};
+ const txt=(c,s,x,y,n,t,cor,al="left")=>{fonte(c,n,t);c.fillStyle=cor;c.textAlign=al;c.fillText(s,x,y)};
+ const pags=[];let ops=[],y=0;const poe=(h,d)=>{const t=y;ops.push(c=>d(c,t));y+=h},vira=()=>{if(ops.length)pags.push({ops,h:y});ops=[];y=0};
+ /* quadro de informações, em três colunas */
+ {const cw=(LARG-36)/3,cel=D.inf.map(([a,b])=>{fonte(m,1,10.5);const la=m.measureText(a+": ").width;let pr=true;const L=[];let at="";fonte(m,0,10.5);
+   for(const p of String(b).split(" ")){const x=at?at+" "+p:p;if(at&&m.measureText(x).width>cw-8-(pr?la:0)){L.push(at);at=p;pr=false}else at=x}L.push(at);return{a,la,L}});
+  const lin=[];for(let i=0;i<cel.length;i+=3)lin.push(cel.slice(i,i+3));const alt=lin.map(l=>Math.max(...l.map(x=>x.L.length))*14+4),H=alt.reduce((s,x)=>s+x,0)+14;
+  poe(H+12,(c,t)=>{caixa(c,0,t,LARG,H,"#f7faf8","#d5ddd8");let q=t+18;lin.forEach((l,i)=>{l.forEach((x,j)=>{const X=12+j*(cw+6);txt(c,x.a+":",X,q,1,10.5,"#111");x.L.forEach((s,k)=>txt(c,s,X+(k?0:x.la),q+k*14,0,10.5,"#111"))});q+=alt[i]})})}
+ for(const g of D.gr){const X=[0];g.w.forEach(w=>X.push(X[X.length-1]+w*LARG/100));
+  const cab=g.cab.map((s,i)=>quebra(s,X[i+1]-X[i]-6,1,9)),hc=Math.max(...cab.map(x=>x.length))*11+10;
+  const cabeca=()=>poe(hc,(c,t)=>cab.forEach((L,i)=>{caixa(c,X[i],t,X[i+1]-X[i],hc,CLARO,"#cfdad3");L.forEach((s,k)=>txt(c,s,(X[i]+X[i+1])/2,t+hc/2+3.5+(k-(L.length-1)/2)*11,1,9,VERDE,"center"))}));
+  const rows=g.r.map(r=>{const L=r.map((s,i)=>quebra(s,X[i+1]-X[i]-10,i==r.length-1||!i,10.5));return{L,h:Math.max(...L.map(x=>x.length))*13+5}}),hr=g.res.length*17+72,ht=24;
+  if(y&&y+ht+hc+rows.slice(0,3).reduce((s,x)=>s+x.h,0)>max)vira();
+  poe(ht,(c,t)=>{txt(c,g.t,0,t+13,1,12.5,"#111");c.fillStyle=VERDE;c.fillRect(0,t+18,LARG,1.2)});cabeca();
+  rows.forEach((r,n)=>{const fim=rows.length-n,resto=rows.slice(n).reduce((s,x)=>s+x.h,0);
+   if(y+r.h>max||(fim==Math.min(3,rows.length)&&n&&y+resto+hr>max)){vira();cabeca()}
+   poe(r.h,(c,t)=>r.L.forEach((L,i)=>{const w=X[i+1]-X[i],a=g.al[i];caixa(c,X[i],t,w,r.h,n%2?"#f8faf9":"#fff","#dfe5e1");
+    L.forEach((s,k)=>txt(c,s,a=="d"?X[i+1]-5:a=="c"?X[i]+w/2:X[i]+5,t+r.h/2+3.7+(k-(L.length-1)/2)*13,i==r.L.length-1||!i,10.5,"#111",a=="d"?"right":a=="c"?"center":"left"))}))});
+  if(y+hr>max)vira();
+  poe(hr+10,(c,t)=>{t+=10;const h=hr-10;caixa(c,0,t,LARG,h,"#eef7ee",VERDE,2);txt(c,"RESUMO DO CÁLCULO",12,t+19,1,11.5,VERDE);c.fillStyle="#8fc7a0";c.fillRect(12,t+25,LARG-24,1);
+   g.res.forEach(([a,b],i)=>{txt(c,a,12,t+41+i*17,0,11,"#111");txt(c,b,LARG-12,t+41+i*17,1,11,VERDE,"right")});const q=t+h-29;c.fillStyle=VERDE;c.fillRect(12,q,LARG-24,2);
+   txt(c,g.tot[0],12,q+20,1,14,VERDE);txt(c,g.tot[1],LARG-12,q+20,1,15,VERDE,"right")})}
+ if(D.geral){if(y+36>max)vira();poe(38,(c,t)=>{caixa(c,0,t+4,LARG,32,VERDE);txt(c,D.geral[0],12,t+25,1,14,"#fff");txt(c,D.geral[1],LARG-12,t+25,1,15,"#fff","right")})}
+ vira();
+ return pags.map(p=>{const k=document.createElement("canvas"),h=Math.ceil(p.h+2);k.width=LARG*E;k.height=h*E;const c=k.getContext("2d");c.scale(E,E);c.fillStyle="#fff";c.fillRect(0,0,LARG,h);p.ops.forEach(f=>f(c));return{src:k.toDataURL("image/png"),w:LARG,h}})}
+/* figuras dentro do Word: 16 cm de largura, a mesma da mancha de texto */
+const FIGS=[],bytes=s=>Uint8Array.from(atob(s.split(",")[1]),c=>c.charCodeAt(0));
+function figXml(D,desc){const fs=planFigs(D);return fs.map((f,i)=>{FIGS.push(bytes(f.src));const n=FIGS.length,cx=5760000,cy=Math.round(cx*f.h/f.w),d=desc.replace(/[&<>"]/g," ")+(fs.length>1?" Parte "+(i+1)+" de "+fs.length+".":"");
+ return`<w:p><w:pPr><w:widowControl w:val="1"/><w:spacing w:before="0" w:after="160" w:line="240" w:lineRule="auto"/><w:ind w:left="0" w:right="0" w:firstLine="0"/><w:jc w:val="center"/></w:pPr><w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:docPr id="${900+n}" name="Planilha ${n}" descr="${d}"/><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="${900+n}" name="planilha${n}.png" descr="${d}"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rIdPlan${n}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>`}).join("")}
+/* <<< planilha.js */
 /* ---------- Word ---------- */
 const xe=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 const FT='<w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman" w:eastAsia="Times New Roman"/>';
@@ -798,7 +836,7 @@ function corpoXml(bl){return bl.map((b,i)=>{switch(b.t){
  case"cit":return par(b.x,{re:2268,tam:20,de:160,inteiro:1});
  case"ped":return par(b.x,{re:851,junto:bl[i+1]?.t=="f"});
  case"lin":return b.r.map((x,j)=>par(x,{jc:"left",re:1134,de:j==b.r.length-1?160:0,junto:j<b.r.length-1})).join("");
- case"tab":return tabXml(b.r,b.cab);
+ case"tab":return b.plan?figXml(b.plan,"Planilha do débito alimentar."):tabXml(b.r,b.cab);
  case"f":return par(b.x,{jc:"center",an:b.a==2?600:b.a?240:0,de:0,junto:i<bl.length-1});
  default:return par(b.x,{pr:1134})}}).join("")}
 const CRC=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
@@ -811,7 +849,8 @@ function pacote(arqs){const te=new TextEncoder(),loc=[],cen=[];let pos=0,cs=0;  
  const e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,arqs.length,true);e.setUint16(10,arqs.length,true);e.setUint32(12,cs,true);e.setUint32(16,pos,true);
  const all=[...loc,...cen,new Uint8Array(e.buffer)],o=new Uint8Array(all.reduce((s,x)=>s+x.length,0));let i=0;for(const x of all){o.set(x,i);i+=x.length}return o}
 function gerarWord(bl,titulo){const te=new TextEncoder();
- return pacote(Object.entries(TIMBRE).map(([n,x])=>[n,n.endsWith(".png")?Uint8Array.from(atob(x),c=>c.charCodeAt(0)):te.encode(x.replace("@@CORPO@@",()=>corpoXml(bl)).replace("@@TITULO@@",()=>xe(titulo||"Manifestação")))]))}
+ FIGS.length=0;const corpo=corpoXml(bl);
+ return pacote([...Object.entries(TIMBRE).map(([n,x])=>[n,n.endsWith(".png")?Uint8Array.from(atob(x),c=>c.charCodeAt(0)):te.encode((n=="word/_rels/document.xml.rels"?x.replace("</Relationships>",()=>FIGS.map((_,i)=>`<Relationship Id="rIdPlan${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/planilha${i+1}.png"/>`).join("")+"</Relationships>"):x).replace("@@CORPO@@",()=>corpo).replace("@@TITULO@@",()=>xe(titulo||"Manifestação")))]),...FIGS.map((d,i)=>["word/media/planilha"+(i+1)+".png",d])])}
 /* papel timbrado da Defensoria: cabeçalho, rodapé e estilos do Word */
 const TIMBRE={
 "[Content_Types].xml": "<?xml version='1.0' encoding='UTF-8' standalone='yes'?>\n<Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\"><Default Extension=\"png\" ContentType=\"image/png\"/><Default Extension=\"rels\" ContentType=\"application/vnd.openxmlformats-package.relationships+xml\"/><Default Extension=\"xml\" ContentType=\"application/xml\"/><Override PartName=\"/docProps/core.xml\" ContentType=\"application/vnd.openxmlformats-package.core-properties+xml\"/><Override PartName=\"/word/document.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml\"/><Override PartName=\"/word/fontTable.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.wordprocessingml.fontTable+xml\"/><Override PartName=\"/word/footer1.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml\"/><Override PartName=\"/word/header1.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml\"/><Override PartName=\"/word/numbering.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml\"/><Override PartName=\"/word/settings.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml\"/><Override PartName=\"/word/styles.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml\"/><Override PartName=\"/word/theme/theme1.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.theme+xml\"/><\/Types>",
@@ -856,7 +895,7 @@ function form(){const foco=document.activeElement?.id;
 const sp=s=>pedacos(s).map(p=>{let x=esc(p.x);if(p.k)x=`<mark data-ir="${esc(p.k)}">${x}</mark>`;if(p.i)x=`<i>${x}</i>`;return p.n?`<b>${x}</b>`:x}).join("");
 function folha(b){switch(b.t){case"end":return`<p class="c"><b>${sp(b.x)}</b></p>`;case"proc":case"h":return`<p class="e"><b>${sp(b.x)}</b></p>`;case"cit":return`<p class="cit">${sp(b.x)}</p>`;case"ped":return`<p class="ped">${sp(b.x)}</p>`;
  case"lin":return`<p class="e ped">${b.r.map(sp).join("<br>")}</p>`;case"f":return`<p class="c">${sp(b.x)}</p>`;
- case"tab":return`<table${b.cab?' style="font-size:12px"':""}><tr>${(b.cab||["PERÍODO","VALOR DEVIDO","VALOR PAGO","SALDO"]).map(x=>`<th>${x}</th>`).join("")}</tr>${b.r.map((r,i)=>`<tr>${r.map(c=>i==b.r.length-1?`<td><b>${sp(c)}</b></td>`:`<td>${sp(c)}</td>`).join("")}</tr>`).join("")}</table>`;default:return`<p>${sp(b.x)}</p>`}}
+ case"tab":if(b.plan)return planFigs(b.plan).map(x=>`<img src="${x.src}" alt="Planilha do débito, como sai na peça" style="display:block;width:100%;height:auto;margin:0 0 12px">`).join("");return`<table${b.cab?' style="font-size:12px"':""}><tr>${(b.cab||["PERÍODO","VALOR DEVIDO","VALOR PAGO","SALDO"]).map(x=>`<th>${x}</th>`).join("")}</tr>${b.r.map((r,i)=>`<tr>${r.map(c=>i==b.r.length-1?`<td><b>${sp(c)}</b></td>`:`<td>${sp(c)}</td>`).join("")}</tr>`).join("")}</table>`;default:return`<p>${sp(b.x)}</p>`}}
 const img=(n,a)=>`<img alt="${a}" src="data:image/png;base64,${TIMBRE["word/media/"+n]}">`;
 const CAB=`<div class="cab">${img("image4.png","Defensoria Pública do Estado da Paraíba")}${img("image1.png","NECIV, Núcleo Especial Cível")}</div>`;
 const ROD=`<div class="rod"><b>Defensoria Pública do Estado da Paraíba</b><br>Rua Deputado Barreto Sobrinho, nº 149, Tambiá, João Pessoa - PB, 58020-680</div>`;
