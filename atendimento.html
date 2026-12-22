@@ -46,7 +46,7 @@ section{border-top:2px solid var(--tv);padding:16px 0 26px}
 .folha mark{background:#ffef5c;color:#111}.folha mark[data-ir]{cursor:pointer}
 .folha.defesa .pE{text-align:left}.folha.defesa .pN{margin-bottom:40px}.folha.defesa .pS{text-decoration:none;text-align:justify}.folha.defesa .pU{text-align:justify}.folha.defesa .pC{font-size:15px;line-height:1.35}.folha.defesa .pF{margin:0}.folha.defesa .pA{margin:0}.folha.defesa .pF+.pA{margin-top:56px}
 #pec{border-top:2px solid var(--tv);margin-top:30px}#pec .folha{max-width:860px;max-height:78vh;overflow:auto;margin-top:14px}#pec .folha:focus-visible{outline-offset:0}
-#ptabs{margin:12px 0}.nota{border:1px solid var(--line);background:var(--soft);border-radius:6px;padding:10px 12px;margin:0 0 10px;font-size:15px;max-width:860px}#ver{margin-top:10px}
+#ptabs{margin:12px 0}.nota{border:1px solid var(--line);background:var(--soft);border-radius:6px;padding:10px 12px;margin:0 0 10px;font-size:15px;max-width:860px}#ver,#verd{margin:10px 8px 0 0}#doc{border-top:2px solid var(--tv);margin-top:30px}#doc .dn{margin-top:14px}#doc .dn h2{font-size:18px}#doc [data-a=sol]{display:none}
 </style><style>body::before{display:none!important}</style>
 <script>
 /* Ponte com o site: baixar arquivos, copiar texto e seguir o tema claro ou escuro */
@@ -74,7 +74,8 @@ try{Object.defineProperty(navigator,"clipboard",{value:{writeText:copia},configu
 <section><h2><label for="extra">Informações adicionais e importantes sobre o caso</label></h2><p class="mut">Conte o que aconteceu, em ordem e com datas, e o que as opções não alcançam. Vai para o texto do SOLAR do jeito que você escrever.</p><textarea id="extra" rows="6"></textarea></section></main>
 <aside id="side"><div class="big"><b id="n"></b><span id="nt" aria-live="polite"></span><button id="prox">Ir para a próxima</button></div><div id="al"></div>
 <h2><label for="txt">Texto para o SOLAR</label></h2><p class="mut" id="ed" hidden>Você alterou o texto à mão. Novas marcações só entram se refizer. As informações adicionais entram sempre. <button id="refaz">Refazer pelas marcações</button></p>
-<textarea id="txt"></textarea><div class="row"><button class="pri" id="copia">Copiar texto</button><button id="novo">Novo atendimento</button><button id="ex">Ver exemplo fictício</button></div><button id="ver" hidden>Ver a petição inicial</button></aside></div>
+<textarea id="txt"></textarea><div class="row"><button class="pri" id="copia">Copiar texto</button><button id="novo">Novo atendimento</button><button id="ex">Ver exemplo fictício</button></div><button id="verd" hidden>Ver os documentos</button><button id="ver" hidden>Ver a petição inicial</button></aside></div>
+<section id="doc" hidden><h2>Documentos</h2><p class="mut">A lista muda conforme os assuntos e as respostas. O que você marcar entra no texto do SOLAR.</p><div id="docm"></div></section>
 <section id="pec" hidden><h2>Petição inicial</h2><p class="mut">Montada com o que você marcou, no modelo da Defensoria. O amarelo é o que falta: clique nele para ir à pergunta, ou complete no Word. Os dados pessoais também se completam no Word. Revise tudo antes de protocolar.</p>
 <div class="row" id="ptabs" role="group" aria-label="Escolha a peça"></div><div id="pnota" aria-live="polite"></div><div class="row"><button class="pri" id="baixa">Baixar em Word</button><button id="pcop">Copiar a petição</button><span class="mut" id="pn"></span></div><div class="folha" id="folha" tabindex="0" role="region" aria-label="Prévia da petição"></div></section>
 </div>
@@ -793,9 +794,6 @@ fim:["Encerramento",`
 - Saúde => necessidade de saúde[ ({!qual})]
 - Risco de sumir com bens => risco de venda ou ocultação de bens[ ({!quais bens})]
 - Viagem ou mudança => viagem ou mudança iminente[ ({!para onde e quando})]
-? do|*|!|Documentos que ficaram faltando||Ficaram pendentes os seguintes documentos: $.
--! Trouxe tudo => A documentação necessária foi apresentada.
-@DOCS
 ? en|1|!|Próximo passo
 - Fazer a petição => Encaminha-se o caso para elaboração da petição inicial.
 - Fazer a defesa ou manifestação => Encaminha-se o caso para elaboração de defesa ou manifestação.
@@ -826,13 +824,11 @@ tar|Registro tardio|registro tardio de nascimento|tar rat|documentos com o nome 
 nom|Nome e retificação|alteração de nome ou retificação de registro|nom rat|certidão atualizada;certidões cíveis e criminais;certidão de protestos;provas do motivo ou do erro;recusa do cartório por escrito
 aba|Abandono afetivo|abandono afetivo|quem aba rat out|certidão de nascimento do filho;mensagens e convites sem resposta;relatórios psicológicos;relatórios da escola ou do Conselho Tutelar
 def|Defesa ou processo em andamento|processo em andamento|quem def rat|cópia da citação ou intimação;comprovantes de pagamento;comprovantes de renda e despesas;provas do que afirma`.split("\n").map(l=>{const p=l.split("|");return{id:p[0],n:p[1],x:p[2],b:p[3].split(" "),d:p[4].split(";")}});
-const DC=["documento com foto","comprovante de residência","comprovante de renda","declaração de hipossuficiência"];
 const ORD="quem proc def rel sep ue ued uem fil nf seg pat patv patm bens guarda gastos gra avo ofe ped pag exe rev renda soc cur tda alv tar nom aba out rat fim".split(" ");
 const SEMSEG=["tar","nom","alv","soc","tda","cur","ppm","uep"];
 const Q={},B={};
 for(const k in SRC){const q=[];SRC[k][1].trim().split("\n").forEach(l=>{
  if(l[0]=="?"){const [id,ty,m,p,w,stem]=l.slice(2).split("|");q.push(Q[id]={id,multi:ty=="*",ess:m=="!",p,w,stem,o:[],b:k})}
- else if(l=="@DOCS")q[q.length-1].docs=1;
  else{const [,f,lab,s]=l.match(/^-([!+]?) (.*?) =>\s?(.*)$/);q[q.length-1].o.push({f,lab,s})}});B[k]={t:SRC[k][0],q}}
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const KEY="roteiro-atendimento-v2",vazio=()=>({a:[],r:{},f:{},x:"",ed:null,v3:1});
@@ -849,7 +845,7 @@ const VER={bf:()=>!semBens(),bx:()=>!semBens(),bu:()=>!semBens(),bp:()=>!semBens
  oc:()=>S.a.some(x=>x!="exe")};
 const ESS={gm:()=>tem("gp","Unilateral para si","Mudar o que já foi decidido")||tem("gv","Com acompanhante","Suspensa por enquanto")};
 const ve=q=>!VER[q.id]||VER[q.id](),ess=q=>q.ess||!!ESS[q.id]?.();
-const ops=q=>q.docs?[...q.o,...[...new Set([...DC,...acts().flatMap(x=>x.d)])].map(d=>({f:"",lab:d[0].toUpperCase()+d.slice(1),s:d}))]:q.o;
+const ops=q=>q.o;
 const qs=()=>blocks().flatMap(b=>B[b].q).filter(ve);
 /* pergunta só de preencher: o campo já vem aberto */
 const livre=q=>q.o.length==1&&q.o[0].lab=="Informar";
@@ -876,8 +872,9 @@ function texto(){if(!S.a.length)return extra(S.x);const ps=["Trata-se de atendim
  let ult=null;blocks().forEach(b=>{const t=B[b].q.filter(ve).map(prosa).filter(Boolean).join(" ");if(!t)return;if(b=="fim")ult=t;else ps.push(t)});
  const n=qs().filter(ns).map(q=>"“"+q.p+"”");if(n.length)ps.push("A parte assistida não soube informar sobre os seguintes pontos: "+n.join("; ")+".");
  if(S.x.trim())ps.push(extra(S.x));
+ {const d=docSolar();if(d)ps.push("Documentos. "+d)}
  if(ult)ps.push(ult);
- const p=falta().filter(q=>q.id!="pp").map(q=>{const c=chosen(q).flatMap(o=>campos(q,o).filter(c=>c.ob&&!val(c.k)).map(c=>(q.multi?o.lab.toLowerCase()+": ":"")+c.h));return q.p.replace(/\?$/,"").toLowerCase()+(c.length?" (falta informar: "+c.join("; ")+")":"")});
+ const p=falta().filter(q=>q.id!="pp").map(q=>{const c=chosen(q).flatMap(o=>campos(q,o).filter(c=>c.ob&&!val(c.k)).map(c=>(q.multi?o.lab.toLowerCase()+": ":"")+c.h));return q.p.replace(/\?$/,"").toLowerCase()+(c.length?" (falta informar: "+c.join("; ")+")":"")});if(semDocs())p.push("documentos apresentados e pendentes");
  if(p.length)ps.push("Pontos ainda não esclarecidos: "+p.join("; ")+".");return ps.join("\n\n")}
 function alertas(){const o=[],h=(i,l)=>blocks().length&&qs().some(q=>q.id==i)&&(S.r[i]||[]).some(x=>l.includes(x));
  if(h("pz",["Prazo correndo","Audiência"]))o.push("Há prazo ou audiência. Avise a Defensora hoje.");
@@ -892,17 +889,17 @@ function alertas(){const o=[],h=(i,l)=>blocks().length&&qs().some(q=>q.id==i)&&(
  if(h("fr",["Falta um deles"]))o.push("Sem o nome na certidão, é preciso reconhecer a paternidade antes. Avalie marcar Investigação de paternidade.");
  return o}
 function save(){try{sessionStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-function fq(q){const o=ops(q);return `<div class="q" id="q-${q.id}"><div class="lb" id="l-${q.id}">${esc(q.p)}${q.w?`<span class="why">${esc(q.w)}</span>`:""}</div><div class="row" role="group" aria-labelledby="l-${q.id}">${livre(q)?"":o.map((x,i)=>`<button id="o-${q.id}-${i}" data-q="${q.id}" data-l="${esc(x.lab)}">${esc(x.lab)}</button>`).join("")}${q.id=="pp"||q.docs||q.id=="en"?"":`<button class="ns" id="o-${q.id}-ns" data-q="${q.id}" data-l="${NS}">${NS}</button>`}</div><div class="det" id="det-${q.id}"></div></div>`}
+function fq(q){const o=ops(q);return `<div class="q" id="q-${q.id}"><div class="lb" id="l-${q.id}">${esc(q.p)}${q.w?`<span class="why">${esc(q.w)}</span>`:""}</div><div class="row" role="group" aria-labelledby="l-${q.id}">${livre(q)?"":o.map((x,i)=>`<button id="o-${q.id}-${i}" data-q="${q.id}" data-l="${esc(x.lab)}">${esc(x.lab)}</button>`).join("")}${q.id=="pp"||q.id=="en"?"":`<button class="ns" id="o-${q.id}-ns" data-q="${q.id}" data-l="${NS}">${NS}</button>`}</div><div class="det" id="det-${q.id}"></div></div>`}
 function dets(q){const c=chosen(q).flatMap(o=>campos(q,o).map(x=>({...x,l:o.lab})));$("det-"+q.id).innerHTML=c.map(x=>`<label>${esc(x.l=="Informar"||x.l=="Já terminou"?"":x.l+": ")}${esc(x.h)}<input data-f="${esc(x.k)}" id="i-${esc(x.k.replace(/\s/g,"_"))}" autocomplete="off" value="${esc(S.f[x.k]||"")}"></label>`).join("");$("det-"+q.id).hidden=!c.length}
 function pq(q){const e=$("q-"+q.id);if(!e)return;e.hidden=!ve(q);e.classList.toggle("miss",st(q)!="ok");e.querySelectorAll("[data-l]").forEach(b=>b.setAttribute("aria-pressed",sel(q).includes(b.dataset.l)))}
-function side(){const n=falta().length,on=S.a.length;$("n").textContent=on?n:"";$("nt").textContent=!on?"Marque o assunto do atendimento para começar.":n==1?"pergunta ainda falta":n?"perguntas ainda faltam":"Tudo o que é essencial foi perguntado.";$("prox").hidden=!n;
+function side(){const n=falta().length+semDocs(),on=S.a.length;$("n").textContent=on?n:"";$("nt").textContent=!on?"Marque o assunto do atendimento para começar.":n==1?"pergunta ainda falta":n?"perguntas ainda faltam":"Tudo o que é essencial foi perguntado.";$("prox").hidden=!n;
  $("al").innerHTML=alertas().map(x=>`<div class="alert">${esc(x)}</div>`).join("");
  const ed=S.ed!=null;$("ed").hidden=!ed;const v=ed?S.ed:texto();if($("txt").value!=v)$("txt").value=v;$("copia").disabled=!v;
  pecaJa();$("barn").textContent=on?(n?`Faltam ${n}`:"Tudo perguntado"):"Marque o assunto"}
 function form(){$("form").innerHTML=blocks().map(b=>`<section><h2>${esc(B[b].t)}</h2>${B[b].q.map(fq).join("")}</section>`).join("");blocks().flatMap(b=>B[b].q).forEach(q=>{dets(q);pq(q)})}
-function all(){$("acts").innerHTML=A.map(x=>`<button id="a-${x.id}" data-a="${x.id}" aria-pressed="${S.a.includes(x.id)}">${x.n}</button>`).join("");$("extra").value=S.x;form();side();save()}
+function all(){$("acts").innerHTML=A.map(x=>`<button id="a-${x.id}" data-a="${x.id}" aria-pressed="${S.a.includes(x.id)}">${x.n}</button>`).join("");$("extra").value=S.x;form();docPoe();side();save()}
 function toast(x,u,ms){$("toast").innerHTML=`<span>${esc(x)}</span>${u?`<button id="undo">Desfazer</button>`:""}`;$("toast").hidden=false;clearTimeout(tm);tm=setTimeout(()=>{$("toast").hidden=true;undo=null},u?12000:ms||2500)}
-async function copy(t){const n=falta().length,ok=n?`Copiado. Ainda ${n==1?"falta 1 pergunta":"faltam "+n+" perguntas"}.`:"Copiado";try{await navigator.clipboard.writeText(t);toast(ok)}catch(e){$("txt").select();toast(document.execCommand("copy")?ok:"Não consegui copiar. Selecione o texto e copie.")}}
+async function copy(t){const n=falta().length+semDocs(),ok=n?`Copiado. Ainda ${n==1?"falta 1 pergunta":"faltam "+n+" perguntas"}.`:"Copiado";try{await navigator.clipboard.writeText(t);toast(ok)}catch(e){$("txt").select();toast(document.execCommand("copy")?ok:"Não consegui copiar. Selecione o texto e copie.")}}
 /* BASE COMUM DAS PEÇAS (Roteiro de atendimento e Roteiro de defesa)
  A peça é um texto com uma linha por parágrafo. O começo da linha diz o tipo:
   E| endereçamento   N| nº do processo   R| à direita (gratuidade, prioridade)   T| nome da peça ou da ação
@@ -1627,29 +1624,358 @@ function peca(){clearTimeout(ptm);const l=quais(),de=S.a.includes("def");$("pec"
  $("pnota").innerHTML=n.map(x=>`<div class="nota">${esc(x)}</div>`).join("")+(r?r.al.map(x=>`<div class="alert">${esc(x)}</div>`).join(""):"");
  if(r){const c=r.campos.length;$("pn").textContent=c?`${c} ${c==1?"trecho":"trechos"} em amarelo`:"";const h=pecaHtml(r.texto);if($("folha").dataset.t!=r.texto){$("folha").innerHTML=h;$("folha").dataset.t=r.texto}}}
 const pecaJa=()=>{clearTimeout(ptm);ptm=setTimeout(peca,250)};
-async function baixa(){peca();const data=new Blob([pecaWord(PC.r.texto,PC.r.nome)],{type:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"}),filename=PC.r.nome+".docx",sem="Não foi possível baixar por aqui. Use Copiar a petição e cole no timbrado, ou abra o arquivo HTML desta página.";
- if(window.portal?.use){let d=null;try{d=await portal.use("downloads")}catch(e){}if(!d)return toast(sem,0,9000);try{await d.save({filename,data});toast("Word baixado")}catch(e){if(e?.name!="AbortError")toast(sem,0,9000)}return}
- const a=document.createElement("a");a.href=URL.createObjectURL(data);a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);toast("Word baixado")}
+async function salva(bytes,filename,sem,fim){const data=new Blob([bytes],{type:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"});
+ if(window.portal?.use){let d=null;try{d=await portal.use("downloads")}catch(e){}if(!d)return toast(sem,0,9000);try{await d.save({filename,data});toast(fim)}catch(e){if(e?.name!="AbortError")toast(sem,0,9000)}return}
+ const a=document.createElement("a");a.href=URL.createObjectURL(data);a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);toast(fim)}
+const baixa=()=>{peca();return salva(pecaWord(PC.r.texto,PC.r.nome),PC.r.nome+".docx","Não foi possível baixar por aqui. Use Copiar a petição e cole no timbrado, ou abra o arquivo HTML desta página.","Word baixado")};
 async function copiaPeca(){peca();const t=pecaTexto(PC.r.texto),h=pecaHtml(PC.r.texto).replace(/<p class="p(\w)"/g,(_,k)=>`<p style="font:12pt/1.5 'Times New Roman';margin:0 0 8pt;${{E:"text-align:center",T:"text-align:center;font-size:14pt;font-weight:bold",F:"text-align:center",A:"text-align:center;font-weight:bold",R:"text-align:right;font-weight:bold",S:"font-weight:bold;text-decoration:underline",U:"font-weight:bold",N:"font-weight:bold",C:"text-align:justify;margin-left:4cm;font-size:10pt",D:"text-align:justify;margin-left:1.5cm",Q:"text-align:justify"}[k]||"text-align:justify;text-indent:2cm"}${k=="E"?";font-weight:bold":""}"`).replace(/<mark[^>]*>/g,'<span style="background:yellow">').replace(/<\/mark>/g,"</span>");
  try{await navigator.clipboard.write([new ClipboardItem({"text/plain":new Blob([t],{type:"text/plain"}),"text/html":new Blob([h],{type:"text/html"})})]);toast("Petição copiada")}catch(e){try{await navigator.clipboard.writeText(t);toast("Petição copiada")}catch(e){const g=getSelection();g.selectAllChildren($("folha"));toast(document.execCommand("copy")?"Petição copiada":"Não consegui copiar. Selecione o texto e copie.")}}}
 function irPara(id){if(id=="extra"){$("extra").focus();return}const e=$("q-"+id);if(!e||e.hidden)return toast("Complete este trecho no Word.");e.scrollIntoView({block:"center"});([...e.querySelectorAll(".det input")].find(i=>!i.value)||e.querySelector("button,input"))?.focus({preventScroll:true})}
-const EX={v3:1,a:["ali","gua"],x:"A parte assistida disse que o genitor pretende mudar de cidade em fevereiro (caso fictício).",ed:null,f:{"nf·1 filha·0":"10/03/2020","fmora·Com a pessoa atendida·0":"o nascimento","rp·União estável·0":"2018","rp·União estável·1":"setembro de 2026","ra·Informar·0":"1.621","ra·Informar·1":"trabalho como diarista","ra·Informar·2":"2","vq·Informar·0":"o genitor","vq·Informar·1":"houve ameaças por mensagem em outubro de 2026","oz·Só telefone ou WhatsApp·0":"(83) 90000-0000","gst·Alimentação·0":"500","gst·Escola·0":"280","gaj·Ajuda às vezes·0":"150","pv·Percentual do salário mínimo·0":"30%","rt·Autônomo ou informal·0":"motorista de aplicativo","gc·Não existe·0":"outubro de 2026"},r:{pz:["Não"],po:["Não"],vi:["Ameaça","Psicológica"],qa:["Mãe"],rp:["União estável"],fr:["Sim"],ra:["Informar"],vq:["Informar"],oz:["Só telefone ou WhatsApp"],oc:["Só por vídeo"],gm:["Violência"],nf:["1 filha"],fmora:["Com a pessoa atendida"],fsau:["Nada a relatar"],gp:["Unilateral para si"],gc:["Não existe"],gd:["Não"],gst:["Alimentação","Escola"],gaj:["Ajuda às vezes"],pv:["Percentual do salário mínimo"],pe:["Alimentos provisórios","Metade dos gastos extras"],rt:["Autônomo ou informal"],rv:[NS],do:["Comprovantes de gastos"],en:["Aguardar documentos"]}};
+/* DOCUMENTOS DO NÚCLEO: base única das listas por ação e dos locais onde buscar cada documento.
+ Usada pela página "Documentos por ação" (cadastro) e pelo Roteiro de atendimento.
+
+ COMO EDITAR
+  LOCAIS  id | nome do local | como conseguir (vai na folha da pessoa)
+  DOCS    id | documento | id do local | observação para quem atende (não vai na folha)
+  ACOES   id | nome | documentos necessários | documentos só se for o caso
+  Os quatro de COMUNS entram em toda ação.
+
+ USO EM OUTRA PÁGINA (precisa de peca-base.js antes: pacote, TIMBRE e pXml)
+  const d=DocsNucleo.monta(elemento,{acoes:["ali"],aoMudar(){...},baixa(bytes,nome){...},aviso(texto){...}})
+  d.acoes(["ali","gua"]) troca as ações sem perder marcações   d.solar() texto do registro
+  d.falta() / d.trouxe() nomes marcados   d.estado() e d.volta(estado) guardam e devolvem tudo   d.limpa() */
+const DocsNucleo=(()=>{
+const LOCAIS=`
+casa|Em casa, nos seus papéis ou no celular|Procure o original. Foto também serve, se estiver nítida e mostrar a folha inteira.
+conta|Empresa de água, luz, telefone ou internet|Peça a 2ª via no aplicativo ou no site da empresa. Se a conta estiver no nome de outra pessoa, traga assim mesmo e avise no atendimento.
+renda|Aplicativo da Carteira de Trabalho Digital, patrão ou Meu INSS|Quem tem carteira assinada pede o contracheque ao patrão ou mostra a Carteira de Trabalho Digital. Quem recebe do INSS tira o extrato no Meu INSS ou pede pelo telefone 135. Quem recebe Bolsa Família traz o cartão ou o extrato.
+ident|Casa da Cidadania (identidade)|Agende em agendamentorg.pb.gov.br. Leve certidão de nascimento ou casamento, comprovante de residência e CPF. A 1ª via da identidade nova é gratuita. Em João Pessoa, a unidade de Jaguaribe atende de preferência idosos e pessoas com deficiência: (83) 3218-4473.
+civil|Cartório de Registro Civil onde o registro foi feito|Peça a certidão atualizada. Se não puder pagar, diga isso e assine a declaração de pobreza: a certidão sai de graça (Lei 6.015/73, art. 30, § 1º). Se o cartório for de outra cidade ou recusar, avise a Defensoria.
+imovel|Cartório de Registro de Imóveis da região do imóvel|Peça a certidão da matrícula atualizada, com o endereço do imóvel ou o número da matrícula. Costuma ser paga: se não puder pagar, fale antes com a Defensoria.
+pref|Prefeitura da cidade do imóvel|Peça o carnê do IPTU ou a ficha de cadastro do imóvel.
+detran|Aplicativo Carteira Digital de Trânsito ou Detran-PB|O documento do veículo (CRLV) aparece no aplicativo de quem é o dono. Se o veículo estiver no nome de outra pessoa, traga a placa ou uma foto dela.
+tutelar|Conselho Tutelar do bairro onde a criança mora|Peça cópia ou relatório do atendimento feito à criança. Leve seu documento e a certidão de nascimento dela. Se não entregarem, anote o dia e avise a Defensoria.
+escola|Escola ou creche|Peça na secretaria, com o nome completo do aluno.
+saude|Posto de saúde, hospital, CAPS ou médico que acompanha|Peça ao serviço que já acompanha a pessoa. O laudo precisa de data, assinatura e número do CRM.
+matern|Maternidade ou hospital onde a criança nasceu|Peça no setor de arquivo ou de documentos a 2ª via da Declaração de Nascido Vivo ou o prontuário do parto.
+hospob|Hospital, Serviço de Verificação de Óbito ou IML que atestou a morte|Peça a 2ª via da Declaração de Óbito ou uma declaração de que ela foi emitida.
+cemit|Administração do cemitério|Peça a declaração de sepultamento, com nome e data.
+delega|Delegacia onde o caso foi registrado|O boletim também pode ser consultado em delegaciaonline.pc.pb.gov.br. Para emergência, ligue 190.
+inss|INSS: aplicativo ou site Meu INSS, ou telefone 135|O pedido é gratuito e feito com a conta gov.br. Se não conseguir pela internet, ligue 135 e peça para agendar.
+inssdep|INSS: Meu INSS (meu.inss.gov.br) ou telefone 135|Peça a "Certidão de inexistência de dependentes habilitados à pensão por morte" ou, se houver dependentes, a "Certidão PIS/PASEP/FGTS". É gratuita e pode demorar cerca de 45 dias: peça logo. Se a pessoa falecida era servidora pública, peça no órgão que pagava o salário ou a aposentadoria.
+caixa|Agência da Caixa Econômica Federal|Leve seu documento e a certidão de óbito. Peça o extrato de FGTS e de PIS/PASEP da pessoa falecida e, se negarem, peça a negativa por escrito.
+banco|Banco onde está a conta|Peça no aplicativo, no caixa eletrônico ou na agência.
+patrao|Empresa ou órgão onde a pessoa trabalhava|Peça no setor de pessoal.
+tjpb|Site do Tribunal de Justiça da Paraíba (www.tjpb.jus.br), serviço de certidões|Endereço direto: app.tjpb.jus.br/certo/paginas/publico/areaPublica.jsf. A certidão é gratuita e sai pela internet. Escolha "Solicitar certidão". Tire perto do dia de trazer, porque ela vale 30 dias. Dúvidas: (83) 3219-9400.
+jfed|Site da Justiça Federal: certidao-unificada.cjf.jus.br|Preencha CPF e e-mail e peça as certidões cível e criminal.
+eleit|Site do TSE: www.tse.jus.br, ou cartório eleitoral|Peça as certidões de quitação eleitoral e de crimes eleitorais.
+trab|Sites do TST (www.tst.jus.br/certidao) e do TRT da Paraíba (www.trt13.jus.br)|Peça a certidão de débitos trabalhistas no TST e a de ações trabalhistas no TRT da Paraíba.
+milit|Site do Superior Tribunal Militar: www.stm.jus.br|Emita a certidão negativa pela internet.
+protes|Cartório de Protesto da cidade onde mora|Peça a certidão dos últimos cinco anos. A consulta em www.pesquisaprotesto.com.br é gratuita, mas não substitui a certidão.
+vara|Defensoria, se o processo for eletrônico, ou Vara onde o processo correu|Traga o número do processo ou qualquer papel dele. Com o nome das partes e a cidade, a Defensoria também pode procurar.
+igreja|Igreja onde foi o batismo|Peça a certidão de batismo na secretaria da paróquia.
+dpe|Aqui na Defensoria|O modelo é preenchido e assinado no atendimento.
+dpeass|Modelo entregue pela Defensoria|Leve o modelo para a pessoa assinar e traga junto uma cópia do documento dela. Se ela puder, venha assinar aqui.
+outra|Com parentes, conhecidos ou nas redes sociais|Anote endereço completo, telefone e onde trabalha. Não é preciso falar com a outra parte.
+pessoas|Com as próprias pessoas|Pergunte e anote os dados completos antes de voltar.
+cras|CRAS mais perto de casa|Peça o comprovante do Cadastro Único ou o relatório da assistente social. Leve documento e CPF de quem mora na casa.
+lojas|Loja, farmácia, clínica ou prestador|Junte notas, recibos e orçamentos. Pix e conversas com o valor também servem.
+fazer|Você mesmo prepara|Escreva em uma folha simples, com letra legível.
+`;
+const DOCS=`
+id|Documento com foto e CPF|ident|Serve RG, CNH, carteira de trabalho ou CIN. Se só perdeu o papel, veja se há a versão digital no gov.br.
+resid|Comprovante de residência atualizado, com CEP|conta|
+renda|Comprovante de renda (contracheque, carteira de trabalho, extrato do INSS ou Bolsa Família)|renda|Trabalhador informal: anotar a atividade e juntar extratos bancários ou o Cadastro Único.
+hipo|Declaração de hipossuficiência assinada|dpe|
+ncri|Certidão de nascimento da criança ou adolescente|civil|Se ainda não foi registrada, usar a Declaração de Nascido Vivo.
+cpfcri|CPF da criança ou adolescente|casa|Nas certidões mais novas o CPF já vem impresso.
+nfil|Certidão de nascimento dos filhos|civil|
+nself|Certidão de nascimento ou casamento de quem pede|civil|
+nout|Certidão de nascimento dos outros filhos|civil|
+gastos|Comprovantes dos gastos da criança (escola, remédio, comida, roupa, aluguel)|lojas|
+banco|Dados da conta ou chave Pix para receber a pensão|banco|Se não tem conta, a abertura pode ser pedida no processo.
+devedor|Endereço, telefone e local de trabalho da outra parte|outra|Vale endereço de parente, rede social ou empresa. Sem isso não há citação.
+rendaout|Provas da renda da outra parte (fotos, redes sociais, contracheque, placa de veículo)|casa|
+test|Nome, CPF, endereço e telefone de três testemunhas|pessoas|
+laudocri|Laudo ou relatório médico da criança|saude|
+escola|Declaração da escola, com o nome de quem é responsável e a frequência|escola|
+matric|Declaração de matrícula e frequência do curso|escola|
+tutelar|Relatório do Conselho Tutelar|tutelar|
+cras|Relatório da assistente social ou comprovante do Cadastro Único|cras|
+bo|Boletim de ocorrência e medida protetiva|delega|Se houver risco atual, encaminhar também ao atendimento de violência doméstica.
+decisao|Sentença, decisão ou acordo que fixou a pensão, com o número do processo|vara|
+decant|Decisão ou acordo anterior sobre guarda ou visitas|vara|
+extrato|Extrato da conta em que a pensão é paga, dos meses em atraso|banco|
+planilha|Lista dos meses em atraso, com o que foi pago e o que falta|fazer|
+mudou|Provas do que mudou desde a pensão fixada (rescisão, laudo, novos gastos)|casa|
+despesas|Comprovantes das suas despesas (aluguel, água, luz, remédio)|casa|
+pagos|Comprovantes do que já pagou (Pix, recibos, depósitos)|banco|
+gestante|Cartão da gestante, exame ou laudo que comprove a gravidez|saude|
+relac|Fotos, mensagens e outras provas do relacionamento|casa|
+gastosg|Receitas, exames e gastos da gravidez e do enxoval|lojas|
+obitopai|Certidão de óbito do pai ou da mãe da criança|civil|
+procpai|Cópia do processo de pensão contra o pai ou a mãe|vara|Os avós respondem de forma complementar: mostrar que os pais não pagam ou não podem pagar o suficiente.
+anugua|Termo de concordância dos pais com a guarda|dpeass|
+antec|Certidão de antecedentes criminais de quem pede|tjpb|O TJPB separa a certidão criminal comum da de antecedentes para processo. Conferir o tipo antes de juntar.
+civeis|Certidões cíveis e criminais de quem pede, da Justiça Estadual|tjpb|
+federal|Certidões cíveis e criminais de quem pede, da Justiça Federal|jfed|
+sanid|Atestado de saúde física e mental de quem pede|saude|
+convfam|Provas de que a criança vive com você (fotos, cartão de vacina, consultas)|casa|
+casam|Certidão de casamento atualizada|civil|
+pacto|Pacto antenupcial|casa|
+imovel|Escritura, contrato, recibo ou financiamento do imóvel|casa|
+matricula|Certidão da matrícula do imóvel|imovel|
+iptu|Carnê do IPTU ou ficha do imóvel|pref|
+veiculo|Documento do veículo|detran|Conferir o valor na tabela FIPE.
+dividas|Contratos e extratos de dívidas e empréstimos|banco|
+uniao|Provas da união (fotos, contas no mesmo endereço, plano de saúde, filhos)|casa|
+decluniao|Declaração de testemunhas sobre a união|dpeass|
+dna|Exame de DNA já feito|casa|
+dnv|Declaração de Nascido Vivo ou prontuário do parto|matern|
+obito|Certidão de óbito|civil|
+docfal|RG, CPF e certidão de nascimento ou casamento da pessoa falecida|casa|
+herd|Nome, CPF, endereço e telefone dos herdeiros|pessoas|
+anuher|Termo de concordância dos outros herdeiros, com cópia do documento|dpeass|Dispensado se houver dependente habilitado à pensão por morte: só ele recebe.
+nsoc|Certidão de nascimento ou casamento do pai ou da mãe socioafetivos|civil|
+docreg|Documento e endereço dos pais que estão no registro|outra|
+vinculo|Provas do vínculo (escola, plano de saúde, fotos de datas importantes)|casa|
+termosoc|Termo de reconhecimento assinado|dpe|A partir de 12 anos o filho também assina.
+doccur|RG e CPF da pessoa a ser curatelada|ident|
+ncur|Certidão de nascimento ou casamento atualizada da pessoa a ser curatelada|civil|
+vinccur|Documento que prova o parentesco ou a união com a pessoa|casa|Obrigatório: art. 747, parágrafo único, do CPC.
+laudo|Laudo médico recente, de preferência dos últimos 3 meses|saude|Precisa dizer a doença, desde quando e o que a pessoa consegue ou não fazer com dinheiro e documentos. Sem laudo, registrar o motivo e a tentativa. Não recusar o atendimento.
+receitas|Receitas dos remédios em uso|saude|
+relcaps|Relatórios do CAPS, de terapias ou de internações|saude|
+perinss|Laudo de perícia do INSS|inss|
+benef|Extrato do benefício ou da aposentadoria da pessoa|inss|
+anucur|Termo de concordância dos familiares próximos|dpeass|Recomendado, mas a lei não exige.
+parentes|Nome, parentesco, endereço e telefone dos familiares próximos|pessoas|
+bens|Documentos dos bens da pessoa, ou declaração de que não há bens|casa|A declaração de inexistência é assinada na Defensoria.
+urgcur|Prova da urgência (carta do INSS, negativa do banco, benefício bloqueado)|casa|
+senten|Sentença e termo de curatela atuais|vara|
+motsub|Prova do motivo da troca (óbito, doença ou má administração)|casa|
+apoiad|Documento, endereço e telefone das duas pessoas apoiadoras|pessoas|
+termotda|Termo de decisão apoiada assinado|dpe|
+depend|Certidão do INSS sobre dependentes da pessoa falecida|inssdep|Se houver dependente habilitado, só ele recebe os valores.
+fgts|Extrato de FGTS e PIS/PASEP da pessoa falecida|caixa|
+saldo|Extrato ou comprovante do saldo da pessoa falecida|banco|
+negat|Negativa por escrito do banco ou do órgão|banco|
+rescis|Termo de rescisão ou declaração de valores a receber|patrao|
+declbens|Declaração de herdeiros e de que não há bens a inventariar|dpe|
+batism|Certidão de batismo|igreja|
+qualquer|Qualquer documento com o nome da pessoa (vacina, escola, título, posto de saúde)|casa|
+docpais|Certidões dos pais, avós ou irmãos|civil|
+negcart|Certidão de que não existe registro|civil|
+certerr|Certidão que precisa ser corrigida|civil|
+certnome|Documentos que mostram o nome ou a data correta|casa|
+recusa|Recusa do cartório por escrito|civil|Maior de 18 anos pode trocar o prenome no cartório, uma vez, sem motivo e sem juiz (Lei 6.015/73, art. 56). Ver primeiro se cabe a via do cartório.
+motnome|Provas do motivo da mudança de nome|casa|
+titulo|Título de eleitor|casa|
+eleit|Certidões da Justiça Eleitoral|eleit|
+trabal|Certidões da Justiça do Trabalho|trab|
+milit|Certidão da Justiça Militar|milit|
+protes|Certidão dos cartórios de protesto|protes|
+execcri|Certidão de execução criminal (estadual e federal)|tjpb|O pedido da federal é no site da Justiça Federal.
+declob|Declaração de Óbito (via do hospital)|hospob|
+sepult|Declaração de sepultamento|cemit|
+msgs|Mensagens e convites sem resposta|casa|
+psico|Relatório psicológico|saude|
+citacao|Papel da citação ou intimação, com todas as folhas|casa|O prazo corre: anotar o dia em que a pessoa recebeu e usar o Roteiro de defesa.
+provdef|Provas do que você afirma (conversas, recibos, fotos)|casa|
+anuado|Concordância dos pais, ou certidão de óbito deles|dpeass|
+habil|Inscrição no cadastro de adoção|vara|Dispensada em casos do art. 50, § 13, do ECA, como a adoção pelo padrasto ou madrasta.
+nadot|Certidão de nascimento ou casamento dos adotantes|civil|
+obitospais|Certidão de óbito dos dois pais|civil|Se só um dos pais morreu, em regra o caminho é a guarda.
+indint|Laudo médico que indica a internação, com o motivo|saude|
+partil|Lista dos móveis e bens do casal, com valor aproximado|fazer|
+`;
+const COMUNS=["id","resid","renda","hipo"];
+const ACOES=`
+# Pensão
+ali|Alimentos para filho menor|ncri gastos devedor|cpfcri banco rendaout laudocri test
+alm|Alimentos para filho maior que estuda|nself matric gastos devedor|banco rendaout laudo test
+gra|Alimentos gravídicos|gestante relac devedor|gastosg banco nout test
+avo|Alimentos pedidos aos avós|ncri gastos devedor procpai|obitopai banco rendaout test
+ofe|Oferta de alimentos|ncri despesas devedor|pagos nout
+exe|Cobrança de pensão atrasada|decisao ncri planilha devedor|extrato banco
+rev|Aumento ou redução da pensão|decisao ncri mudou devedor|gastos despesas nout rendaout test
+exo|Fim da pensão|decisao nfil devedor|mudou nout test
+# Filhos
+gua|Guarda e convivência entre os pais|ncri devedor|escola decant laudocri tutelar bo convfam test
+gut|Guarda por avós ou outro parente|ncri convfam escola devedor|anugua tutelar obitopai decant laudocri antec sanid cras test
+pat|Investigação de paternidade|ncri relac devedor|dna dnv gastos banco test
+ppm|Paternidade com pai falecido|ncri obito herd relac|dna test
+pad|Pai do registro não é o pai biológico|ncri docreg devedor|dna relac test
+soc|Filiação socioafetiva|ncri nsoc docreg vinculo termosoc|test
+tut|Tutela|ncri obitospais nself civeis federal|escola tutelar cras parentes sanid test
+ado|Adoção|ncri nadot civeis federal sanid|habil anuado convfam test
+aba|Abandono afetivo|ncri devedor msgs|psico escola tutelar test
+# Casal
+div|Divórcio|casam|devedor nfil banco gastos partil imovel matricula iptu veiculo dividas pacto bo
+ue|União estável|nself uniao|devedor nfil banco gastos decluniao partil imovel matricula veiculo dividas bo test
+uep|União estável com pessoa falecida|nself obito uniao herd|docfal decluniao imovel benef test
+sep|Afastamento do lar|bo devedor|casam nfil test
+# Pessoa com deficiência
+cur|Curatela|doccur ncur nself vinccur laudo parentes|receitas relcaps perinss benef bens urgcur anucur test
+sub|Troca de curador|senten doccur nself motsub parentes|obito anucur benef bens laudo
+tda|Tomada de decisão apoiada|nself apoiad termotda|laudo benef bens
+int|Internação|indint doccur ncur nself|relcaps tutelar
+# Registro civil e valores
+alv|Alvará de pessoa falecida|obito docfal nself depend herd|fgts saldo negat rescis anuher declbens
+tar|Registro tardio de nascimento|qualquer docpais negcart|dnv batism escola test
+err|Erro no registro|certerr certnome|docpais batism recusa dnv test
+nom|Mudança de nome|nself|recusa motnome civeis federal protes nout test
+gen|Nome e gênero|nself titulo civeis execcri federal protes eleit trabal|casam milit recusa
+obi|Registro de óbito fora do prazo|declob docfal|sepult titulo benef decluniao test
+# Processo em andamento
+def|Defesa: recebeu citação ou intimação|citacao|pagos despesas nout provdef test
+`;
+/* Conselhos Tutelares de João Pessoa. Fonte: página da Prefeitura, atualizada em 7/1/2025. Conferida em 22/12/2026. */
+const TUTELARES=`
+Mangabeira|Rua Joaquim Avelino, 129, Mangabeira I|3213-5382|Anatólia, Bancários, Cidade dos Colibris, Jacarapé, Jardim Cidade Universitária, Jardim São Paulo, Mangabeira, Penha
+Norte|Av. Sergipe, 48, Bairro dos Estados|3213-5383|Castelo Branco, Centro, Estados, Expedicionários, Ipês, Mandacaru, Padre Zé, Pedro Gondim, Porto do Capim, Roger, Tambiá, Torre, Treze de Maio, Varadouro
+Praia|Av. Monteiro da Franca, 1132, Manaíra|3213-5384|Aeroclube, Altiplano, Bessa, Brisamar, Cabo Branco, Jardim Luna, Jardim Oceania, João Agripino, Manaíra, Miramar, Ponta do Seixas, Portal do Sol, Quadramares, São José, Tambaú, Tambauzinho
+Sudeste|Rua Juiz Manoel João da Silva, 112, João Paulo II|3213-5385|Ernesto Geisel, Água Fria, Costa e Silva, Ernani Sátiro, Funcionários, Grotão, João Paulo II, Novo Geisel
+Sul|Rua Francisca Moura, 38, Centro|3213-5386|Alto do Mateus, Cruz das Armas, Distrito Industrial, Distrito Mecânico, Ilha do Bispo, Indústrias, Jaguaribe, Jardim Planalto, Jardim Veneza, Oitizeiro, Trincheiras
+Cristo|Rua Presidente Ranieri Mazzilli, 1783, Cristo|3213-5387|Cristo Redentor, José Américo, Varjão (Rangel)
+Valentina|Rua Comerciante José Joaquim da Cruz, 66, Valentina|3213-5388|Colinas do Sul, Costa do Sol, Cuiá, Gramame, Muçumagro, Paratibe, Parque do Sol, Planalto da Boa Esperança, Praia do Sol, Valentina
+`;
+const lin=s=>s.trim().split("\n").map(l=>l.split("|"));
+const L=Object.fromEntries(lin(LOCAIS).map(([id,n,c])=>[id,{id,n,c}]));
+const D=Object.fromEntries(lin(DOCS).map(([id,n,l,o])=>[id,{id,n,l,o}]));
+const A=[];let gr="";for(const p of lin(ACOES)){if(p[0][0]=="#"){gr=p[0].slice(2);continue}A.push({id:p[0],n:p[1],g:gr,e:p[2].split(" ").filter(Boolean),o:(p[3]||"").split(" ").filter(Boolean)})}
+const T=lin(TUTELARES).map(([n,e,t,b])=>({n,e,t,b:b.split(", ")}));
+const BAIRROS=T.flatMap(t=>t.b).sort((a,b)=>a.localeCompare(b,"pt"));
+const erros=[...Object.values(D).filter(d=>!L[d.l]).map(d=>d.id+": local "+d.l),...A.flatMap(a=>[...a.e,...a.o].filter(x=>!D[x]).map(x=>a.id+": documento "+x))];
+if(erros.length)console.error("Documentos por ação, corrigir:",erros.join("; "));
+
+/* ---------- lista das ações escolhidas: cada documento aparece uma vez ---------- */
+function lista(ids){const as=ids.map(i=>A.find(a=>a.id==i)).filter(Boolean),nec=[...new Set(as.flatMap(a=>a.e))];
+ return as.length?{com:COMUNS,nec:nec.filter(x=>!COMUNS.includes(x)),opc:[...new Set(as.flatMap(a=>a.o))].filter(x=>!nec.includes(x)&&!COMUNS.includes(x))}:{com:[],nec:[],opc:[]}}
+const tudo=ids=>{const l=lista(ids);return[...l.com,...l.nec,...l.opc]};
+/* ---------- folha da pessoa: documentos agrupados por lugar ---------- */
+const ORDEM=["casa","conta","renda","banco","lojas","fazer","outra","pessoas","dpeass"],FIM=["vara","dpe"];
+function local(id,s){const l=L[id];if(id=="tutelar"&&s.bairro){const t=T.find(t=>t.b.includes(s.bairro));if(t)return{n:`Conselho Tutelar, Região ${t.n}`,c:`${t.e}. Telefone (83) ${t.t}: ligue antes de ir. ${l.c}`}}return l}
+function grupos(s){const m=new Map(),fal=tudo(s.acs).filter(d=>s.st[d]=="f");
+ for(const d of fal){const l=D[d].l;m.has(l)||m.set(l,[]);m.get(l).push(D[d].n)}
+ const peso=l=>ORDEM.includes(l)?ORDEM.indexOf(l):FIM.includes(l)?900+FIM.indexOf(l):100;
+ const r=[...m].map(([l,ds],i)=>({p:peso(l),i,...local(l,s),ds})).sort((a,b)=>a.p-b.p||a.i-b.i);
+ for(const x of s.ex){const k=r.find(g=>g.n==x.l);k?k.ds.push(x.n):r.splice(r.filter(g=>g.p<900).length,0,{p:500,n:x.l||"Outros documentos",c:"",ds:[x.n]})}
+ return r}
+const br=d=>d?d.split("-").reverse().join("/"):"";
+const quando=s=>s.data?br(s.data)+(s.hora?", às "+s.hora:""):"";
+const SEDE="Defensoria Pública do Estado da Paraíba, Rua Deputado Barreto Sobrinho, 149, Tambiá, João Pessoa.";
+const RODA=["Se faltar algum documento, venha mesmo assim no dia marcado e traga o que conseguiu.","Se mudar de telefone ou de endereço, avise a Defensoria."];
+const prazo=s=>s.acs.includes("def")?["O processo tem prazo. Não espere juntar tudo para voltar."]:[];
+function zap(s){return["*Documentos para trazer à Defensoria*",quando(s)?"Volte em "+quando(s)+".":"","",...grupos(s).flatMap(g=>["*"+g.n+"*",...g.ds.map(d=>"☐ "+d),g.c,""]),...(s.obs?["Observação: "+s.obs,""]:[]),...prazo(s),...RODA,SEDE].filter((l,i,a)=>l||a[i-1]).join("\n").trim()}
+const jun=a=>a.length<2?a.join(""):a.slice(0,-1).join("; ")+"; e "+a.at(-1),mi=t=>/^[A-ZÀ-Ú]{2}/.test(t)?t:t[0].toLowerCase()+t.slice(1);
+function solar(s){const f=[...tudo(s.acs).filter(d=>s.st[d]=="f").map(d=>D[d].n),...s.ex.map(x=>x.n)],t=tudo(s.acs).filter(d=>s.st[d]=="j").map(d=>D[d].n),o=[];
+ if(t.length)o.push(`Foram apresentados: ${jun(t.map(mi))}.`);
+ if(f.length)o.push(`Ficaram pendentes: ${jun(f.map(mi))}.`,`A parte assistida recebeu a lista dos documentos com os locais onde buscar cada um${quando(s)?" e deve retornar em "+quando(s):""}.`);
+ if(s.obs)o.push(s.obs);return o.join(" ")}
+function word(s){const f=(x,o={})=>`<w:r><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman"/>${o.n?"<w:b/>":""}<w:sz w:val="${o.t||24}"/><w:szCs w:val="${o.t||24}"/></w:rPr><w:t xml:space="preserve">${pXml(x)}</w:t></w:r>`;
+ const p=(x,o={})=>`<w:p><w:pPr>${o.k?"<w:keepNext/>":""}<w:keepLines/><w:spacing w:before="${o.an||0}" w:after="${o.de??60}" w:line="264" w:lineRule="auto"/><w:ind w:left="${o.re||0}" w:right="0"${o.pe?` w:hanging="${o.pe}"`:""}/><w:jc w:val="${o.jc||"left"}"/></w:pPr>${f(x,o)}</w:p>`;
+ const c=[p("DOCUMENTOS PARA TRAZER À DEFENSORIA",{jc:"center",n:1,t:28,de:180}),p("Nome: "+(s.nome||"______________________________________________________"),{de:100}),p("Volte em: "+(quando(s)||"____/____/______, às ______"),{n:1,t:28,de:120}),
+ ...grupos(s).flatMap((g,i)=>[p(`${i+1}. ${g.n}`,{n:1,an:160,k:1}),...g.ds.map((d,j)=>p("☐  "+d,{re:425,pe:425,k:!!g.c||j<g.ds.length-1})),...(g.c?[p(g.c,{re:425,t:21,de:80})]:[])]),
+ ...(s.obs?[p("Observação: "+s.obs,{an:160})]:[]),...prazo(s).map(x=>p(x,{an:200,n:1})),...RODA.map((x,i)=>p(x,{an:i?0:200,n:!i}))].join("");
+ const te=new TextEncoder();return pacote(Object.entries(TIMBRE).map(([n,x])=>[n,n.endsWith(".png")?Uint8Array.from(atob(x),c=>c.charCodeAt(0)):te.encode(x.replace("@@CORPO@@",()=>c).replace("@@TITULO@@",()=>"Documentos para trazer à Defensoria"))]))}
+function folha(s){const e=pXml;return`<h3>Documentos para trazer à Defensoria</h3><p class="dn-n">Nome: ${s.nome?e(s.nome):'<span class="dn-l"></span>'}</p><p class="dn-v">Volte em: ${quando(s)||"____/____/______, às ______"}</p>${grupos(s).map((g,i)=>`<div class="dn-g"><h4>${i+1}. ${e(g.n)}</h4><ul>${g.ds.map(d=>`<li>${e(d)}</li>`).join("")}</ul>${g.c?`<p>${e(g.c)}</p>`:""}</div>`).join("")}${s.obs?`<p>Observação: ${e(s.obs)}</p>`:""}${prazo(s).map(x=>`<p><b>${x}</b></p>`).join("")}<p><b>${RODA[0]}</b></p><p>${RODA[1]}</p><p>${SEDE}</p>`}
+
+const CSS=`
+.dn{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:36px;align-items:start}
+.dn.dn-vz{grid-template-columns:minmax(0,1fr)}
+.dn h2{color:var(--ta);font-size:22px;line-height:1.2;margin:0 0 4px}
+.dn-m h3{font-size:16px;margin:22px 0 2px;border-top:2px solid var(--tv);padding-top:12px}
+.dn-d{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;padding:11px 0;border-bottom:1px solid var(--line);align-items:center}
+.dn-d b{font-weight:600;display:block}.dn-d span{color:var(--mut);font-size:14px;display:block}.dn-d .dn-o{color:var(--ta)}
+.dn-b{display:flex;gap:6px}.dn-b button{font-size:15px}
+.dn-b button[data-v=f][aria-pressed=true]{background:#a3231b;border-color:#a3231b;color:#fff}
+.dn-c{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:10px;margin:12px 0}.dn-c label{font-size:14px;color:var(--mut)}
+.dn select{font:inherit;color:inherit;width:100%;min-height:44px;padding:9px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+.dn-s{position:sticky;top:16px}.dn-r{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.dn-f{background:#fff;color:#111;border:1px solid var(--line);padding:22px;font-size:15px;line-height:1.45;max-height:62vh;overflow:auto}
+.dn-f h3{font-size:19px;margin:0 0 12px;text-align:center}.dn-f h4{font-size:16px;margin:16px 0 4px}.dn-f p{margin:0 0 6px;max-width:none}
+.dn-f ul{list-style:none;margin:0;padding:0}.dn-f li{padding-left:24px;position:relative;margin:4px 0}
+.dn-f li::before{content:"";position:absolute;left:2px;top:.22em;width:12px;height:12px;border:1.5px solid #111}
+.dn-f .dn-g p{font-size:14px;color:#3d3d3d;padding-left:24px}.dn-f .dn-v{font-size:18px;font-weight:700}
+.dn-l{display:inline-block;width:70%;border-bottom:1px solid #111}.dn-av{font-weight:600;color:light-dark(#a3231b,#ff9d92);margin:6px 0 0}
+.dn-x{display:flex;gap:8px;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+#dn-print{display:none}
+@media(max-width:900px){.dn{grid-template-columns:minmax(0,1fr)}.dn-s{position:static}.dn-f{max-height:none}}
+@media(max-width:560px){.dn-d{grid-template-columns:minmax(0,1fr)}}
+@media print{@page{margin:14mm}html,body{height:auto!important;overflow:visible!important;background:#fff!important}body::before{display:none!important}body.dn-imp>*:not(#dn-print){display:none!important}body.dn-imp>#dn-print{display:block;font:12pt/1.35 Arial,sans-serif}#dn-print .dn-f{border:0;padding:0;max-height:none;overflow:visible;font-size:12pt}#dn-print .dn-g{break-inside:avoid}}`;
+
+function monta(el,op={}){
+ if(!document.getElementById("dn-css")){const c=document.createElement("style");c.id="dn-css";c.textContent=CSS;document.head.append(c)}
+ const novo=()=>({acs:[],st:{},ex:[],nome:"",data:"",hora:"",bairro:"",obs:""});let s=novo();s.acs=[...(op.acoes||[])];
+ const e=pXml,aviso=op.aviso||(()=>{});
+ el.innerHTML=`<div class="dn"><div class="dn-m"><h2>Marque o que falta</h2><p class="mut">Pergunte um por um. O que ficar sem marcação não entra na folha.</p><div data-q="docs"></div>
+<h3>Outro documento</h3><div class="dn-c"><label>Documento<input data-q="xn" autocomplete="off"></label><label>Onde buscar<input data-q="xl" autocomplete="off"></label></div><button data-a="mais">Incluir documento</button><div data-q="ex"></div></div>
+<div class="dn-s"><h2>Folha para a pessoa levar</h2><div class="dn-c"><label>Voltar no dia<input type="date" data-k="data"></label><label>Horário<input type="time" data-k="hora"></label><label data-q="bl">Bairro da criança<select data-k="bairro"><option value="">Outra cidade ou não sei</option>${BAIRROS.map(b=>`<option>${e(b)}</option>`).join("")}</select></label><label>Nome (opcional)<input data-k="nome" autocomplete="off"></label></div>
+<label class="mut">Observação para a folha<input data-k="obs" autocomplete="off"></label><p class="dn-av" data-q="av" role="status"></p>
+<div class="dn-r"><button class="pri" data-a="imp">Imprimir</button><button data-a="word">Baixar em Word</button><button data-a="zap">Copiar para WhatsApp</button><button data-a="sol">Copiar para o SOLAR</button></div>
+<div class="dn-f" data-q="fo" tabindex="0" role="region" aria-label="Prévia da folha"></div></div></div>`;
+ const q=n=>el.querySelector(`[data-q=${n}]`);
+ const linha=id=>{const d=D[id],v=s.st[id],l=local(d.l,s);return`<div class="dn-d"><div><b>${e(d.n)}</b><span>${e(l.n)}</span>${d.o?`<span class="dn-o">${e(d.o)}</span>`:""}</div><div class="dn-b" role="group" aria-label="${e(d.n)}"><button data-d="${id}" data-v="j" aria-pressed="${v=="j"}">Trouxe</button><button data-d="${id}" data-v="f" aria-pressed="${v=="f"}">Falta</button></div></div>`};
+ const semM=()=>{const l=lista(s.acs);return[...l.com,...l.nec].filter(d=>!s.st[d])};
+ function lado(){const f=grupos(s).length,m=semM().length,av=[];q("bl").hidden=!tudo(s.acs).includes("tutelar");
+  if(m&&f)av.push(m==1?"Falta marcar 1 documento necessário.":`Falta marcar ${m} documentos necessários.`);
+  if(s.data){const w=new Date(s.data+"T12:00").getDay();if(!w||w==6)av.push("A data escolhida cai no fim de semana.");const h=new Date();if(s.data<=`${h.getFullYear()}-${String(h.getMonth()+1).padStart(2,"0")}-${String(h.getDate()).padStart(2,"0")}`)av.push("A data escolhida não é futura.")}
+  q("av").textContent=av.join(" ");q("fo").innerHTML=f?folha(s):"<p>A folha aparece aqui quando você marcar o que falta.</p>";
+  for(const a of["imp","word","zap"])el.querySelector(`[data-a=${a}]`).disabled=!f;el.querySelector("[data-a=sol]").disabled=!solar(s);op.aoMudar?.()}
+ function pinta(){const l=lista(s.acs),h=(t,x,ds)=>ds.length?`<h3>${t}</h3>${x?`<p class="mut">${x}</p>`:""}${ds.map(linha).join("")}`:"",n=semM().length;
+  el.firstElementChild.hidden=!s.acs.length;
+  q("docs").innerHTML=h("Em qualquer ação","",l.com)+h("Desta ação","",l.nec)+(n?`<div class="dn-r"><button data-a="resto">Marcar ${n==1?"o que sobrou":"os "+n+" que sobraram"} como falta</button></div>`:"")+h("Só se for o caso","Marque se existir ou se ajudar na prova.",l.opc);
+  q("ex").innerHTML=s.ex.map((x,i)=>`<div class="dn-x"><span>${e(x.n)}${x.l?" · "+e(x.l):""}</span><button data-a="tira" data-i="${i}" aria-label="Tirar ${e(x.n)}">Tirar</button></div>`).join("");
+  el.querySelectorAll("[data-k]").forEach(i=>{if(i.value!=s[i.dataset.k])i.value=s[i.dataset.k]});lado()}
+ const copia=async(t,ok)=>{try{await navigator.clipboard.writeText(t);aviso(ok)}catch(x){const a=document.createElement("textarea");a.value=t;a.style.cssText="position:fixed;opacity:0";document.body.append(a);a.select();const k=document.execCommand("copy");a.remove();aviso(k?ok:"Não foi possível copiar neste navegador.")}};
+ const mais=()=>{const n=q("xn").value.trim(),l=q("xl").value.trim();if(!n){q("xn").focus();return}s.ex.push({n,l});q("xn").value=q("xl").value="";pinta();q("xn").focus()};
+ el.addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b||!el.contains(b))return;const d=b.dataset;
+  if(d.d){s.st[d.d]==d.v?delete s.st[d.d]:s.st[d.d]=d.v;pinta();el.querySelector(`[data-d="${d.d}"][data-v="${d.v}"]`).focus({preventScroll:true})}
+  if(d.a=="resto"){semM().forEach(x=>s.st[x]="f");pinta();q("docs").querySelector("[data-v=f]").focus({preventScroll:true})}
+  if(d.a=="mais")mais();if(d.a=="tira"){s.ex.splice(+d.i,1);pinta();q("xn").focus({preventScroll:true})}
+  if(d.a=="zap")copia(zap(s),"Lista copiada. Cole na conversa.");if(d.a=="sol")copia(solar(s),"Texto copiado para o SOLAR.");
+  if(d.a=="word")op.baixa?.(word(s),"Documentos para trazer.docx");
+  if(d.a=="imp"){document.getElementById("dn-print")?.remove();const p=document.createElement("div");p.id="dn-print";p.innerHTML=`<div class="dn-f">${folha(s)}</div>`;document.body.append(p);document.body.classList.add("dn-imp");
+   const fim=()=>{p.remove();document.body.classList.remove("dn-imp")};addEventListener("afterprint",fim,{once:true});try{print()}catch(x){fim();aviso("Este navegador não imprime por aqui. Baixe em Word.")}}});
+ el.addEventListener("input",ev=>{const k=ev.target.dataset.k;if(k){s[k]=ev.target.value;k=="bairro"?pinta():lado()}});
+ el.addEventListener("keydown",ev=>{if(ev.key=="Enter"&&["xn","xl"].includes(ev.target.dataset.q)){ev.preventDefault();mais()}});
+ pinta();
+ return{acoes(a){s.acs=[...a];pinta()},solar:()=>solar(s),falta:()=>[...tudo(s.acs).filter(d=>s.st[d]=="f").map(d=>D[d].n),...s.ex.map(x=>x.n)],trouxe:()=>tudo(s.acs).filter(d=>s.st[d]=="j").map(d=>D[d].n),
+  estado:()=>JSON.parse(JSON.stringify(s)),volta(x){s={...novo(),...x};pinta()},limpa(){const a=s.acs;s=novo();if(op.acoes)s.acs=a;pinta()}}}
+return{A,D,L,T,erros,lista,monta,puro:{grupos,zap,solar,word,folha}}})();
+
+/* documentos: a lista acompanha os assuntos e as respostas; entra no texto do SOLAR */
+let DOC=null,mudo=false;
+const codDocs=()=>{const b=blocks(),r=(i,...l)=>b.some(x=>B[x].q.some(q=>q.id==i))&&tem(i,...l);
+ return S.a.flatMap(a=>a=="ali"&&r("qa","Filho(a) maior de idade")?["alm"]:a=="gua"&&r("qa","Avó, avô ou outro cuidador")?["gut"]:a=="rev"&&r("vp","Encerrar")?["exo"]:a=="cur"&&r("cs","Sim, faleceu","Sim, não cuida mais")?["sub"]:a=="nom"&&r("nq","Erro no registro")?["err"]:a=="nom"&&r("nm","Identidade de gênero")?["gen"]:["pat","ppm"].includes(a)&&r("pg","Consta outro homem")?[a,"pad"]:[a])};
+const semDocs=()=>!!S.a.length&&!DOC.falta().length&&!DOC.trouxe().length;
+/* só diz que a pessoa recebeu a lista se ela foi impressa, baixada ou copiada */
+const docSolar=()=>{const t=DOC.solar();return S.doc?.ent?t:t.replace(/A parte assistida recebeu a lista dos documentos com os locais onde buscar cada um(?: e deve retornar em ([^.]*))?\./,(_,d)=>d?`O retorno está marcado para ${d}.`:"").replace(/  +/g," ").trim()};
+function docGuarda(){if(!DOC||mudo)return;S.doc={...DOC.estado(),ent:S.doc?.ent};side();save()}
+function docPoe(){mudo=true;$("doc").hidden=$("verd").hidden=!S.a.length;DOC??=DocsNucleo.monta($("docm"),{aoMudar:docGuarda,aviso:t=>toast(t,0,4500),baixa:(b,n)=>salva(b,n,"Não foi possível baixar por aqui. Use Imprimir ou Copiar para WhatsApp.","Folha baixada em Word")});
+ DOC.volta({...JSON.parse(JSON.stringify(S.doc||{})),acs:codDocs()});mudo=false}
+function docAcs(){const n=codDocs();if(DOC.estado().acs.join()==n.join())return;mudo=true;DOC.acoes(n);mudo=false;S.doc={...DOC.estado(),ent:S.doc?.ent}}
+/* a lista se redesenha ao clicar: o clique para aqui, senão o botão antigo seria lido como assunto */
+$("doc").addEventListener("click",e=>{e.stopPropagation();const a=e.target.closest("button")?.dataset.a;if(["imp","word","zap"].includes(a)){S.doc={...DOC.estado(),ent:1};side();save()}});
+const EX={v3:1,doc:{st:{id:"j",resid:"j",renda:"j",hipo:"j",ncri:"j",devedor:"j",gastos:"f"}},a:["ali","gua"],x:"A parte assistida disse que o genitor pretende mudar de cidade em fevereiro (caso fictício).",ed:null,f:{"nf·1 filha·0":"10/03/2020","fmora·Com a pessoa atendida·0":"o nascimento","rp·União estável·0":"2018","rp·União estável·1":"setembro de 2026","ra·Informar·0":"1.621","ra·Informar·1":"trabalho como diarista","ra·Informar·2":"2","vq·Informar·0":"o genitor","vq·Informar·1":"houve ameaças por mensagem em outubro de 2026","oz·Só telefone ou WhatsApp·0":"(83) 90000-0000","gst·Alimentação·0":"500","gst·Escola·0":"280","gaj·Ajuda às vezes·0":"150","pv·Percentual do salário mínimo·0":"30%","rt·Autônomo ou informal·0":"motorista de aplicativo","gc·Não existe·0":"outubro de 2026"},r:{pz:["Não"],po:["Não"],vi:["Ameaça","Psicológica"],qa:["Mãe"],rp:["União estável"],fr:["Sim"],ra:["Informar"],vq:["Informar"],oz:["Só telefone ou WhatsApp"],oc:["Só por vídeo"],gm:["Violência"],nf:["1 filha"],fmora:["Com a pessoa atendida"],fsau:["Nada a relatar"],gp:["Unilateral para si"],gc:["Não existe"],gd:["Não"],gst:["Alimentação","Escola"],gaj:["Ajuda às vezes"],pv:["Percentual do salário mínimo"],pe:["Alimentos provisórios","Metade dos gastos extras"],rt:["Autônomo ou informal"],rv:[NS],en:["Aguardar documentos"]}};
 document.addEventListener("click",e=>{const m=e.target.closest("mark[data-ir]");if(m)return irPara(m.dataset.ir);const b=e.target.closest("button");if(!b)return;const d=b.dataset;
  if(d.a){S.a=S.a.includes(d.a)?S.a.filter(x=>x!=d.a):[...S.a,d.a];all();$("a-"+d.a).focus()}
  else if(d.q){const q=Q[d.q],l=d.l;let r=sel(q);const solo=x=>x==NS||!q.multi||ops(q).some(o=>o.lab==x&&o.f=="!");
-  r=r.includes(l)?r.filter(x=>x!=l):solo(l)?[l]:[...r.filter(x=>!solo(x)),l];S.r[q.id]=r;dets(q);blocks().flatMap(b=>B[b].q).forEach(pq);side();save()}
+  r=r.includes(l)?r.filter(x=>x!=l):solo(l)?[l]:[...r.filter(x=>!solo(x)),l];S.r[q.id]=r;dets(q);blocks().flatMap(b=>B[b].q).forEach(pq);docAcs();side();save()}
  else if(d.pt){PC={id:d.pt};$("folha").scrollTop=0;peca();$("pt-"+d.pt)?.focus()}
+ else if(b.id=="verd")$("doc").scrollIntoView();
  else if(b.id=="ver"){peca();$("pec").scrollIntoView()}
  else if(b.id=="baixa")baixa();
  else if(b.id=="pcop")copiaPeca();
- else if(b.id=="prox"){const q=falta()[0];if(q){const e=$("q-"+q.id);e.scrollIntoView({block:"center"});([...e.querySelectorAll(".det input")].find(i=>!i.value)||e.querySelector("button")).focus({preventScroll:true})}}
+ else if(b.id=="prox"){const q=falta()[0];if(q){const e=$("q-"+q.id);e.scrollIntoView({block:"center"});([...e.querySelectorAll(".det input")].find(i=>!i.value)||e.querySelector("button")).focus({preventScroll:true})}else{$("doc").scrollIntoView();$("docm").querySelector("[data-d]")?.focus({preventScroll:true})}}
  else if(b.id=="novo"||b.id=="ex"){undo=S;S=b.id=="ex"?JSON.parse(JSON.stringify(EX)):vazio();all();scrollTo(0,0);toast(b.id=="ex"?"Exemplo fictício carregado":"Marcações apagadas",1)}
  else if(b.id=="undo"){if(undo){S=undo;undo=null;all()}$("toast").hidden=true}
  else if(b.id=="copia")copy($("txt").value);
  else if(b.id=="refaz"){S.ed=null;side();save()}
  else if(b.id=="barb")$("side").scrollIntoView()});
 document.addEventListener("keydown",e=>{const m=e.target.closest?.("mark[data-ir]");if(m&&(e.key=="Enter"||e.key==" ")){e.preventDefault();irPara(m.dataset.ir)}});
-document.addEventListener("input",e=>{const t=e.target;if(t.dataset.f){S.f[t.dataset.f]=t.value;const q=Q[t.dataset.f.split("·")[0]];pq(q)}else if(t.id=="extra")poeExtra(t.value);else if(t.id=="txt"){S.ed=t.value;$("ed").hidden=false;save();return}side();save()});
+document.addEventListener("input",e=>{const t=e.target;if(t.closest("#doc"))return;if(t.dataset.f){S.f[t.dataset.f]=t.value;const q=Q[t.dataset.f.split("·")[0]];pq(q)}else if(t.id=="extra")poeExtra(t.value);else if(t.id=="txt"){S.ed=t.value;$("ed").hidden=false;save();return}side();save()});
 const ok=x=>x&&Array.isArray(x.a)&&x.r&&x.f&&typeof x.x=="string";
 const mig=x=>{if(!x.v3){["nf","xq"].forEach(q=>Object.keys(x.f).forEach(k=>{if(k.startsWith(q+"·"))delete x.f[k]}));x.v3=1}return x};
 const start=d=>{if(ok(d))S=mig(d);else try{const x=JSON.parse(sessionStorage.getItem(KEY));if(ok(x))S=mig(x)}catch(e){}all()};

@@ -224,6 +224,8 @@ federal|Certidões cíveis e criminais de quem pede, da Justiça Federal|jfed|
 sanid|Atestado de saúde física e mental de quem pede|saude|
 convfam|Provas de que a criança vive com você (fotos, cartão de vacina, consultas)|casa|
 casam|Certidão de casamento atualizada|civil|
+vincas|Certidão de casamento ou de união estável|civil|União sem registro: juntar fotos, contas no mesmo endereço e testemunhas.
+laudosa|Laudo médico, se houver doença ou deficiência|saude|
 pacto|Pacto antenupcial|casa|
 imovel|Escritura, contrato, recibo ou financiamento do imóvel|casa|
 matricula|Certidão da matrícula do imóvel|imovel|
@@ -295,7 +297,7 @@ const COMUNS=["id","resid","renda","hipo"];
 const ACOES=`
 # Pensão
 ali|Alimentos para filho menor|ncri gastos devedor|cpfcri banco rendaout laudocri test
-alm|Alimentos para filho maior que estuda|nself matric gastos devedor|banco rendaout laudo test
+alm|Alimentos para filho maior que estuda|nself matric gastos devedor|banco rendaout laudosa test
 gra|Alimentos gravídicos|gestante relac devedor|gastosg banco nout test
 avo|Alimentos pedidos aos avós|ncri gastos devedor procpai|obitopai banco rendaout test
 ofe|Oferta de alimentos|ncri despesas devedor|pagos nout
@@ -316,6 +318,7 @@ aba|Abandono afetivo|ncri devedor msgs|psico escola tutelar test
 div|Divórcio|casam|devedor nfil banco gastos partil imovel matricula iptu veiculo dividas pacto bo
 ue|União estável|nself uniao|devedor nfil banco gastos decluniao partil imovel matricula veiculo dividas bo test
 uep|União estável com pessoa falecida|nself obito uniao herd|docfal decluniao imovel benef test
+alx|Pensão entre ex-cônjuges ou ex-companheiros|vincas despesas devedor|laudosa rendaout banco dividas test
 sep|Afastamento do lar|bo devedor|casam nfil test
 # Pessoa com deficiência
 cur|Curatela|doccur ncur nself vinccur laudo parentes|receitas relcaps perinss benef bens urgcur anucur test
@@ -373,7 +376,7 @@ function zap(s){return["*Documentos para trazer à Defensoria*",quando(s)?"Volte
 const jun=a=>a.length<2?a.join(""):a.slice(0,-1).join("; ")+"; e "+a.at(-1),mi=t=>/^[A-ZÀ-Ú]{2}/.test(t)?t:t[0].toLowerCase()+t.slice(1);
 function solar(s){const f=[...tudo(s.acs).filter(d=>s.st[d]=="f").map(d=>D[d].n),...s.ex.map(x=>x.n)],t=tudo(s.acs).filter(d=>s.st[d]=="j").map(d=>D[d].n),o=[];
  if(t.length)o.push(`Foram apresentados: ${jun(t.map(mi))}.`);
- if(f.length)o.push(`Ficaram pendentes: ${jun(f.map(mi))}.`,`A parte assistida recebeu a lista dos documentos com os locais onde buscar cada um${quando(s)?" e deve retornar em "+quando(s):""}.`);
+ if(f.length)o.push(`Ficaram pendentes: ${jun(f.map(mi))}.`,...(s.ent?[`A parte assistida recebeu a lista dos documentos com os locais onde buscar cada um${quando(s)?" e deve retornar em "+quando(s):""}.`]:quando(s)?[`Retorno em ${quando(s)}.`]:[]));
  if(s.obs)o.push(s.obs);return o.join(" ")}
 function word(s){const f=(x,o={})=>`<w:r><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman"/>${o.n?"<w:b/>":""}<w:sz w:val="${o.t||24}"/><w:szCs w:val="${o.t||24}"/></w:rPr><w:t xml:space="preserve">${pXml(x)}</w:t></w:r>`;
  const p=(x,o={})=>`<w:p><w:pPr>${o.k?"<w:keepNext/>":""}<w:keepLines/><w:spacing w:before="${o.an||0}" w:after="${o.de??60}" w:line="264" w:lineRule="auto"/><w:ind w:left="${o.re||0}" w:right="0"${o.pe?` w:hanging="${o.pe}"`:""}/><w:jc w:val="${o.jc||"left"}"/></w:pPr>${f(x,o)}</w:p>`;
@@ -427,7 +430,7 @@ function monta(el,op={}){
   for(const a of["imp","word","zap"])el.querySelector(`[data-a=${a}]`).disabled=!f;el.querySelector("[data-a=sol]").disabled=!solar(s);op.aoMudar?.()}
  function pinta(){const l=lista(s.acs),h=(t,x,ds)=>ds.length?`<h3>${t}</h3>${x?`<p class="mut">${x}</p>`:""}${ds.map(linha).join("")}`:"",n=semM().length;
   el.firstElementChild.hidden=!s.acs.length;
-  q("docs").innerHTML=h("Em qualquer ação","",l.com)+h("Desta ação","",l.nec)+(n?`<div class="dn-r"><button data-a="resto">Marcar ${n==1?"o que sobrou":"os "+n+" que sobraram"} como falta</button></div>`:"")+h("Só se for o caso","Marque se existir ou se ajudar na prova.",l.opc);
+  q("docs").innerHTML=h("Em qualquer ação","",l.com)+h("Desta ação","",l.nec)+(n?`<div class="dn-r"><button data-a="resto">Marcar ${n==1?"o que sobrou":"os "+n+" que sobraram"} como falta</button><button data-a="restoj">Trouxe ${n==1?"o que sobrou":"os "+n+" que sobraram"}</button></div>`:"")+h("Só se for o caso","Marque se existir ou se ajudar na prova.",l.opc);
   q("ex").innerHTML=s.ex.map((x,i)=>`<div class="dn-x"><span>${e(x.n)}${x.l?" · "+e(x.l):""}</span><button data-a="tira" data-i="${i}" aria-label="Tirar ${e(x.n)}">Tirar</button></div>`).join("");
   el.querySelectorAll("[data-k]").forEach(i=>{if(i.value!=s[i.dataset.k])i.value=s[i.dataset.k]});lado()}
  const copia=async(t,ok)=>{try{await navigator.clipboard.writeText(t);aviso(ok)}catch(x){const a=document.createElement("textarea");a.value=t;a.style.cssText="position:fixed;opacity:0";document.body.append(a);a.select();const k=document.execCommand("copy");a.remove();aviso(k?ok:"Não foi possível copiar neste navegador.")}};
@@ -435,6 +438,8 @@ function monta(el,op={}){
  el.addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b||!el.contains(b))return;const d=b.dataset;
   if(d.d){s.st[d.d]==d.v?delete s.st[d.d]:s.st[d.d]=d.v;pinta();el.querySelector(`[data-d="${d.d}"][data-v="${d.v}"]`).focus({preventScroll:true})}
   if(d.a=="resto"){semM().forEach(x=>s.st[x]="f");pinta();q("docs").querySelector("[data-v=f]").focus({preventScroll:true})}
+  if(d.a=="restoj"){semM().forEach(x=>s.st[x]="j");pinta();q("docs").querySelector("[data-v=j]").focus({preventScroll:true})}
+  if(["imp","word","zap"].includes(d.a)&&!s.ent){s.ent=1;lado()}
   if(d.a=="mais")mais();if(d.a=="tira"){s.ex.splice(+d.i,1);pinta();q("xn").focus({preventScroll:true})}
   if(d.a=="zap")copia(zap(s),"Lista copiada. Cole na conversa.");if(d.a=="sol")copia(solar(s),"Texto copiado para o SOLAR.");
   if(d.a=="word")op.baixa?.(word(s),"Documentos para trazer.docx");
