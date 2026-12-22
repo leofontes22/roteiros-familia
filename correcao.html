@@ -40,6 +40,11 @@ h2{color:var(--ta);font-size:22px;line-height:1.2;margin:0 0 6px}
 .ach .s{font-weight:700;font-size:14px;padding-top:1px}.s.cor{color:var(--red)}.s.ver{color:var(--am)}
 .ach q{display:block;color:var(--mut);font-size:14px;overflow-wrap:anywhere;quotes:none}
 .ach button{min-height:44px;font-size:14px;padding:4px 10px}
+.sug{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-top:4px}.sug span{flex:1 1 220px;font-size:14px;overflow-wrap:anywhere}.sug input{flex:1 1 200px;width:auto}
+.campos{grid-column:2/-1;max-height:420px;overflow:auto}.campos .sug{border-top:1px solid var(--line);padding:8px 0;margin:0}
+.muda{list-style:none;margin:10px 0 0;padding:0}.muda li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;border-top:1px solid var(--line);padding:6px 0;font-size:15px}
+#corr{border-top:2px solid var(--tv);margin-top:20px;padding-top:12px}#corr h2{font-size:19px}
+.folha ins{text-decoration:none;background:#cfeed6;color:#111}.folha p[data-id]{cursor:pointer}.folha p[data-id]:hover{background:#f1f3f5}.folha textarea{background:#fff;color:#111;border-color:#8a949e;font:15px/1.5 "Times New Roman",Tinos,serif;min-height:120px}.folha .row{margin:6px 0 14px;font:14px Manrope,system-ui,sans-serif}.folha .row button{background:#fff;color:#111;border-color:#cfd6dc}.folha .row .pri{background:var(--p);color:#fff}
 .nt{margin-top:10px;display:block;font-size:14px;color:var(--mut)}.nt textarea{color:var(--ink);font-size:16px;margin-top:4px}
 .lado{position:sticky;top:12px;max-height:calc(100dvh - 24px);overflow:auto;padding:2px}
 .res{font-size:20px;font-weight:800;line-height:1.25;margin:0 0 4px}.res.r{color:var(--red)}.res.g{color:var(--tv)}
@@ -53,7 +58,7 @@ progress{width:100%;height:10px;accent-color:var(--p)}
 #dt summary{cursor:pointer;font-weight:600;min-height:44px;padding:9px 0}
 #pe{margin-top:34px;border-top:1px solid var(--line);padding-top:14px}
 @media(max-width:960px){.duas{grid-template-columns:minmax(0,1fr)}.lado{position:static;max-height:none}}
-@media(max-width:620px){.gr,.it-c{grid-template-columns:minmax(0,1fr)}.gr>b{padding:0}.ach li{grid-template-columns:minmax(0,1fr)}.op button{flex:1;text-align:center}.ach button{justify-self:start}}
+@media(max-width:620px){.gr,.it-c{grid-template-columns:minmax(0,1fr)}.gr>b{padding:0}.ach li{grid-template-columns:minmax(0,1fr)}.sug,.campos{grid-column:1}.op button{flex:1;text-align:center}.ach button{justify-self:start}}
 </style><style>body::before{display:none!important}</style>
 <script>
 /* Ponte com o site: baixar arquivos, copiar texto e seguir o tema claro ou escuro */
@@ -73,8 +78,8 @@ try{Object.defineProperty(navigator,"clipboard",{value:{writeText:copia},configu
 <link rel="stylesheet" href="tema.css"></head><body>
 <div class="wrap">
 <header><h1>Correção de peças</h1>
-<p>Para quem corrige, antes do protocolo no PJe. Marque ponto por ponto e copie o resultado para o SOLAR ou para o e-mail de correção.</p>
-<p class="mut">A peça anexada é lida dentro do navegador. Ela não é enviada nem guardada.</p></header>
+<p>Para quem corrige, antes do protocolo no PJe. Marque ponto por ponto, aplique as correções e baixe a peça corrigida em Word. O resultado também sai em texto, para o SOLAR ou o e-mail.</p>
+<p class="mut">A peça anexada é lida dentro do navegador. Ela não é enviada nem guardada, então baixe a peça corrigida antes de fechar a página.</p></header>
 <section class="passo"><h2>1. Anexe a peça em Word</h2>
 <div class="solta" id="solta"><button class="pri" id="esc">Escolher arquivo</button><p id="arq">Ou solte o arquivo aqui. É opcional: sem ele, a lista funciona do mesmo jeito, só que sem a leitura automática.</p><input type="file" id="fi" accept=".docx" tabindex="-1" aria-label="Peça em Word"></div>
 <p class="erro" id="erro" role="alert" hidden></p>
@@ -85,8 +90,9 @@ try{Object.defineProperty(navigator,"clipboard",{value:{writeText:copia},configu
 <aside class="lado"><div class="abas" role="group" aria-label="Painel"><button data-aba-l="res" aria-pressed="true">Resultado</button><button data-aba-l="peca" aria-pressed="false">Peça</button></div>
 <div id="p-res"><p class="res" id="res" role="status"></p><progress id="prog"></progress><p class="mut" id="cont"></p>
 <div class="row"><button id="prox">Próximo sem marcação</button><button class="pri" id="cop">Copiar o resultado</button></div>
-<div class="txt" id="txt" tabindex="0" role="region" aria-label="Texto do resultado"></div></div>
-<div id="p-peca" hidden><div class="folha" id="folha" tabindex="0" role="region" aria-label="Texto da peça"></div></div></aside></div>
+<div class="txt" id="txt" tabindex="0" role="region" aria-label="Texto do resultado"></div>
+<div id="corr" hidden><h2>Peça corrigida</h2><p class="mut" id="cs"></p><div class="row"><button id="todas"></button><button class="pri" id="bx">Baixar peça corrigida</button><button id="bm">Baixar com as mudanças marcadas</button></div><ul class="muda" id="muda"></ul></div></div>
+<div id="p-peca" hidden><p class="mut">Clique em um parágrafo para mudar o texto. O verde é o que já mudou.</p><div class="folha" id="folha" tabindex="0" role="region" aria-label="Texto da peça"></div></div></aside></div>
 <div id="pe"><button id="novo">Corrigir outra peça</button><p class="mut" style="margin-top:12px">Ferramenta de apoio, em teste. A leitura automática aponta erros de forma, de conta e de citação. Ela não vê tudo nem substitui a leitura da peça.</p></div>
 </div>
 <div id="toast" role="status" hidden></div>
@@ -499,7 +505,9 @@ return{A,D,L,T,erros,lista,monta,puro:{grupos,zap,solar,word,folha}}})();
 const CONFERIDOS={"cit": ["08001831220228150021", "08002765620258150251", "08003912020268150000", "08004418520218150561", "08004829820258150371", "08005126020258150751", "08005643220208150751", "08007684020248150071", "08008168220248150981", "08009856920248150981", "08010044020268150000", "08011481420268150000", "08012342020248150981", "08014052320218150741", "08015041720248150311", "08015562320248150631", "08016291120258150000", "08018632620238150141", "08019131920258150000", "08021717720248150351", "08022742620248150241", "08029418520268150000", "08030763420258150000", "08037740820238150001", "08038357120238152003", "08040130920258150141", "08041708020268150000", "08044375220268150000", "08047666420268150000", "08049692620268150000", "08057006120258152003", "08065836620268150000", "08069968920238152003", "08086185520238150371", "08092604020248150000", "08099795620238150000", "08110918920258150000", "08119739620248152001", "08132625320248150000", "08137905320258150000", "08169275420258152001", "08180030520258150000", "08182638220258150000", "08200790220258150000", "08202092620248150000", "08228586320218150001", "08265665320238150001", "08323654320248150001", "08356924420238152001", "08398557220208152001", "08410446620238150001", "08450431720188152001", "08491884320238152001", "08495259520248152001", "08500516720218152001", "08518253020248152001", "08546227620248152001", "08638117820248152001", "08651877020228152001", "08660664320238152001", "1055623", "1063104", "1072402", "1080000", "1106654", "1119774", "1167478", "117996", "1180709", "1238393", "1279952", "132", "1330404", "1375271", "1481531", "1497628", "1516599", "1610925", "1628269", "1629423", "1741849", "1759652", "1852363", "1874735", "1884638", "1887697", "1933597", "1952565", "1955539", "1975352", "1984567", "1998492", "207504", "208329", "2088791", "2104617", "210488", "2107075", "2107638", "2110692", "2117287", "2121397", "2123662", "2124428", "2132303", "2135967", "2156970", "2181680", "2188678", "2189143", "2189938", "2204757", "2204793", "2213769", "2219213", "2219394", "2219952", "2224421", "2224632", "2224684", "2227076", "2231207", "2231210", "2234825", "2236178", "2238135", "2239659", "2243242", "2246804", "2263904", "2266631", "2290856", "232332", "232522", "2789889", "2802823", "2839228", "28395", "2897166", "2950703", "3020236", "3077166", "3103046", "3118630", "3126397", "3155420", "3166630", "3173703", "3229652", "3260736", "3280206", "3290380", "3310771", "36105", "4275", "4277", "670422", "67436", "744673", "80", "842157", "898060", "908346"], "voc": ["AC", "ACEITA", "ACOLHIMENTO", "ACORDO", "ADC", "ADI", "ADOLESCENTE", "ADPF", "AINDA", "AL", "ALEGAÇÕES", "ALIENAÇÃO", "ALIMENTAR", "ALIMENTOS", "ALIMENTÍCIA", "ALUGUEL", "ALUGUÉIS", "ALVARÁ", "AMBOS", "ANTECIPADO", "ANTES", "ANUAL", "ANULAÇÃO", "AO", "AOS", "APREENSÃO", "APÓS", "ARE", "AS", "ASSENTO", "ASSISTIDA", "ASSISTÊNCIA", "ATIVA", "ATOS", "ATUAIS", "ATUAL", "ATUALIZAÇÃO", "ATÍPICAS", "AUDIÊNCIA", "AUSÊNCIA", "AUTORA", "AUTORAIS", "AUTORIZAÇÃO", "AUTOS", "AVALIAÇÃO", "AVERBAÇÃO", "AVOENGA", "AVOENGO", "AVOENGOS", "AVÓS", "AÇÃO", "BA", "BANCÁRIOS", "BEM", "BENEFÍCIO", "BENEFÍCIOS", "BENS", "BINÔMIO", "BPC", "BUSCA", "CABIMENTO", "CADASTROS", "CAIXA", "CANCELAMENTO", "CAPACIDADE", "CAPITAL", "CARÁTER", "CASAL", "CC", "CE", "CENTO", "CESSAÇÃO", "CF", "CID", "CITAÇÃO", "CIVIL", "CIÊNCIA", "CNH", "CNJ", "CNPJ", "COLABORAÇÃO", "COLETA", "COM", "COMARCA", "COMPARTILHADA", "COMPATÍVEL", "COMPETÊNCIA", "COMUM", "CONCILIAÇÃO", "CONCORDA", "CONCORDÂNCIA", "CONFIRMADO", "CONSULTA", "CONTA", "CONTAS", "CONTESTANTE", "CONTESTAÇÃO", "CONTRAMANDADO", "CONTRAPROPOSTA", "CONTRIBUIÇÃO", "CONTRIBUIÇÕES", "CONVERSÃO", "CONVIVÊNCIA", "CORPO", "CORRETO", "CPC", "CPF", "CRC", "CRIANÇA", "CUIDADO", "CUIDADOS", "CUMPRA-SE", "CUMPRIMENTO", "CURADOR", "CURADORA", "CURADORIA", "CURATELA", "CURATELADA", "DA", "DADOS", "DAS", "DATA", "DE", "DECLARAR", "DECLARATÓRIA", "DECLARAÇÃO", "DECRETAÇÃO", "DEFENSOR", "DEFENSORIA", "DEFERIMENTO", "DEFINITIVA", "DEFINITIVO", "DEFINITIVOS", "DEMAIS", "DEMANDADA", "DEPOIMENTO", "DEPOSITADO", "DESARQUIVAMENTO", "DESCONSTITUIR", "DESCONSTITUIÇÃO", "DESCONTO", "DESCUMPRIMENTO", "DESIGNAÇÃO", "DESISTIR", "DESISTÊNCIA", "DESOCUPAÇÃO", "DESTITUIÇÃO", "DETRAN", "DEVEM", "DEVER", "DEVIDO", "DEVIDOS", "DEZ", "DF", "DIREITO", "DISPENSA", "DISSOLUÇÃO", "DIVÓRCIO", "DIÁRIA", "DJ", "DJEN", "DNA", "DO", "DOCUMENTO", "DOCUMENTOS", "DOS", "DPE-PB", "DÉBITO", "DÍVIDAS", "EC", "ECA", "ECONÔMICA", "ED", "EDITAL", "EFEITOS", "EM", "EMENTA", "EMOLUMENTOS", "EMPRESA", "ENDEREÇO", "ENTRE", "ENTREVISTA", "ES", "ESCOLHA", "ESCRITURA", "ESCUTA", "ESPECIAIS", "ESPECIAL", "ESPECIALIZADA", "ESPECÍFICOS", "ESTABILIDADE", "ESTADO", "ESTUDO", "ESTÁVEL", "EX-COMPANHEIROS", "EX-CÔNJUGES", "EXAME", "EXCEPCIONAL", "EXECUTADO", "EXECUTIVO", "EXEQUENTE", "EXERCIDA", "EXISTÊNCIA", "EXONERAR", "EXONERAÇÃO", "EXPEDIÇÃO", "EXTENSÃO", "EXTINÇÃO", "EXUMAÇÃO", "FALECIDO", "FAMILIAR", "FAMÍLIA", "FATO", "FATOS", "FAVOR", "FAZER", "FEDERAL", "FEITO", "FEITOS", "FGTS", "FILHO", "FILHOS", "FILIAÇÃO", "FIM", "FINANCEIRA", "FIXADOS", "FIXAÇÃO", "FOI", "FOLHA", "FONTE", "FORA", "FUNDAMENTAÇÃO", "FUNDAMENTO", "FUNDO", "FÁTICA", "GENITOR", "GENITORA", "GENITORES", "GENÉTICA", "GERAL", "GO", "GRATUIDADE", "GRATUITA", "GRAVÍDICOS", "GUARDA", "GÊNERO", "HABILITAÇÃO", "HC", "HOMOLOGAÇÃO", "HONORÁRIOS", "ID", "IDENTIDADE", "II", "III", "IMEDIATA", "IMPUGNAÇÃO", "IMÓVEL", "INADIMPLENTES", "INCOMPETÊNCIA", "INDEFERIMENTO", "INDEPENDENTEMENTE", "INDEVIDA", "INDICADA", "INDÍCIOS", "INEXISTÊNCIA", "INFOJUD", "INFOSEG", "INSCRIÇÃO", "INSS", "INTEGRAL", "INTEGRAM", "INTERESSE", "INTIMAÇÃO", "INVENTÁRIO", "INVERSÃO", "INVESTIGAÇÃO", "IPCA", "IRPF", "ISENÇÃO", "IV", "IX", "JUDICIAL", "JUDICIÁRIA", "JULGAMENTO", "JUNTADA", "JURÍDICA", "JUSTIFICATIVA", "JUSTIFICAVA", "JUSTIFICAÇÃO", "JUSTIÇA", "JUSTO", "JUÍZO", "JÁ", "LAR", "LAVRATURA", "LC", "LEGITIMIDADE", "LEVANTAMENTO", "LIBERAÇÃO", "LIMITES", "LITIGIOSO", "LOAS", "LOCALIZAR", "LXVII", "LXXIV", "LXXVI", "MA", "MAIOR", "MAIORIDADE", "MAJORAR", "MAJORAÇÃO", "MANDADO", "MANDADOS", "MANIFESTAÇÃO", "MANUTENÇÃO", "MATERNIDADE", "MEAÇÃO", "MEDIAÇÃO", "MEDIDAS", "MELHOR", "MG", "MINISTÉRIO", "MODIFICAÇÃO", "MORTEM", "MOTIVO", "MS", "MUDANÇA", "MULTA", "MULTIPARENTALIDADE", "MÃE", "MÉRITO", "MÍNIMO", "NA", "NACIONAL", "NADA", "NASCIMENTO", "NECESSIDADE", "NECESSIDADES", "NEGATÓRIA", "NO", "NOME", "NOMEAÇÃO", "NOTARIAIS", "NOVA", "NOVO", "NÃO", "OBRIGAÇÃO", "OBSERVE", "OFERTA", "OFICIADA", "OFICIADO", "OFÍCIO", "OITIVA", "OPOR", "ORIGEM", "ORTN", "OS", "OTN", "OU", "OUTROS", "PAGADORA", "PAGAMENTO", "PAGO", "PAI", "PARA", "PARAÍBA", "PARCELAMENTO", "PARCELAS", "PARCIAL", "PARENTES", "PARENTESCO", "PARTE", "PARTES", "PARTILHA", "PARTILHADOS", "PASSIVA", "PATERNIDADE", "PB", "PEDIDO", "PEDIDOS", "PENHORA", "PENSÃO", "PERCENTUAL", "PERSPECTIVA", "PERÍCIA", "PERÍODO", "PESQUISA", "PESSOA", "PESSOAL", "PIS", "PIS-PASEP", "PLENA", "PODER", "POLÍTICA", "POR", "POSSE", "POSSIBILIDADE", "POSSIBILIDADES", "POST", "POSTERIOR", "PR", "PRAZO", "PREFACIALMENTE", "PRELIMINAR", "PRELIMINARES", "PRESTADAS", "PRESTAÇÃO", "PRESUNÇÃO", "PRIORIDADE", "PRIORITÁRIA", "PRISIONAL", "PRISÃO", "PROCEDÊNCIA", "PROCESSO", "PROCESSUAL", "PROPOSTA", "PROSSEGUIMENTO", "PROTESTO", "PROTOCOLO", "PROVA", "PROVAS", "PROVISÓRIA", "PROVISÓRIO", "PROVISÓRIOS", "PSICOSSOCIAL", "PÚBLICA", "PÚBLICO", "QUE", "QUITADO", "QUITAÇÃO", "RE", "REAL", "REALIZADO", "REALIZAÇÃO", "RECOLHIMENTO", "RECONHECER", "RECONHECIMENTO", "RECONVENÇÃO", "REDUZIR", "REDUÇÃO", "REFERÊNCIA", "REGISTRAIS", "REGISTRO", "REGULAMENTAÇÃO", "REMESSA", "RENAJUD", "REQUER-SE", "REQUERENTE", "REQUERIMENTOS", "REQUISITOS", "RESENHA", "RESOLUÇÃO", "RETENÇÃO", "RETIFICAÇÃO", "RETIRADA", "REVISIONAL", "REVISÃO", "RG", "RHC", "RITO", "RJ", "RMS", "RN", "RO", "ROTINA", "RS", "SALDO", "SALÁRIO", "SAÚDE", "SC", "SE", "SEGREDO", "SEM", "SENTENÇA", "SEPARAÇÃO", "SER", "SIEL", "SIGILO", "SINAIS", "SISBAJUD", "SISTEMAS", "SITUAÇÃO", "SNIPER", "SOBRE", "SOBRENOME", "SOCIAL", "SOCIOAFETIVA", "SOCIOAFETIVO", "SP", "STF", "STJ", "SUA", "SUBSIDIARIAMENTE", "SUBSIDIÁRIO", "SUBSTITUIÇÃO", "SUCUMBÊNCIA", "SUFICIENTES", "SUS", "SUSPENSÃO", "SUSTENTO", "TARDIO", "TEA", "TEM", "TERCEIRO", "TERMO", "TERRITORIAL", "TESTEMUNHAS", "TITULARIDADE", "TJBA", "TJMG", "TJPB", "TO", "TOTAL", "TOTALMENTE", "TRABALHO", "TRAMITAÇÃO", "TRATAMENTO", "TUTELA", "TÍTULO", "UNIDADE", "UNILATERAL", "UNIÃO", "URGÊNCIA", "USO", "VALOR", "VALORES", "VANTAGEM", "VARA", "VENCEREM", "VENDA", "VI", "VII", "VIII", "VONTADE", "VÍNCULO", "WHATSAPP", "XI", "XVIII", "XXXVI", "ÓBITO", "ÔNUS"]};
 /* LEITURA DA PEÇA EM WORD: abre o .docx dentro do navegador e aponta o que conferir. Nada é enviado nem guardado.
  lerPeca(ArrayBuffer) -> {pars:[{t, y:[[de,até]], tab}], tabelas, rev, coment, timbre, rodape}
- conferir(peca, {acs:["ali"], salario:1621, hoje:Date}) -> [{i: id do item, g:"cor"|"ver", t: texto, p: parágrafo, q: trecho}]
+ conferir(peca, {acs:["ali"], salario:1621, hoje:Date}) -> [{i: id do item, g:"cor"|"ver", t: texto, p: parágrafo, q: trecho, s: sugestão}]
+   s = {k, n, to} troca n letras a partir de k por to (duv: a pessoa precisa olhar antes) | {k, n, campo:1} falta a pessoa escrever | {par: texto} troca o parágrafo
+     | {ins: texto} pedido novo | {limpar:1} | {rodape:1}. Quem aplica é editar.js.
    "cor" = erro certo (já vem marcado para corrigir); "ver" = a pessoa decide. O texto t vai para o registro: nunca pôr nele nome, CPF ou endereço.
  Depende de peca-base.js (reais, porExtenso, pct) e de CONFERIDOS, gerado pelo montar.py a partir dos modelos revisados.
  COMO EDITAR: citações erradas em ERRADAS; pedidos obrigatórios em PEDIDOS; salários antigos em SM_ANTIGO. */
@@ -508,25 +516,25 @@ async function abreZip(buf){
  if(e<0)throw Error("zip");const m=new Map(),td=new TextDecoder();let p=v.getUint32(e+16,true);
  for(let k=v.getUint16(e+10,true);k--;){if(v.getUint32(p,true)!=0x02014b50)throw Error("zip");const nl=v.getUint16(p+28,true);
   m.set(td.decode(new Uint8Array(buf,p+46,nl)),{met:v.getUint16(p+10,true),tam:v.getUint32(p+20,true),loc:v.getUint32(p+42,true)});p+=46+nl+v.getUint16(p+30,true)+v.getUint16(p+32,true)}
- return{nomes:[...m.keys()],async texto(nome){const a=m.get(nome);if(!a)return"";const i=a.loc+30+v.getUint16(a.loc+26,true)+v.getUint16(a.loc+28,true),d=new Uint8Array(buf,i,a.tam);
-  return a.met?new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text():td.decode(d)}}}
+ return{nomes:[...m.keys()],async texto(nome){const b=await this.bytes(nome);return b?td.decode(b):""},async bytes(nome){const a=m.get(nome);if(!a)return null;const i=a.loc+30+v.getUint16(a.loc+26,true)+v.getUint16(a.loc+28,true),d=new Uint8Array(buf,i,a.tam);
+  return a.met?new Uint8Array(await new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer()):d.slice()}}}
 async function lerPeca(buf){
  const z=await abreZip(buf);if(!z.nomes.includes("word/document.xml"))throw Error("docx");
  const xml=async n=>new DOMParser().parseFromString(await z.texto(n)||"<x/>","application/xml"),W="http://schemas.openxmlformats.org/wordprocessingml/2006/main";
  const at=(e,a)=>e?.getAttributeNS(W,a)||"",fi=(e,t)=>[...(e?.children||[])].find(x=>x.localName==t);
  const doc=await xml("word/document.xml");if(doc.getElementsByTagName("parsererror").length)throw Error("docx");
  const pars=[],de=new Map();
- for(const p of doc.getElementsByTagNameNS(W,"p")){if(p.closest("Fallback"))continue;let t="";const y=[];
+ for(const p of doc.getElementsByTagNameNS(W,"p")){if(p.closest("Fallback"))continue;let t="";const y=[],runs=[];
   for(const r of p.getElementsByTagNameNS(W,"r")){let d=r.parentElement;while(d&&d!=p&&d.localName!="p"&&d.localName!="del"&&d.localName!="moveFrom")d=d.parentElement;if(d!=p)continue;
-   const i=t.length;for(const c of r.children)t+=c.localName=="t"?c.textContent:c.localName=="tab"||c.localName=="br"?" ":c.localName=="noBreakHyphen"?"-":"";
+   const i=t.length;const kids=[];for(const c of r.children){const a=t.length;t+=c.localName=="t"?c.textContent:c.localName=="tab"||c.localName=="br"?" ":c.localName=="noBreakHyphen"?"-":"";kids.push({c,i:a,j:t.length})}runs.push({el:r,i,j:t.length,kids});
    const pr=fi(r,"rPr"),h=at(fi(pr,"highlight"),"val"),s=at(fi(pr,"shd"),"fill").toLowerCase();
    if(t.length>i&&(h&&h!="none"&&h!="white"||s&&s!="auto"&&s!="ffffff")){const u=y.at(-1);u&&u[1]==i?u[1]=t.length:y.push([i,t.length])}}
-  de.set(p,pars.length);pars.push({t:t.replace(/\u00a0/g," "),y:y.filter(([a,b])=>t.slice(a,b).trim()),tab:!!p.closest("tc")})}
+  de.set(p,pars.length);pars.push({id:pars.length,el:p,runs,t:t.replace(/\u00a0/g," "),y:y.filter(([a,b])=>t.slice(a,b).trim()),tab:!!p.closest("tc")})}
  const tabelas=[...doc.getElementsByTagNameNS(W,"tbl")].filter(t=>!t.closest("Fallback")).map(t=>({p:de.get(t.getElementsByTagNameNS(W,"p")[0]),l:[...t.children].filter(x=>x.localName=="tr").map(tr=>[...tr.children].filter(x=>x.localName=="tc").map(c=>[...c.getElementsByTagNameNS(W,"t")].map(x=>x.textContent).join("").trim()))}));
  const cab=z.nomes.filter(n=>/^word\/header\d*\.xml$/.test(n)),rod=z.nomes.filter(n=>/^word\/footer\d*\.xml$/.test(n));let timbre=false,rodape="";
  for(const n of cab)if(/<(pic:pic|v:imagedata|w:drawing)/.test(await z.texto(n)))timbre=true;
  for(const n of rod)rodape+=" "+[...(await xml(n)).getElementsByTagNameNS(W,"t")].map(x=>x.textContent).join("");
- return{pars,tabelas,timbre,rodape,rev:["ins","del","moveFrom"].reduce((s,x)=>s+[...doc.getElementsByTagNameNS(W,x)].filter(e=>e.parentElement?.localName!="rPr"&&e.parentElement?.localName!="trPr").length,0),coment:doc.getElementsByTagNameNS(W,"commentReference").length}}
+ return{zip:z,doc,rod,pars,tabelas,timbre,rodape,rev:["ins","del","moveFrom"].reduce((s,x)=>s+[...doc.getElementsByTagNameNS(W,x)].filter(e=>e.parentElement?.localName!="rPr"&&e.parentElement?.localName!="trPr").length,0),coment:doc.getElementsByTagNameNS(W,"commentReference").length}}
 
 const semAc=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 const cpfOk=c=>{c=c.replace(/\D/g,"");if(c.length!=11||/^(\d)\1+$/.test(c))return false;const d=n=>{let s=0;for(let i=0;i<n;i++)s+=c[i]*(n+1-i);return s*10%11%10};return d(9)==c[9]&&d(10)==c[10]};
@@ -561,9 +569,27 @@ const ERRADAS=[
 [/RJTJRS\s*136/,"A ementa \"RJTJRS 136/107\" não tem número de processo para conferir. Retirar."],
 [/art(igo|\.)?\s*1\.?182\b.{0,40}(CPC|Processo Civil)/i,"O art. 1.182 é do CPC de 1973. Usar os arts. 747 a 758 do CPC atual."],
 [/todos os atos da vida civil/i,"Limitar a curatela aos atos patrimoniais e negociais (art. 85 da Lei 13.146/2015).",1]];
+/* trocas seguras de lei: a primeira que servir para a expressão achada */
+const LEIS=[
+[/\b(d|n|)a\s+Lei\s+(?:n[.º°o]*\s*)?1\.?060\s*\/\s*(?:19)?50\s*,?\s*(?:c\/c|e|combinad[ao] com)\s*,?\s*(?:os\s+|com\s+os\s+)?(art(?:igo)?s?\.?)(?=\s*9[89])/i,"$1os $2"],
+[/\b(d|n|)a\s+Lei\s+(?:n[.º°o]*\s*)?1\.?060\s*\/\s*(?:19)?50/i,"$1os arts. 98 e 99 do CPC"],
+[/Lei\s+(?:n[.º°o]*\s*)?1\.?060\s*\/\s*(?:19)?50/i,"arts. 98 e 99 do CPC"],
+[/11\.?419\s*\/\s*2016/,"11.419/2006"],[/58\.?845/,"85.845"],[/\b8\.?059(\s*\/\s*(?:19)?90)/,"8.069$1"],
+[/art(?:igos?|s?\.)?\s*111,?\s*(?:inciso\s*)?IV,?\s*(?:e\s*)?(?:art(?:igo|\.)\s*)?141,?\s*§\s*1[º°o]/i,"art. 141, § 1º"]];
+function trocaLei(t,re){for(const[a,b]of LEIS){const m=t.match(a);if(m&&re.test(re.source.includes("111")?t.slice(m.index):m[0])){const x=t.replace(a,b),to=x.slice(m.index,m.index+m[0].length+x.length-t.length);return to==m[0]?null:{k:m.index,n:m[0].length,to}}}return null}
 /* [item, expressão procurada nos pedidos, o que dizer se não achar, em quais ações] */
+/* texto do pedido que falta, igual ao dos modelos do Núcleo; [ ] sai em amarelo, ** em negrito */
+const PED={mp:"A intimação do **MINISTÉRIO PÚBLICO** para atuar no feito, conforme determina o art. 178, inciso II, do CPC;",
+pesquisa:"A **PESQUISA DE ENDEREÇO** da parte contrária nos sistemas disponíveis ao Juízo, por estar em local desconhecido (art. 256, § 3º, do CPC) e, frustrada a localização, a citação por edital;",
+citped:"A **CITAÇÃO** da parte requerida no endereço declinado na qualificação desta peça, para que, querendo, conteste o feito no prazo legal, sob pena de sujeitar-se aos efeitos da revelia;",
+citped_exe:"A **INTIMAÇÃO PESSOAL** da parte executada, por oficial de justiça, no endereço indicado, para pagar o débito, provar que o fez ou justificar a impossibilidade de fazê-lo;",
+grat:"A concessão da **GRATUIDADE DA JUSTIÇA**, nos termos do art. 5º, inciso LXXIV, da Constituição Federal e dos arts. 98 e 99 do CPC, conforme declaração de hipossuficiência e comprovantes de renda em anexo;",
+conc:"A realização da **AUDIÊNCIA DE CONCILIAÇÃO OU MEDIAÇÃO**, nos termos do art. 319, inciso VII, do CPC;",
+provis:"A fixação de **ALIMENTOS PROVISÓRIOS**, com fundamento no art. 4º da Lei nº 5.478/68, no percentual de [PERCENTUAL POR EXTENSO] do salário mínimo vigente, a serem pagos até o dia [DIA] de cada mês na conta [BANCO, AGÊNCIA E CONTA];"};
+const ADC80=" O pedido atende, ainda, aos critérios fixados pelo Supremo Tribunal Federal no julgamento da ADC 80, aplicáveis às ações ajuizadas a partir de 16/09/2026, que estendeu aos assistidos pela Defensoria Pública a presunção relativa de insuficiência de recursos.";
+const GRAT_ADULTO="A parte autora é assistida pela Defensoria Pública e não dispõe de recursos para arcar com as custas e despesas do processo sem prejuízo do próprio sustento e do de sua família, conforme declaração de hipossuficiência e comprovantes de renda em anexo. Faz jus, portanto, à gratuidade da justiça, com fundamento no art. 5º, inciso LXXIV, da Constituição Federal e nos arts. 98 e 99 do CPC."+ADC80+" No caso, a parte autora aufere renda mensal de [R$ VALOR], com a qual sustenta [NÚMERO] pessoas, quantia que confirma a insuficiência de recursos. Diante disso, requer-se a concessão da gratuidade da justiça e, caso este Juízo entenda necessária documentação adicional, a prévia intimação para apresentá-la, nos termos do art. 99, § 2º, do CPC.";
 const PEDIDOS=[
-["citped",/cita[çc][ãa]o|\bcitar\b|\bcitad[oa]/i,"Não achei o pedido de citação.",a=>inicial(a)&&!SEM_REU.includes(a)&&a!="exe"&&a!="sub"],
+["citped",/(?<!(?:desde a|desde|data da|partir da|contar da|após a|depois da|antes da|efeitos da|retroag\S+ à) (?:data da )?)cita[çc][ãa]o|\bcitar\b|\bcitad[oa]/i,"Não achei o pedido de citação.",a=>inicial(a)&&!SEM_REU.includes(a)&&a!="exe"&&a!="sub"],
 ["citped",/intima[çc][ãa]o|\bcita[çc][ãa]o/i,"Não achei o pedido de intimação de quem deve.",a=>a=="exe"],
 ["grat",/gratuidade|justi[çc]a gratuita|gratuita/i,"Não achei o pedido de gratuidade.",a=>inicial(a)||a=="def"],
 ["mp",/minist[ée]rio p[úu]blico/i,"Não achei a intimação do Ministério Público.",a=>/^(ali|gra|avo|ofe|gua|gut|pat|pad|soc|tut|ado|aba|cur|sub|tda|int|tar|err|obi)$/.test(a)],
@@ -573,41 +599,44 @@ const PEDIDOS=[
 ["cur",/curatela provis[óo]ria|curador[a()]* provis[óo]ri|tutela (provis[óo]ria|de urg[êe]ncia)/i,"Não achei o pedido de curatela provisória. Conferir se há urgência.",a=>a=="cur"],
 ["filia",/\bDNA\b|exame gen[ée]tico|averba[çc][ãa]o|\bpost mortem\b/i,"Não achei o pedido de DNA nem o de averbação no registro.",a=>/^(pat|ppm|pad)$/.test(a)]];
 
+function ondePedidos(P){
+ let ip=P.findLastIndex(({t})=>t.length<90&&/^\s*([IVXL\d]+[.)\s-]*)*\s*(DOS?|DAS?)?\s*(REQUERIMENTOS? E )?PEDIDOS?\b/i.test(t));
+ if(ip<0)ip=P.findLastIndex(({t})=>/^\s*(ante|diante|pelo|isto|em face d)[^.]{0,80}(exposto|expostas|razões)[^.]{0,80}(requer|pede)/i.test(t));
+ return ip}
 function conferir(peca,{acs=[],salario=0,hoje=new Date()}={}){
- const R=[],P=peca.pars,add=(i,g,t,p,q)=>R.push({i,g,t,p,q:q?.trim().slice(0,160)});
+ const R=[],P=peca.pars,add=(i,g,t,p,q,s)=>R.push({i,g,t,p,q:q?.trim().slice(0,160),s});
  const tem=(...a)=>a.some(x=>acs.includes(x)),so=f=>acs.length&&acs.every(f),ini=acs.some(inicial);
  /* texto sem os trechos destacados, para não julgar o que ainda é campo do modelo */
  const limpa=({t,y})=>{let h="",k=0;for(const[a,b]of y){h+=t.slice(k,a);k=b}return h+t.slice(k)};
  /* citação de julgado ou de lei: não entra nas contas nem na busca de nomes */
  const cit=P.map(({t})=>/^\s*[“"]|\((STJ|STF|TJ[A-Z]{2})\b|\bRel(\.|ator)|^\s*(EMENTA|Tese|Art\.|Súmula|§)/.test(t)),corpo=P.map((p,i)=>({...p,i})).filter(p=>p.t.trim()&&!cit[p.i]);
- let ip=P.findLastIndex(({t})=>t.length<90&&/^\s*([IVXL\d]+[.)\s-]*)*\s*(DOS?|DAS?)?\s*(REQUERIMENTOS? E )?PEDIDOS?\b/i.test(t));
- if(ip<0)ip=P.findLastIndex(({t})=>/^\s*(ante|diante|pelo|isto|em face d)[^.]{0,80}(exposto|expostas|razões)[^.]{0,80}(requer|pede)/i.test(t));
+ const ip=ondePedidos(P);
  const ped=ip<0?[]:P.map((p,i)=>({...p,i})).slice(ip),tp=ped.map(p=>p.t).join("\n"),tudo=P.map(p=>p.t).join("\n");
- const acha=(re,l=P.map((p,i)=>({t:p.t,i})))=>{for(const p of l){const m=p.t.match(re);if(m)return{p:p.i,q:p.t.slice(Math.max(0,m.index-40),m.index+m[0].length+60)}}};
+ const acha=(re,l=P.map((p,i)=>({t:p.t,i})))=>{for(const p of l){const m=p.t.match(re);if(m)return{p:p.i,k:m.index,m:m[0],q:p.t.slice(Math.max(0,m.index-40),m.index+m[0].length+60)}}};
 
  /* campos por preencher */
  P.forEach(({t,y},p)=>{const v=[...y];for(const[a,b]of y){const q=t.slice(a,b);
-   if(/Fundo/i.test(t)&&/CNPJ|Fundo|dados banc|conta/i.test(q)&&!/\[Se /.test(q))add("amarelo","ver","Dados do Fundo Especial ainda não confirmados pelo Núcleo. Preencher ou retirar o trecho entre parênteses.",p,q);
-   else add("amarelo","cor",/^\s*\[(Se|Usar|Caso|Tópico|Conferir|Responder|Repetir|Trocar|A tese)\b/.test(q)?"Apagar as orientações do modelo que ficaram no texto.":"Preencher os campos que ainda estão em amarelo ou destacados.",p,q)}
-  const fora=(re,g,m)=>{for(const k of t.matchAll(re)){if(v.some(([a,b])=>k.index<b&&k.index+k[0].length>a))continue;add("amarelo",g,m,p,t.slice(Math.max(0,k.index-30),k.index+k[0].length+30))}};
+   if(/Fundo/i.test(t)&&/CNPJ|Fundo|dados banc|conta/i.test(q)&&!/\[Se /.test(q))add("amarelo","ver","Dados do Fundo Especial ainda não confirmados pelo Núcleo. Preencher ou retirar o trecho entre parênteses.",p,q,{k:a,n:b-a,campo:1});
+   else add("amarelo","cor",/^\s*\[(Se|Usar|Caso|Tópico|Conferir|Responder|Repetir|Trocar|A tese)\b/.test(q)?"Apagar as orientações do modelo que ficaram no texto.":"Preencher os campos que ainda estão em amarelo ou destacados.",p,q,{k:a,n:b-a,campo:1})}
+  const fora=(re,g,m)=>{for(const k of t.matchAll(re)){if(v.some(([a,b])=>k.index<b&&k.index+k[0].length>a))continue;add("amarelo",g,m,p,t.slice(Math.max(0,k.index-30),k.index+k[0].length+30),{k:k.index,n:k[0].trimEnd().length,campo:1})}};
   if(!cit[p])fora(/\[(?!\s*(\.{3}|…|sic)?\s*\])[^\]]{1,200}\]/gi,"cor","Preencher os campos que ficaram entre colchetes.");
   fora(/_{3,}|\b[xX]{3,}\b|\b00\/00\/0000|R\$\s*(?=[,;.)]|$)|R\$\s*[xX]+\b/g,"cor","Preencher os espaços que ficaram em branco (traços, XXX ou R$ sem valor).")});
- if(peca.rev)add("limpo","cor","Aceitar ou rejeitar as alterações controladas do Word.");
- if(peca.coment)add("limpo","cor","Apagar os comentários do Word.");
+ if(peca.rev)add("limpo","cor","Aceitar ou rejeitar as alterações controladas do Word.",null,null,{limpar:1,to:"aceitar as alterações e tirar os comentários"});
+ if(peca.coment)add("limpo","cor","Apagar os comentários do Word.",null,null,{limpar:1,to:"aceitar as alterações e tirar os comentários"});
  if(!peca.timbre)add("timbre","ver","Não achei o símbolo no cabeçalho.");
- if(/\b186\b/.test(peca.rodape))add("timbre","cor","Corrigir o endereço do rodapé para o nº 149.");
+ if(/\b186\b/.test(peca.rodape))add("timbre","cor","Corrigir o endereço do rodapé para o nº 149.",null,null,{rodape:1,to:"149"});
 
  /* CPF, processo, datas */
  const cpfs=new Map();
- P.forEach(({t},p)=>{for(const m of t.matchAll(/(?<![\d.-])(\d{3}\.\d{3}\.\d{3}-\d{2}|(?<=CPF[^\d]{0,30})\d{11})(?!\d)/g)){const c=m[0].replace(/\D/g,"");if(!cpfOk(c))add("qualif","cor","Há CPF com número inválido. Conferir com o documento.",p,m[0]);else if(!cit[p]&&/inscrit|CPF/i.test(t)){if(cpfs.has(c)&&cpfs.get(c)!=p)add("qualif","ver","O mesmo CPF aparece em mais de um lugar. Conferir se é da mesma pessoa.",p,m[0]);cpfs.set(c,p)}}
-  for(const m of t.matchAll(/\d{7}-\d{2}\.\d{4}\.\d\.\d{2}\.\d{4}/g))if(!cnjOk(m[0]))add(cit[p]?"cit":"nproc","cor",cit[p]?"Há julgado citado com número de processo inválido.":"Há número de processo com dígito errado. Copiar de novo do PJe.",p,m[0]);
+ P.forEach(({t},p)=>{for(const m of t.matchAll(/(?<![\d.-])(\d{3}\.\d{3}\.\d{3}-\d{2}|(?<=CPF[^\d]{0,30})\d{11})(?!\d)/g)){const c=m[0].replace(/\D/g,"");if(!cpfOk(c))add("qualif","cor","Há CPF com número inválido. Conferir com o documento.",p,m[0],{k:m.index,n:m[0].length,campo:1});else if(!cit[p]&&/inscrit|CPF/i.test(t)){if(cpfs.has(c)&&cpfs.get(c)!=p)add("qualif","ver","O mesmo CPF aparece em mais de um lugar. Conferir se é da mesma pessoa.",p,m[0]);cpfs.set(c,p)}}
+  for(const m of t.matchAll(/\d{7}-\d{2}\.\d{4}\.\d\.\d{2}\.\d{4}/g))if(!cnjOk(m[0]))add(cit[p]?"cit":"nproc","cor",cit[p]?"Há julgado citado com número de processo inválido.":"Há número de processo com dígito errado. Copiar de novo do PJe.",p,m[0],{k:m.index,n:m[0].length,campo:1});
   for(const m of t.matchAll(/\b\d{1,2}\/\d{1,2}\/\d{4}\b/g))if(dataDe(m[0])!==null&&isNaN(dataDe(m[0]))&&m[0]!="00/00/0000")add("fatos","cor","Há data que não existe no calendário.",p,m[0]);
   if(!cit[p])for(const m of t.matchAll(/nascid[oa](?:\(a\))?,?\s+(?:em|aos?|no dia|na data de)?\s*(?:dia\s+)?(\d{1,2}[\/.]\d{1,2}[\/.]\d{4}|\d{1,2}º? de [a-zç]+ de \d{4})/gi)){const d=dataDe(m[1]);if(!d||isNaN(d))continue;const id=anos(d,hoje),r=t.slice(m.index,m.index+260),q=t.slice(Math.max(0,m.index-60),m.index+120);
-   const so1=(t.match(/nascid[oa]/gi)||[]).length<2?"cor":"ver",rep=/neste ato,?\s+(devidamente\s+)?representad/i.test(r),ass=/neste ato,?\s+(devidamente\s+)?assistid/i.test(r),men=/\bmenor\b|imp[úu]bere/i.test(t.slice(Math.max(0,m.index-60),m.index));
+   const rp=(de,para)=>{const x=t.slice(m.index).match(de);return x&&!(rep&&ass)&&(t.match(/nascid[oa]/gi)||[]).length<2?{k:m.index+x.index,n:x[0].length,to:x[0].replace(de,para)}:null},so1=(t.match(/nascid[oa]/gi)||[]).length<2?"cor":"ver",rep=/neste ato,?\s+(devidamente\s+)?representad/i.test(r),ass=/neste ato,?\s+(devidamente\s+)?assistid/i.test(r),men=/\bmenor\b|imp[úu]bere/i.test(t.slice(Math.max(0,m.index-60),m.index));
    if(d>hoje)add("repres","cor","Há data de nascimento no futuro.",p,q);
    else if(id>=18&&(rep||ass||men))add("repres",so1,"Pela data de nascimento, a pessoa já é maior de idade. Corrigir quem figura como parte.",p,q);
-   else if(id>=16&&id<18&&(rep||/imp[úu]bere/i.test(t.slice(Math.max(0,m.index-60),m.index))))add("repres",so1,"Pela data de nascimento, tem 16 ou 17 anos: é assistido(a), não representado(a).",p,q);
-   else if(id<16&&ass)add("repres",so1,"Pela data de nascimento, tem menos de 16 anos: é representado(a), não assistido(a).",p,q)}});
+   else if(id>=16&&id<18&&(rep||/imp[úu]bere/i.test(t.slice(Math.max(0,m.index-60),m.index))))add("repres",so1,"Pela data de nascimento, tem 16 ou 17 anos: é assistido(a), não representado(a).",p,q,rp(/(neste ato,?\s+(?:devidamente\s+)?)representad/i,"$1assistid"));
+   else if(id<16&&ass)add("repres",so1,"Pela data de nascimento, tem menos de 16 anos: é representado(a), não assistido(a).",p,q,rp(/(neste ato,?\s+(?:devidamente\s+)?)assistid/i,"$1representad"))}});
  if(tem(...PROC,"exe")){const n=[...new Set(corpo.flatMap(p=>p.t.match(/\d{7}-\d{2}\.\d{4}\.\d\.\d{2}\.\d{4}/g)||[]))];if(!n.length)add("nproc","ver","Não achei o número do processo.");else if(n.length>1)add("nproc","ver",`Aparecem ${n.length} números de processo diferentes. Conferir se todos são deste caso.`,acha(new RegExp(n[1].replace(/\./g,"\\.")))?.p,n[1])}
  const cab=P.slice(0,12).map(p=>p.t).join("\n");if(!/vara|ju[íi]zo|juizado|tribunal/i.test(cab))add(tem(...PROC)?"nproc":"juizo","ver","Não achei o endereçamento no começo da peça.");
 
@@ -616,7 +645,7 @@ function conferir(peca,{acs=[],salario=0,hoje=new Date()}={}){
  for(const{t,y,i}of corpo)for(const m of limpa({t,y}).matchAll(/[A-ZÀ-Ý][A-ZÀ-Ý'’-]+(?:\s+(?:(?:DA|DE|DO|DAS|DOS|E|DI|DEL)\s+)?[A-ZÀ-Ý][A-ZÀ-Ý'’-]+)+/g)){const w=m[0].split(/\s+/),f=w.filter(x=>!LIG.test(x));
   if(f.length<2||f.filter(x=>!voc.has(x)).length<Math.min(2,f.length-1)||f.filter(x=>voc.has(x)).length>1)continue;const n=w.join(" ");const o=nomes.get(n)||{n:0,p:i};o.n++;nomes.set(n,o)}
  const ln=[...nomes];
- for(let a=0;a<ln.length;a++)for(let b=a+1;b<ln.length;b++){const[x,y]=[semAc(ln[a][0]),semAc(ln[b][0])];if(Math.abs(x.length-y.length)<3&&dist(x,y)<=2&&x.length>9){const r=ln[a][1].n<=ln[b][1].n?a:b;add("partes","ver","Há nome escrito de duas formas parecidas. Conferir no documento.",ln[r][1].p,ln[a][0]+" / "+ln[b][0])}}
+ for(let a=0;a<ln.length;a++)for(let b=a+1;b<ln.length;b++){const[x,y]=[semAc(ln[a][0]),semAc(ln[b][0])];if(Math.abs(x.length-y.length)<3&&dist(x,y)<=2&&x.length>9){const r=ln[a][1].n<=ln[b][1].n?a:b;add("partes","ver","Há nome escrito de duas formas parecidas. Conferir no documento.",ln[r][1].p,ln[a][0]+" / "+ln[b][0],{nomes:[ln[a][0],ln[b][0]],campo:1})}}
  if(ln.length)add("partes","ver",`Nomes em maiúsculas na peça: ${ln.length}. Conferir se todos são deste caso.`,ln[0][1].p,ln.map(([n,o])=>n+(o.n>1?` (${o.n} vezes)`:"")).join("; "));
  R.filter(r=>r.i=="partes").forEach(r=>{if(r.q?.length==160)r.q+="..."});
 
@@ -624,24 +653,24 @@ function conferir(peca,{acs=[],salario=0,hoje=new Date()}={}){
  if(acs.some(a=>inicial(a)&&!SEM_REU.includes(a)&&a!="sub")){const f=corpo.find(p=>p.i<30&&p.t.length>50&&/\b(em (desfavor|face|favor) d[eoa]s?|contra)\b/i.test(p.t)&&/inscrit|CPF|endere[çc]o|resident|domicili|incerto/i.test(p.t));
   if(!f)add("citacao","ver","Não achei a qualificação da outra parte (\"Em face de\").");
   else if(!/endere[çc]o|CEP|incerto/i.test(f.t.slice(...(f.y.find(([a,b])=>/endere[çc]o|CEP|incerto/i.test(f.t.slice(a,b)))||[0,0])))){const k=f.t.slice(f.t.search(/\b(em (desfavor|face|favor) d[eoa]s?|contra)\b/i)),q=k.slice(0,150);
-   if(/incerto|n[ãa]o sabido|paradeiro|endere[çc]o (desconhecido|ignorado)/i.test(k)){if(!/pesquisa|SISBAJUD|INFOJUD|RENAJUD|SIEL|edital|sistemas/i.test(tudo))add("citacao","cor","A outra parte está em local desconhecido, e faltou pedir a pesquisa de endereço (art. 256, § 3º, do CPC).",f.i,q)}
+   if(/incerto|n[ãa]o sabido|paradeiro|endere[çc]o (desconhecido|ignorado)/i.test(k)){if(!/pesquisa|SISBAJUD|INFOJUD|RENAJUD|SIEL|edital|sistemas/i.test(tudo))add("citacao","cor","A outra parte está em local desconhecido, e faltou pedir a pesquisa de endereço (art. 256, § 3º, do CPC).",f.i,q,{ins:PED.pesquisa})}
    else if(!/\b(rua|av\.?|avenida|travessa|rodovia|s[íi]tio|fazenda|quadra|conjunto|loteamento|pra[çc]a|vila|granja|BR-|PB-|pres[íi]dio|penitenci[áa]ria)(?![a-zà-ý])/i.test(k))add("citacao","cor","Falta o endereço para citar a outra parte.",f.i,q);
    else{if(!/\b(n[º°o.]|s\/n|\d{1,5}\b(?=,|\s*-|\s*–))/i.test(k.replace(/\d{3}\.\d{3}\.\d{3}-\d{2}/g,"")))add("citacao","ver","O endereço da outra parte está sem número. Pôr ponto de referência.",f.i,q);
     if(!/telefone|whats|celular|\(\d{2}\)/i.test(k))add("citacao","ver","Não há telefone da outra parte. Perguntar, porque ajuda na citação.",f.i,q)}}}
 
  /* pedidos */
  if(ip<0&&P.length)add("pedidos","ver","Não achei o título dos pedidos. Os pedidos precisam ser conferidos a olho.");
- else for(const[i,re,t,f]of PEDIDOS)if(acs.some(f)&&!re.test(tp)&&!(i=="conc"&&re.test(tudo))&&!R.some(r=>r.t==t))add(i,"ver",t);
+ else for(const[i,re,t,f]of PEDIDOS)if(acs.some(f)&&!re.test(tp)&&!(i=="conc"&&re.test(tudo))&&!R.some(r=>r.t==t))add(i,"ver",t,null,null,PED[i+(acs.includes("exe")?"_exe":"")]||PED[i]?{ins:PED[i+(acs.includes("exe")?"_exe":"")]||PED[i]}:null);
  if(ip>=0&&/tutela (de urg[êe]ncia|provis[óo]ria|antecipada)|\bliminar/i.test(P.slice(0,ip).filter((p,i)=>!cit[i]).map(p=>p.t).join("\n"))&&!/tutela|liminar|provis[óo]ri|urg[êe]ncia/i.test(tp))add("pedidos","cor","O texto fala em tutela de urgência, mas ela não está nos pedidos.");
  if(tem("exe")&&/pris[ãa]o/i.test(tudo)){const w=ped.find(p=>/intima[çc][ãa]o/i.test(p.t)&&/whats/i.test(p.t)&&!/oficial de justi[çc]a/i.test(p.t));if(w)add("citped","cor","No rito da prisão, a intimação precisa ser pessoal, por oficial de justiça. Só por WhatsApp não sustenta a prisão.",w.i,w.t.slice(0,150))}
 
  /* contas */
  const mens=[],pcs=new Map();
  for(const{t,i}of corpo){
-  for(const m of t.matchAll(/R\$\s*(\d[\d.]*(?:,\d{1,2})?)\s*\(([^()]{4,200})\)/g)){const e=reais(m[1].replace(/\.$/,"")).match(/\((.*)\)/)?.[1];if(e&&/rea(l|is)|centavo/i.test(m[2])&&palavras(e)!=palavras(m[2]))add("contas","cor","Há valor em número diferente do valor por extenso.",i,m[0])}
-  for(const m of t.matchAll(/(?<![\d,.]\s?)(\d{1,3}(?:,\d{1,2})?)\s*%\s*\(([^()]{3,90})\)/g)){const e=pct(m[1]+"%").match(/\((.*)\)/)?.[1];if(e&&/por cento/i.test(m[2])&&!/inteiro|cent[ée]simo|d[ée]cimo/i.test(m[2])&&palavras(e)!=palavras(m[2]))add("contas","cor","Há percentual em número diferente do percentual por extenso.",i,m[0])}
+  for(const m of t.matchAll(/R\$\s*(\d[\d.]*(?:,\d{1,2})?)\s*\(([^()]{4,200})\)/g)){const e=reais(m[1].replace(/\.$/,"")).match(/\((.*)\)/)?.[1];if(e&&/rea(l|is)|centavo/i.test(m[2])&&palavras(e)!=palavras(m[2]))add("contas","cor","Há valor em número diferente do valor por extenso.",i,m[0],/causa/i.test(t)&&/valor/i.test(t)&&ini?null:{k:m.index,n:m[0].length,to:reais(m[1].replace(/\.$/,"")),duv:1})}
+  for(const m of t.matchAll(/(?<![\d,.]\s?)(\d{1,3}(?:,\d{1,2})?)\s*%\s*\(([^()]{3,90})\)/g)){const e=pct(m[1]+"%").match(/\((.*)\)/)?.[1];if(e&&/por cento/i.test(m[2])&&!/inteiro|cent[ée]simo|d[ée]cimo/i.test(m[2])&&palavras(e)!=palavras(m[2]))add("contas","cor","Há percentual em número diferente do percentual por extenso.",i,m[0],{k:m.index,n:m[0].length,to:pct(m[1]+"%"),duv:1})}
   for(const m of t.matchAll(/(\d{1,3}(?:,\d{1,2})?)\s*%\s*(?:\([^()]*\)\s*)?(?:sobre\s+)?d?[oe]\s+(?:valor\s+do\s+)?sal[áa]rio[\s-]+m[íi]nimo/gi)){const n=num(m[1]);pcs.set(n,pcs.get(n)??i);
-   const v=t.slice(m.index+m[0].length,m.index+m[0].length+140).match(/^[^%]*?R\$\s*(\d[\d.]*(?:,\d{1,2})?)/);if(v&&/correspond|equival|valor|atual|hoje|perfaz|ou seja|totaliz|import/i.test(v[0])&&!/renda|percebe|aufere|recebe|sal[áa]rio de|d[ée]bito|total de/i.test(v[0])){const x=num(v[1].replace(/\.$/,""));const c=salario*n/100;mens.push(salario&&Math.abs(c-x)>1&&!tem("exe",...PROC)?c:x);if(salario&&Math.abs(c-x)>1)add("contas",tem("exe",...PROC)?"ver":"cor",`${m[1]}% do salário mínimo de ${brl(salario)} dá ${brl(c)}, e a peça traz outro valor.`,i,m[0]+" ... "+v[0].slice(-22))}}
+   const v=t.slice(m.index+m[0].length,m.index+m[0].length+140).match(/^[^%]*?R\$\s*(\d[\d.]*(?:,\d{1,2})?)/);if(v&&/correspond|equival|valor|atual|hoje|perfaz|ou seja|totaliz|import/i.test(v[0])&&!/renda|percebe|aufere|recebe|sal[áa]rio de|d[ée]bito|total de/i.test(v[0])){const x=num(v[1].replace(/\.$/,""));const c=salario*n/100;mens.push(salario&&Math.abs(c-x)>1&&!tem("exe",...PROC)?c:x);if(salario&&Math.abs(c-x)>1)add("contas",tem("exe",...PROC)?"ver":"cor",`${m[1]}% do salário mínimo de ${brl(salario)} dá ${brl(c)}, e a peça traz outro valor.`,i,m[0]+" ... "+v[0].slice(-22),(()=>{const k=m.index+m[0].length+v[0].search(/R\$\s*\d[\d.,]*$/),x=t.slice(k).match(/^R\$\s*\d[\d.]*(?:,\d{1,2})?(\s*\([^()]*(?:rea(?:l|is)|centavos?)[^()]*\))?/);return x&&{k,n:x[0].length,to:x[1]?reais(brl(c)):brl(c),duv:tem("exe",...PROC)}})())}}
   for(const s of SM_ANTIGO)if(new RegExp("(?<![\\d.])"+s.slice(0,5).replace(".","\\.")+"(?![\\d.])").test(t)&&/sal[áa]rio[\s-]+m[íi]nimo/i.test(t))add("contas","cor","A peça usa valor antigo do salário mínimo.",i,t.slice(0,150))}
  if(pcs.size>1&&so(a=>PENSAO.includes(a)))add("contas","ver",`O percentual da pensão muda dentro da peça: ${[...pcs.keys()].map(x=>String(x).replace(".",",")+"%").join(" e ")}. Conferir qual vale.`,[...pcs.values()].at(-1));
  for(const{p,l}of peca.tabelas){const u=l.at(-1);if(l.length<3||!u||!/total/i.test(u.join(" ")))continue;const val=x=>{const m=x?.match(/^\s*(?:R\$\s*)?(\d[\d.]*,\d{2})\s*$/);return m?num(m[1]):null};
@@ -649,26 +678,27 @@ function conferir(peca,{acs=[],salario=0,hoje=new Date()}={}){
   const ig=l.every(r=>r.length==u.length),cols=[...Array(Math.max(...l.map(r=>r.length))).keys()].map(k=>l.slice(0,-1).map(r=>val(r.at(-1-k))).filter(x=>x!=null)).map(v=>v.length>1?v.reduce((a,b)=>a+b,0):null),uma=cols.filter(x=>x!=null).length==1;
   u.forEach((c,j)=>{const tt=val(c),s=ig?cols[u.length-1-j]:uma?cols.find(x=>x!=null):null;if(!tt||s==null||cols.some(x=>x!=null&&Math.abs(x-tt)<=.02))return;add("contas","cor",`A soma da tabela dá ${brl(s)}, e o total escrito é ${brl(tt)}.`,p,u.join(" "))})}
  /* valor da causa */
+ const troca=(p,x)=>{const m=p.t.match(/R\$\s*\d[\d.]*(?:,\d{1,2})?(\s*\([^()]*\))?/);return m&&{k:m.index,n:m[0].length,to:reais(brl(x))}};
  if(ini){const v=[...corpo].reverse().find(p=>/(causa\b.{0,40}\bvalor|valor.{0,25}\bcausa)\b/i.test(p.t)&&p.i>=Math.max(0,ip));
   if(!v)add("vcausa","cor","Falta o valor da causa.");
   else{const m=v.t.match(/R\$\s*(\d[\d.]*(?:,\d{1,2})?)/);if(!m)add("vcausa",v.y.length?"cor":"ver",v.y.length?"Preencher o valor da causa.":"Não consegui ler o valor da causa em número.",v.i,v.t);
    else{const x=num(m[1].replace(/\.$/,"")),u=[...new Set(mens.map(y=>Math.round(y*100)/100))];
-    if(so(a=>PENSAO.includes(a))&&u.length){const c=u.map(y=>y*12),s=u.reduce((a,b)=>a+b,0)*12;const mu=u.length==1&&Math.round(x/c[0]);if(mu>1&&mu<9&&Math.abs(x-mu*c[0])<=12)add("vcausa","ver",`O valor da causa é ${mu} vezes a pensão anual de ${brl(u[0])} por mês. Está certo se são ${mu} filhos com esse valor para cada um.`,v.i,v.t);else if(![...c,s].some(y=>Math.abs(y-x)<=12))add("vcausa",u.length==1?"cor":"ver",u.length==1?`O valor da causa deve ser 12 vezes o valor mensal pedido: 12 x ${brl(u[0])} = ${brl(c[0])}. A peça traz ${brl(x)}.`:`O valor da causa (${brl(x)}) não é 12 vezes nenhum dos valores mensais da peça.`,v.i,v.t)}
-    else if(tem("rev")&&so(a=>a=="rev")&&pcs.size==2&&salario){const k=[...pcs.keys()],d=Math.abs(k[0]-k[1])*salario*12/100;if(Math.abs(d-x)>12)add("vcausa","cor",`Na revisional, o valor da causa é 12 vezes a diferença entre ${String(k[0]).replace(".",",")}% e ${String(k[1]).replace(".",",")}% do salário mínimo: ${brl(d)}. A peça traz ${brl(x)}.`,v.i,v.t)}
+    if(so(a=>PENSAO.includes(a))&&u.length){const c=u.map(y=>y*12),s=u.reduce((a,b)=>a+b,0)*12;const mu=u.length==1&&Math.round(x/c[0]);if(mu>1&&mu<9&&Math.abs(x-mu*c[0])<=12)add("vcausa","ver",`O valor da causa é ${mu} vezes a pensão anual de ${brl(u[0])} por mês. Está certo se são ${mu} filhos com esse valor para cada um.`,v.i,v.t);else if(![...c,s].some(y=>Math.abs(y-x)<=12))add("vcausa",u.length==1?"cor":"ver",u.length==1?`O valor da causa deve ser 12 vezes o valor mensal pedido: 12 x ${brl(u[0])} = ${brl(c[0])}. A peça traz ${brl(x)}.`:`O valor da causa (${brl(x)}) não é 12 vezes nenhum dos valores mensais da peça.`,v.i,v.t,u.length==1?troca(v,c[0]):null)}
+    else if(tem("rev")&&so(a=>a=="rev")&&pcs.size==2&&salario){const k=[...pcs.keys()],d=Math.abs(k[0]-k[1])*salario*12/100;if(Math.abs(d-x)>12)add("vcausa","cor",`Na revisional, o valor da causa é 12 vezes a diferença entre ${String(k[0]).replace(".",",")}% e ${String(k[1]).replace(".",",")}% do salário mínimo: ${brl(d)}. A peça traz ${brl(x)}.`,v.i,v.t,troca(v,d))}
     else if(tem(...PENSAO)&&u.length&&x<Math.min(...u)*12-12)add("vcausa","cor",`O valor da causa (${brl(x)}) é menor que 12 vezes a pensão pedida (${brl(Math.min(...u)*12)}), sem contar os bens.`,v.i,v.t)}}}
 
  /* fundamentos */
- for(const[re,t,sp]of ERRADAS){const a=acha(re,sp?ped:undefined);if(a)add("cit","cor",t,a.p,a.q)}
+ for(const[re,t,sp]of ERRADAS){const a=acha(re,sp?ped:undefined);if(a)add("cit","cor",t,a.p,a.q,trocaLei(P[a.p].t,re))}
  {const a=acha(/edi[çc][ãa]o\s*(n[.º°o]*\s*)?(77|109)\b/i);if(a&&/Teses/i.test(tudo))add("cit","ver","A peça cita a edição 77 ou 109 da Jurisprudência em Teses. Nos modelos antigos o texto não batia com o do STJ: conferir palavra por palavra.",a.p,a.q)}
- if(/menor|crian[çc]a|adolescente/i.test(tudo)){const a=acha(/\b178,?\s*(inciso\s*)?I\b(?!I)/,P.map((p,i)=>({t:p.t,i})).filter(p=>!cit[p.i]));if(a)add("mp","cor","Para criança ou adolescente, a intimação do Ministério Público é pelo inciso II do art. 178 do CPC, não pelo inciso I.",a.p,a.q)}
+ if(/menor|crian[çc]a|adolescente/i.test(tudo)){const a=acha(/\b178,?\s*(inciso\s*)?I\b(?!I)/,P.map((p,i)=>({t:p.t,i})).filter(p=>!cit[p.i]));if(a)add("mp","cor","Para criança ou adolescente, a intimação do Ministério Público é pelo inciso II do art. 178 do CPC, não pelo inciso I.",a.p,a.q,{k:a.k,n:a.m.length,to:a.m+"I"})}
  {const au=corpo.find(p=>p.i<15&&/DEFENSORIA P[ÚU]BLICA/.test(p.t)&&/CPF|inscrit/.test(p.t)),g=P.map((p,i)=>({...p,i})).find(p=>p.i<30&&/gratuidade|caren(te|cia)|carência|hipossufici|artigos? 98/i.test(p.t)&&/menores de idade|crian[çc]a\/adolescente|natureza personal[íi]ssima/i.test(p.t));
-  if(ini&&au&&g&&!/\bmenor\b|representad[oa]|assistid[oa] por|crian[çc]a|adolescente|\[/i.test(au.t.split(/DEFENSORIA/)[0]))add("grat","cor","A gratuidade foi justificada como se o autor fosse criança, mas quem pede é adulto. Trocar pela renda dele e da família.",g.i,g.t.slice(0,150))}
+  if(ini&&au&&g&&!/\bmenor\b|representad[oa]|assistid[oa] por|crian[çc]a|adolescente|\[/i.test(au.t.split(/DEFENSORIA/)[0]))add("grat","cor","A gratuidade foi justificada como se o autor fosse criança, mas quem pede é adulto. Trocar pela renda dele e da família.",g.i,g.t.slice(0,150),{par:GRAT_ADULTO})}
  {const a=corpo.find(p=>/Fundo/.test(p.t)&&/Defensoria/i.test(p.t)&&/(conta|ag[êe]ncia|CNPJ)[^\d]{0,25}\d/i.test(p.t)&&!p.y.length);if(a)add("amarelo","ver","A peça traz conta ou CNPJ do Fundo da Defensoria, que o Núcleo ainda não confirmou.",a.i,a.t.slice(-150))}
  const nov=new Map(),conf=new Set(CONFERIDOS.cit);
  P.forEach(({t},p)=>{for(const m of t.matchAll(/\b(A?REsp|EREsp|RHC|HC|RMS|CC|Rcl|ADI|ADPF|ADC|RE|ARE)\s+(?:n[.º°o]*\s*)?(\d[\d.]{2,})/g)){const n=m[2].replace(/\D/g,"");if(!conf.has(n)&&!ERRADAS.some(e=>e[0].test(m[0])))nov.set(m[0],p)}
   if(cit[p])for(const m of t.matchAll(/\d{7}-\d{2}\.\d{4}\.8\.15\.\d{4}/g))if(!conf.has(m[0].replace(/\D/g,"")))nov.set(m[0],p)});
  for(const[q,p]of nov)add("cit","ver","Julgado fora da lista já conferida: "+q+". Conferir no site do tribunal.",p,q);
- if(ini&&/gratuidade|gratuita/i.test(tudo)&&!/ADC\s*(n[.º°]*\s*)?80\b/.test(tudo))add("cit","ver","A gratuidade não cita a ADC 80 do STF, que vale para ações ajuizadas desde 16/09/2026.");
+ if(ini&&/gratuidade|gratuita/i.test(tudo)&&!/ADC\s*(n[.º°]*\s*)?80\b/.test(tudo))add("cit","ver","A gratuidade não cita a ADC 80 do STF, que vale para ações ajuizadas desde 16/09/2026.",...(()=>{const g=corpo.find(p=>(ip<0||p.i<ip)&&p.t.length>120&&/gratuidade|gratuita|hipossufici/i.test(p.t));return g?[g.i,g.t.slice(0,150),{k:g.t.trimEnd().length,n:0,to:ADC80}]:[]})());
  const ab=corpo.reduce((s,p)=>s+(p.t.replace(/DEFENSOR\(A\) PÚBLICO\(A\)/g,"").match(/[a-zà-ý]\((a|o|as|os|à|ã|ã)\)/gi)||[]).length,0);
  if(ab)add("texto","ver",`Há ${ab} ${ab==1?"palavra":"palavras"} com "(a)" ou "(o)" por definir, como "Requerido(a)".`,acha(/[a-zà-ý]\((a|o)\)/i)?.p,acha(/[a-zà-ý]\((a|o)\)/i)?.q);
  if(P.length&&!/DEFENSORA?(\(A\))? P[ÚU]BLIC/i.test(P.slice(-12).map(p=>p.t).join("\n")))add("fecho","ver","Não achei a assinatura do(a) Defensor(a) no fim da peça.");
@@ -677,10 +707,84 @@ function conferir(peca,{acs=[],salario=0,hoje=new Date()}={}){
 function tipoDe(peca){const t=semAc(peca.pars.slice(0,16).map(p=>p.t).join("\n")).toUpperCase(),n=(t.match(/^\s*(ACAO|CUMPRIMENTO|ALVARA|PEDIDO|EXECUCAO|DIVORCIO|INTERDICAO).*$/m)||[""])[0],r=[],s=(i,re)=>re.test(n)&&r.push(i);
  if(/CONTESTACAO/.test(t)&&/IMPUGNA|REPLICA/.test(t)||/EMENDA/.test(t))return["imp"];if(/CONTESTACAO/.test(t))return["def"];
  if(!n)return/PROCESSO/.test(t)?["man"]:[];
- if(/^\s*(CUMPRIMENTO|EXECUCAO)/.test(n))return/ALIMENT/.test(n)?["exe"]:[];if(/ALVARA/.test(n))return["alv"];
+ if(/^\s*(?:(?:ACAO|PEDIDO) DE )?(?:CUMPRIMENTO|EXECUCAO)/.test(n))return/ALIMENT/.test(n)?["exe"]:[];if(/ALVARA/.test(n))return["alv"];
  s("sub",/SUBSTITUICAO DE CURADOR/);if(!r.length)s("cur",/CURATELA|INTERDICAO/);s("exo",/EXONERACAO/);s("rev",/REVISIONAL|REVISAO/);s("gra",/GRAVIDICOS/);s("ofe",/OFERTA/);s("avo",/AVOENGOS/);
  if(!r.length)s(/MAIOR (DE IDADE|E CAPAZ)|ESTUDANTE|UNIVERSITARI/.test(t)&&!/MENOR|IMPUBERE/.test(t)?"alm":"ali",/ALIMENTOS/);s("div",/DIVORCIO/);s("ue",/UNIAO ESTAVEL/);s("gua",/GUARDA|CONVIVENCIA|VISITA/);s("soc",/SOCIOAFETIV/);if(r.includes("soc"))return[...new Set(r)];s("pad",/NEGATORIA|DESCONSTITUICAO/);if(/POST MORTEM/.test(n))s("ppm",/PATERNIDADE/);else if(!r.includes("pad"))s("pat",/PATERNIDADE/);
  s("gen",/GENERO/);s("obi",/OBITO/);if(!r.some(x=>["pat","pad","ppm","gen","obi"].includes(x)))s("err",/RETIFICACAO/);s("tar",/REGISTRO TARDIO DE NASC/);return[...new Set(r)]}
+
+/* CORREÇÃO DENTRO DO WORD: aplica as mudanças no texto lido por lerPeca() e devolve o mesmo .docx, com timbrado e formatação.
+ editor(peca) -> {vista(), aplica(op), desfaz(i), ops, baixa(marcada)}
+ Operações (id = parágrafo): {tp:"troca",id,k,de,para} {tp:"texto",id,para} {tp:"apaga",id} {tp:"novo",apos,id,para} {tp:"limpar"} {tp:"rodape"} {tp:"lote",ops}
+ Cada parágrafo é uma lista de pedaços {t, r: run de origem, i: posição na origem, st: 0 igual, 1 novo, 2 apagado, b: negrito, h: amarelo}.
+ Desfazer refaz tudo a partir do original, sem a operação tirada. */
+function editor(peca){
+ const ops=[];let E;
+ const monta=t=>[{t,i:0,st:0}];
+ const vivo=s=>s.filter(x=>x.st<2).map(x=>x.t).join("");
+ /* texto novo: **negrito** e [campo em amarelo] */
+ const novo=(t,i)=>(t.match(/\*\*.+?\*\*|\[[^\]]+\]|[^*\[]+|./gs)||[]).map(x=>x.length>4&&x.startsWith("**")?{t:x.slice(2,-2),b:1,i,st:1}:{t:x,i,st:1,h:/^\[[^\].…]/.test(x)&&x.length>2});
+ function troca(segs,k,n,para){const o=[];let p=0,ap=null,de=null;
+  for(const x of segs){if(x.st==2){o.push(x);continue}const a=p,f=p+x.t.length,c=[0,...[k-a,k+n-a].filter(v=>v>0&&v<x.t.length),x.t.length];p=f;
+   for(let j=1;j<c.length;j++){if(c[j]==c[j-1])continue;const u=a+c[j-1],v=a+c[j],q={...x,t:x.t.slice(c[j-1],c[j]),i:x.st?x.i:x.i+c[j-1]};
+    if(u>=k&&ap==null&&(!n||u>=k+n))ap=o.length;
+    if(n&&u>=k&&v<=k+n){if(!q.st){q.st=2;o.push(q);de??=q.i}ap??=o.length;continue}o.push(q)}}
+  ap??=o.length;if(para){const l=o[ap-1]||o[ap],i=!l?0:o[ap-1]?l.i+(l.st==1?0:l.t.length):l.i;o.splice(ap,0,...novo(para,i).map(x=>({...x,de})))}return o}
+ /* diferença por palavras, para mexer só no que mudou */
+ function difere(a,b){const A=a.match(/\s+|[^\s]+/g)||[],B=b.match(/\s+|[^\s]+/g)||[];let i=0;while(i<A.length&&i<B.length&&A[i]==B[i])i++;let x=A.length,y=B.length;while(x>i&&y>i&&A[x-1]==B[y-1]){x--;y--}
+  const a1=A.slice(i,x),b1=B.slice(i,y),ini=A.slice(0,i).join("").length;if(a1.length*b1.length>4e6)return[{k:ini,n:a1.join("").length,para:b1.join("")}];
+  const L=Array.from({length:a1.length+1},()=>new Uint16Array(b1.length+1));for(let u=a1.length;u--;)for(let v=b1.length;v--;)L[u][v]=a1[u]==b1[v]?L[u+1][v+1]+1:Math.max(L[u+1][v],L[u][v+1]);
+  const o=[];let u=0,v=0,k=ini,at=null;const f=()=>{if(at){o.push(at);at=null}};while(u<a1.length||v<b1.length){if(u<a1.length&&v<b1.length&&a1[u]==b1[v]&&(/\S/.test(a1[u])||!at)){f();k+=a1[u].length;u++;v++}else{at??={k,n:0,para:""};if(v>=b1.length||u<a1.length&&L[u+1][v]>=L[u][v+1]){at.n+=a1[u].length;k+=a1[u].length;u++}else at.para+=b1[v++]}}f();return o}
+ function refaz(){E={ps:peca.pars.map(p=>({id:p.id,o:p,s:monta(p.t)})),limpar:false,rodape:false};for(const op of ops)op.ok=faz(op)}
+ function faz(op){if(op.tp=="lote")return op.ops.map(faz).some(Boolean);if(op.tp=="limpar")return E.limpar=true;if(op.tp=="rodape")return E.rodape=true;
+  if(op.tp=="novo"){const i=E.ps.findIndex(p=>p.id==op.apos);if(i<0)return false;let g=E.ps[i];while(!g.o)g=E.ps.find(p=>p.id==g.ref);E.ps.splice(i+1,0,{id:op.id,ref:g.id,s:novo(op.para,0)});return true}
+  const p=E.ps.find(p=>p.id==op.id);if(!p||p.fora)return false;const t=vivo(p.s);
+  if(op.tp=="apaga"){if(!p.o)E.ps.splice(E.ps.indexOf(p),1);else p.fora=true;return true}
+  if(op.tp=="texto"){for(const d of difere(t,op.para).reverse())p.s=troca(p.s,d.k,d.n,d.para);return true}
+  const k=t.slice(op.k,op.k+op.de.length)==op.de?op.k:op.de?t.indexOf(op.de):Math.min(op.k,t.length);if(k<0)return false;p.s=troca(p.s,k,op.de.length,op.para);return true}
+ /* o que conferir() e a tela enxergam */
+ function vista(){const ps=E.ps.filter(p=>!p.fora),pars=ps.map(p=>{let k=0;const y=[];for(const x of p.s){if(x.st==2)continue;const f=k+x.t.length;
+   if(x.st==1){if(x.h)y.push([k,f])}else for(const[a,b]of p.o.y){const u=Math.max(a,x.i),v=Math.min(b,x.i+x.t.length);if(v>u&&x.t.slice(u-x.i,v-x.i).trim())y.push([k+u-x.i,k+v-x.i])}k=f}
+   const j=[];for(const z of y)j.length&&j.at(-1)[1]==z[0]?j.at(-1)[1]=z[1]:j.push(z);
+   return{id:p.id,t:vivo(p.s),y:j,tab:p.o?.tab,s:p.s.some(x=>x.st)?p.s.filter(x=>x.st<2):null}}),ix=new Map(pars.map((p,i)=>[p.id,i]));
+  return{...peca,pars,tabelas:peca.tabelas.map(t=>({...t,p:ix.get(t.p)})),rev:E.limpar?0:peca.rev,coment:E.limpar?0:peca.coment,rodape:E.rodape?peca.rodape.replace(/\b186\b/g,"149"):peca.rodape}}
+ const api={ops,vista,aplica(op){ops.push(op);op.ok=faz(op);if(!op.ok)ops.pop();return op.ok},desfaz(i){ops.splice(i,1);refaz();for(let k=ops.length;k--;)if(!ops[k].ok)ops.splice(k,1)},
+ /* escreve no XML original; trabalha em cópia para poder baixar mais de uma vez */
+ async baixa(marcada){const W="http://schemas.openxmlformats.org/wordprocessingml/2006/main",doc=peca.doc.cloneNode(true),orig=[...peca.doc.getElementsByTagName("*")],cop=[...doc.getElementsByTagName("*")],par=new Map(orig.map((e,i)=>[e,cop[i]])),c=e=>par.get(e);
+  const el=(n,...f)=>{const e=doc.createElementNS(W,"w:"+n);e.append(...f);return e},at=(e,n,v)=>{e.setAttributeNS(W,"w:"+n,v);return e};let nid=9000;const quando=new Date().toISOString().slice(0,19)+"Z",mk=t=>{const e=el(t);at(e,"id",++nid);at(e,"author","Correção");at(e,"date",quando);return e};
+  const ORD="rStyle rFonts b bCs i iCs caps smallCaps strike dstrike outline shadow emboss imprint noProof snapToGrid vanish webHidden color spacing w kern position sz szCs highlight u effect bdr shd".split(" ");
+  const prop=(rp,n,v)=>{[...rp.children].filter(x=>x.localName==n).forEach(x=>x.remove());if(v==null)return;const e=el(n);if(v!==true)at(e,"val",v);const d=[...rp.children].find(x=>ORD.indexOf(x.localName)>ORD.indexOf(n)||ORD.indexOf(x.localName)<0);rp.insertBefore(e,d||null)};
+  const rpr=r=>[...(r?.children||[])].find(x=>x.localName=="rPr")?.cloneNode(true)||el("rPr");
+  const texto=(t,del)=>{const e=el(del?"delText":"t");e.setAttributeNS("http://www.w3.org/XML/1998/namespace","xml:space","preserve");e.textContent=t;return e};
+  const novoRun=(x,base,limpa)=>{const rp=rpr(base);prop(rp,"highlight",x.h?"yellow":null);prop(rp,"shd",null);if(limpa){prop(rp,"b",null);prop(rp,"bCs",null);prop(rp,"u",null);prop(rp,"i",null)}if(x.b){prop(rp,"b",true)}const r=el("r",rp,texto(x.t));if(!marcada)return r;const w=mk("ins");w.append(r);return w};
+  for(const p of E.ps){if(p.ref!=null&&!p.o)continue;const pe=c(p.o.el);
+   if(p.fora){const tem=[...pe.getElementsByTagNameNS(W,"sectPr")].length||pe.parentNode.localName=="tc"&&[...pe.parentNode.children].filter(x=>x.localName=="p").length<2;
+    if(marcada||tem){for(const r of p.o.runs){const e=c(r.el);if(marcada){const w=mk("del");e.replaceWith(w);w.append(e);[...e.children].filter(x=>x.localName=="t").forEach(x=>x.replaceWith(texto(x.textContent,1)))}else e.remove()}}else pe.remove();continue}
+   if(!p.s.some(x=>x.st))continue;const rs=p.o.runs.filter(r=>r.j>r.i),fim=rs.at(-1);
+   if(!rs.length){for(const x of p.s)if(x.st==1)pe.append(novoRun(x,p.o.runs[0]&&c(p.o.runs[0].el)));continue}
+   /* cada run mexido vira uma sequência de runs com a mesma formatação */
+   const dono=i=>rs.find(r=>i>=r.i&&i<r.j)||fim,saida=new Map(rs.map(r=>[r,[]]));
+   let ult=null,ui=null;for(const x of p.s){if(x.st==1){const r=ui||(x.de!=null?dono(x.de):ult&&ult.j==x.i?ult:dono(x.i));saida.get(r).push(x);ult??=r;ui=r;continue}ui=null;let i=x.i;const f=x.i+x.t.length;while(i<f){const r=dono(i),j=Math.min(f,r.j);saida.get(r).push({st:x.st,i,j});i=j;ult=r}}
+   for(const[r,l]of saida){if(l.length==1&&!l[0].st)continue;const e=c(r.el),rp=rpr(e),fr=doc.createDocumentFragment();
+    /* o que não é texto (imagem, quebra de página) fica antes */
+    const solto=r.kids.filter(k=>k.i==k.j&&!["rPr","t","lastRenderedPageBreak"].includes(k.c.localName));if(solto.length)fr.append(el("r",rp.cloneNode(true),...solto.map(k=>c(k.c).cloneNode(true))));
+    for(const x of l){if(x.st==1){fr.append(novoRun(x,e));continue}if(x.st==2&&!marcada)continue;
+     const n=el("r",rp.cloneNode(true));for(const k of r.kids){const a=Math.max(k.i,x.i),b=Math.min(k.j,x.j);if(b<=a)continue;n.append(k.c.localName=="t"?texto(k.c.textContent.slice(a-k.i,b-k.i),x.st==2):c(k.c).cloneNode(true))}
+     if(x.st==2){const w=mk("del");w.append(n);fr.append(w)}else fr.append(n)}
+    e.replaceWith(fr)}}
+  /* parágrafos novos: mesma forma do parágrafo de referência */
+  for(const p of E.ps)if(p.o)p.no=c(p.o.el);
+  E.ps.forEach((p,i)=>{if(p.o)return;const ref=E.ps.find(x=>x.id==p.ref).o,pp=[...ref.el.children].find(x=>x.localName=="pPr"),e=el("p");if(pp){const q=doc.importNode(pp,true);[...q.children].filter(x=>x.localName=="sectPr").forEach(x=>x.remove());e.append(q)}
+   if(marcada){let q=e.firstElementChild;if(!q){q=el("pPr");e.append(q)}let rp=[...q.children].find(x=>x.localName=="rPr");if(!rp){rp=el("rPr");const d=[...q.children].find(x=>["sectPr","pPrChange"].includes(x.localName));q.insertBefore(rp,d||null)}rp.prepend(mk("ins"))}
+   const base=[...ref.runs].filter(r=>r.j>r.i).sort((a,b)=>b.j-b.i-a.j+a.i)[0];for(const x of p.s)if(x.st<2)e.append(novoRun(x,base?.el&&doc.importNode(base.el,true),true));
+   let a=i-1;while(a>=0&&!(E.ps[a].no?.parentNode))a--;E.ps[a].no.after(e);p.no=e});
+  if(E.limpar){const td=(...n)=>n.flatMap(x=>[...doc.getElementsByTagNameNS(W,x)]);td("commentRangeStart","commentRangeEnd","rPrChange","pPrChange","tblPrChange","sectPrChange","moveFromRangeStart","moveFromRangeEnd","moveToRangeStart","moveToRangeEnd").forEach(x=>x.remove());td("commentReference").forEach(x=>(x.parentNode.localName=="r"?x.parentNode:x).remove());
+   td("del","moveFrom").forEach(x=>{if(!marcada||x.getAttributeNS(W,"author")!="Correção")x.remove()});td("ins","moveTo").forEach(x=>{if(!marcada||x.getAttributeNS(W,"author")!="Correção")x.replaceWith(...x.childNodes)})}
+  for(const x of [...doc.getElementsByTagNameNS(W,"ins")])if(x.parentElement?.closest("ins"))x.replaceWith(...x.childNodes);
+  const te=new TextEncoder(),xs=d=>te.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'+new XMLSerializer().serializeToString(d.documentElement)),arq=[];
+  for(const n of peca.zip.nomes){if(n.endsWith("/"))continue;if(n=="word/document.xml"){arq.push([n,xs(doc)]);continue}let b=await peca.zip.bytes(n);
+   if(E.rodape&&peca.rod.includes(n)){const d=new DOMParser().parseFromString(new TextDecoder().decode(b),"application/xml");for(const t of d.getElementsByTagNameNS(W,"t"))t.textContent=t.textContent.replace(/\b186\b/g,"149");b=xs(d)}arq.push([n,b])}
+  return pacote(arq)}};
+ refaz();return api}
 
 /* ITENS DA CORREÇÃO. id | título | o que olhar | texto que vai para quem corrige (editável na tela) | em quais ações (função) */
 const TD=()=>true,INI=inicial,PR=a=>PROC.includes(a),em=(...l)=>a=>l.includes(a),REU=a=>inicial(a)&&!SEM_REU.includes(a);
@@ -734,14 +838,14 @@ const EXTRAS=[{id:"man",n:"Manifestação",g:"Processo em andamento"},{id:"imp",
 const $=i=>document.getElementById(i),e=pXml;let tt;const toast=t=>{$("toast").textContent=t;$("toast").hidden=false;clearTimeout(tt);tt=setTimeout(()=>$("toast").hidden=true,4500)};
 const ANO=new Date().getFullYear(),SM={2026:"1.621,00"};
 /* S.m: marca de cada item; S.n: texto da correção; S.a: item marcado pela leitura e ainda não mexido; S.d: documentos (j anexado, f falta, n não é o caso) */
-const vazio=()=>({acs:[],m:{},n:{},a:{},d:{},obs:"",sal:SM[ANO]||""});let S=vazio(),peca=null,R=[],lidoTipo=false;
+const vazio=()=>({acs:[],m:{},n:{},a:{},d:{},obs:"",sal:SM[ANO]||""});let S=vazio(),peca=null,V=null,ed=null,nome="",edit=null,R=[],lidoTipo=false;
 const TIPOS=[...DocsNucleo.A.map(a=>a.id=="def"?{...a,n:"Contestação"}:a),...EXTRAS];
 const guarda=()=>{try{sessionStorage.setItem("correcao-pecas",JSON.stringify(S))}catch(x){}};
 const salario=()=>num($("sal").value.replace(/[^\d.,]/g,""))||0;
 const itens=()=>SECOES.map(([t,l])=>[t,l.filter(i=>S.acs.some(i[4]))]).filter(x=>x[1].length);
 const docs=()=>{const l=DocsNucleo.lista(S.acs.filter(a=>!["man","imp"].includes(a)));return S.acs.includes("def")&&S.acs.length==1?{nec:[...l.com,...l.nec].filter(d=>d!="citacao"),opc:l.opc}:{nec:[...l.com,...l.nec],opc:l.opc}};
 const mi=t=>t.replace(/\.$/,"");
-function le(){R=peca?conferir(peca,{acs:S.acs,salario:salario(),hoje:new Date()}):[];
+function le(){V=ed?.vista()||null;R=V?conferir(V,{acs:S.acs,salario:salario(),hoje:new Date()}):[];
  /* o que a leitura marcou antes e ninguém mexeu é refeito; o que a pessoa marcou fica */
  for(const i in S.a){delete S.m[i];delete S.n[i]}S.a={};
  if(!peca)return;
@@ -755,6 +859,7 @@ function resultado(){const cor=[],ok=[],fal=[];let tot=0,fe=0;
  const L=["CORREÇÃO DA PEÇA: "+nome,"Resultado: "+(volta?"volta para ajuste antes do protocolo.":pronta?"conferida, pode seguir para o protocolo no PJe.":"correção em andamento.")];
  if(cor.length)L.push("","O que corrigir:",...cor.map((x,i)=>`${i+1}. ${x}`));
  if(fal.length)L.push("","Documentos que faltam anexar:",...fal.map(x=>"- "+x));
+ const aj=[...new Set((ed?.ops||[]).map(o=>o.m))];if(aj.length)L.push("","Já ajustado na peça por quem corrigiu:",...aj.map(x=>"- "+x));
  if(S.obs.trim())L.push("","Observação: "+S.obs.trim());
  if(volta||pronta)L.push("",fe<tot?`Atenção: ${tot-fe==1?"1 ponto ainda não foi conferido":tot-fe+" pontos ainda não foram conferidos"}.`:"Todos os pontos da lista foram conferidos.");
  return{t:L.join("\n"),volta,pronta,tot,fe,n:cor.length,f:fal.length}}
@@ -762,12 +867,36 @@ function lado(){const r=resultado(),z=r.tot-r.fe;$("res").className="res "+(r.vo
  $("res").textContent=r.volta?"Volta para ajuste":r.pronta?"Pode seguir para o protocolo":"Correção em andamento";
  $("prog").max=r.tot;$("prog").value=r.fe;$("prog").setAttribute("aria-label","Pontos conferidos");
  $("cont").textContent=[`${r.fe} de ${r.tot} pontos conferidos`,r.n&&`${r.n} para corrigir`,r.f&&(r.f==1?"falta 1 documento":`faltam ${r.f} documentos`)].filter(Boolean).join(", ")+".";
- $("txt").textContent=r.t;$("prox").disabled=!z;$("cop").disabled=!r.fe&&!S.obs.trim();guarda()}
+ $("txt").textContent=r.t;corr();$("prox").disabled=!z;$("cop").disabled=!r.fe&&!S.obs.trim();guarda()}
 const btn=(id,v,t,at,m)=>`<button data-${at}="${id}" data-v="${v}" aria-pressed="${m==v}">${t}</button>`;
+/* o que a tela sabe trocar sozinha, e o que a pessoa precisa escrever */
+const pode=r=>r.s&&!r.s.campo,curto=t=>t.length>170?t.slice(0,170)+"...":t;
+function sug(l){const n=x=>R.indexOf(x),c=l.filter(x=>x.s?.campo),f=l.filter(pode),o=[];
+ if(f.length){const s=f[0].s,m=f.length>1?`Aplicar nos ${f.length} trechos`:s.ins?"Incluir na peça":"Aplicar";o.push(`<div class="sug"><span>${s.ins?"Incluir nos pedidos: ":s.limpar?"A tela pode ":"Trocar por: "}<b>${e(curto((s.ins||s.par||s.to).replace(/\*\*/g,"").trim()))}</b></span><button data-ap="${f.map(n).join(",")}">${m}</button></div>`)}
+ if(c.length)o.push(`<div class="campos">${c.map(x=>{const t=x.s.nomes?"Escreva a grafia certa":"O que escrever no lugar",ori=/^\s*\[(Se|Usar|Caso|Tópico|Conferir|Responder|Repetir|Trocar|A tese)\b/.test(x.q||"");return`<form class="sug" data-cp="${n(x)}">${c.length>1?`<span>${e(curto(trecho(x)))}</span>`:""}<input aria-label="${t}" placeholder="${t}" autocomplete="off"><button>Trocar</button>${x.s.nomes?"":`<button type="button" data-tira="${n(x)}">${ori?"Apagar orientação":"Apagar trecho"}</button>`}</form>`}).join("")}</div>`);
+ return o.join("")}
+const trecho=x=>x.s.nomes?x.q:(t=>(x.s.k>35?"...":"")+t.slice(Math.max(0,x.s.k-35),x.s.k+x.s.n+25))(V.pars[x.p].t);
+/* transforma o achado em operação do editor */
+let seq=0;const titulo=i=>SECOES.flatMap(s=>s[1]).find(x=>x[0]==i)?.[1]||"Ajuste";
+function op(r,para){const s=r.s,m=titulo(r.i);if(s.limpar)return{tp:"limpar",m};if(s.rodape)return{tp:"rodape",m};
+ if(s.nomes){const o=[];V.pars.forEach(p=>{for(const n of s.nomes)if(n!=para)for(const k of[...p.t.matchAll(new RegExp("(?<![A-ZÀ-Ý])"+n.replace(/ /g,"\\s+")+"(?![A-ZÀ-Ý])","g"))].reverse())o.push({tp:"troca",id:p.id,k:k.index,de:k[0],para})});return{tp:"lote",ops:o,m}}
+ if(s.ins){const P=V.pars,ip=ondePedidos(P);let f=P.findIndex((p,i)=>i>ip&&/^\s*(Protesta|D[áa]-se|Nest?es|Nesses|Termos em|Pede )/i.test(p.t));if(f<0)f=P.length;let a=f-1;while(a>ip&&!P[a].t.trim())a--;
+  const l=P[a].t.match(/^\s*([a-z])\s*\)/);if(!l&&/sucumb/i.test(P[a].t)&&a-1>ip&&P[a-1].t.trim())a--;return{tp:"novo",apos:P[a].id,id:"n"+ ++seq,para:(l?String.fromCharCode(l[1].charCodeAt(0)+1)+") ":"")+s.ins,m}}
+ const p=V.pars[r.p];if(s.par)return{tp:"troca",id:p.id,k:0,de:p.t,para:s.par,m};return{tp:"troca",id:p.id,k:s.k,de:p.t.slice(s.k,s.k+s.n),para:para??s.to,m}}
+const prontas=()=>R.filter(r=>r.g=="cor"&&pode(r)&&!r.s.duv);
+function corr(){$("corr").hidden=!ed;if(!ed)return;const n=prontas().length,c=R.filter(r=>r.g=="cor").length,k=ed.ops.length;
+ $("todas").hidden=!n;$("todas").textContent=n==1?"Aplicar a correção pronta":`Aplicar as ${n} correções prontas`;$("bx").disabled=$("bm").disabled=!k;
+ $("cs").textContent=!k?(n?"A tela já tem correções prontas. Aplique e confira cada uma.":"Aplique as correções da lista ou mude o texto na aba Peça."):c?`Ainda ${c==1?"há 1 trecho":"há "+c+" trechos"} para corrigir na peça.`:"Nenhum erro certo restou na leitura. Confira o texto antes do protocolo.";
+ $("muda").innerHTML=ed.ops.map((o,i)=>`<li><span>${e(o.m)}</span><button data-des="${i}">Desfazer</button></li>`).join("")}
+/* redesenha sem a tela pular do lugar */
+function aplicou(at){const a=at?.closest?.("[data-it]")?.dataset.it,y=a&&document.querySelector(`[data-it="${a}"]`).getBoundingClientRect().top;edit=null;tudo();pintaPeca();const n=a&&document.querySelector(`[data-it="${a}"]`);if(n){scrollBy(0,n.getBoundingClientRect().top-y);n.querySelector("button").focus({preventScroll:true})}}
+async function baixa(bytes,nome){const dado=new Blob([bytes],{type:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"});
+ if(window.portal?.use){try{const d=await portal.use("downloads");if(d){await d.save({filename:nome,data:dado});toast("Peça corrigida baixada.");return}}catch(e){toast("O arquivo não foi salvo. Tente de novo.");return}toast("Este navegador não deixa baixar por aqui.");return}
+ const a=document.createElement("a");a.href=URL.createObjectURL(dado);a.download=nome;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000);toast("Peça corrigida baixada.")}
 function item([id,t,h,c]){const m=S.m[id],as=R.filter(r=>r.i==id),g=new Map();for(const a of as){const k=a.g+a.t;g.has(k)?g.get(k).l.push(a):g.set(k,{...a,l:[a]})}
  const fila=[...g.values()].sort((a,b)=>(a.g=="ver")-(b.g=="ver"));
  return`<div class="it" data-it="${id}"><div class="it-c"><div><b>${e(t)}</b><span>${e(id=="vcausa"?dicaCausa(S.acs):h)}</span></div><div class="op" role="group" aria-label="${e(t)}">${btn(id,"ok","Certo","m",m)}${btn(id,"cor","Corrigir","m",m)}${btn(id,"na","Não é o caso","m",m)}</div></div>
-${fila.length?`<ul class="ach">${fila.map(a=>`<li><span class="s ${a.g}">${a.g=="cor"?"Corrigir":"Olhar"}</span><div>${e(a.t)}${a.l.length>1?` <b>${a.l.length} trechos.</b>`:""}${a.q?`<q>${e(a.q)}</q>`:""}</div>${a.p!=null?`<button data-p="${a.l.map(x=>x.p).filter((x,i,l)=>l.indexOf(x)==i).join(",")}">Ver na peça</button>`:""}</li>`).join("")}</ul>`:""}
+${fila.length?`<ul class="ach">${fila.map(a=>`<li><span class="s ${a.g}">${a.g=="cor"?"Corrigir":"Olhar"}</span><div>${e(a.t)}${a.l.length>1?` <b>${a.l.length} trechos.</b>`:""}${a.q?`<q>${e(a.q)}</q>`:""}</div>${a.p!=null?`<button data-p="${a.l.map(x=>x.p).filter((x,i,l)=>l.indexOf(x)==i).join(",")}">Ver na peça</button>`:"<span></span>"}${sug(a.l)}</li>`).join("")}</ul>`:""}
 ${m=="cor"?`<label class="nt">O que corrigir (vai no resultado)<textarea data-n="${id}">${e(S.n[id]??c)}</textarea></label>`:""}</div>`}
 function doc(id,nec){const d=DocsNucleo.D[id],m=S.d[id];return`<div class="it" data-it="d-${id}"><div class="it-c"><div><b>${e(d.n)}</b></div><div class="op" role="group" aria-label="${e(d.n)}">${btn(id,"j","Anexado","d",m)}${btn(id,"f","Falta","d",m).replace("<button",'<button style="'+(m=="f"?"background:#a3231b;border-color:#a3231b":"")+'"')}${nec?btn(id,"n","Não é o caso","d",m):""}</div></div></div>`}
 function pintaTipos(){$("st").textContent=S.acs.length?S.acs.map(a=>TIPOS.find(t=>t.id==a).n).join(" + ")+" (trocar ou somar)":"Escolha um ou mais tipos";$("tipos").innerHTML=[...new Set(TIPOS.map(t=>t.g))].map(g=>`<div class="gr"><b>${g}</b><div class="row">${TIPOS.filter(t=>t.g==g).map(t=>`<button data-ac="${t.id}" aria-pressed="${S.acs.includes(t.id)}">${t.n}</button>`).join("")}</div></div>`).join("")}
@@ -775,13 +904,16 @@ function pintaLista(){$("duas").hidden=!S.acs.length;if(!S.acs.length){guarda();
  $("lista").innerHTML=itens().map(([t,l])=>`<div class="sec"><h2>${t}</h2>${l.map(item).join("")}</div>`).join("");
  const D=docs();$("docs").hidden=!D.nec.length;$("docs").innerHTML=`<h2>Documentos que acompanham</h2><p class="mut">Confira os anexos: legíveis, inteiros e desta pessoa.</p>${D.nec.map(d=>doc(d,1)).join("")}${D.opc.length?`<details><summary style="cursor:pointer;font-weight:600;padding:14px 0">Só se for o caso (${D.opc.length})</summary>${D.opc.map(d=>doc(d,0)).join("")}</details>`:""}`;
  if(D.opc.some(d=>S.d[d]))$("docs").querySelector("details").open=true;lado()}
-function pintaPeca(){$("folha").innerHTML=peca?peca.pars.map((p,i)=>{if(!p.t.trim())return"";let h="",k=0;for(const[a,b]of p.y){h+=e(p.t.slice(k,a))+"<mark>"+e(p.t.slice(a,b))+"</mark>";k=b}return`<p data-i="${i}"${p.tab?' class="t"':""}>${h+e(p.t.slice(k))}</p>`}).join(""):"<p>Anexe a peça em Word para ler aqui ao lado da lista.</p>"}
+function pintaPeca(){const f=$("folha"),y=f.scrollTop;f.innerHTML=V?V.pars.map((p,i)=>{if(edit==p.id)return`<div><textarea id="tx" aria-label="Texto do parágrafo">${e(p.t)}</textarea><div class="row"><button class="pri" data-ed="ok">Salvar</button><button data-ed="nao">Cancelar</button><button data-ed="apaga">Apagar parágrafo</button></div></div>`;if(!p.t.trim())return"";
+ const pinta=(t,a)=>{let h="",k=0;for(const[u,v]of p.y){const x=Math.max(u-a,0),z=Math.min(v-a,t.length);if(z<=x)continue;h+=e(t.slice(k,x))+"<mark>"+e(t.slice(x,z))+"</mark>";k=z}return h+e(t.slice(k))};let k=0;
+ const h=p.s?p.s.map(x=>{const r=pinta(x.t,k);k+=x.t.length;return x.st?`<ins>${r}</ins>`:r}).join(""):pinta(p.t,0);
+ return`<p data-i="${i}" data-id="${p.id}" tabindex="0" role="button"${p.tab?' class="t"':""}>${h}</p>`}).join(""):"<p>Anexe a peça em Word para ler aqui ao lado da lista.</p>";f.scrollTop=y}
 function aba(v){for(const b of document.querySelectorAll("[data-aba-l]"))b.setAttribute("aria-pressed",b.dataset.abaL==v);$("p-res").hidden=v!="res";$("p-peca").hidden=v!="peca"}
 const tudo=()=>{le();pintaTipos();pintaLista()};
 async function abre(f){$("erro").hidden=true;const er=t=>{$("erro").textContent=t;$("erro").hidden=false};if(!f)return;
  if(!/\.docx$/i.test(f.name))return er(/\.doc$/i.test(f.name)?"Este é um Word antigo (.doc). Abra no Word, use Salvar como, escolha .docx e anexe de novo.":"Anexe a peça em Word (.docx). PDF e imagem não são lidos aqui.");
- try{const p=await lerPeca(await f.arrayBuffer());if(!p.pars.some(x=>x.t.trim()))return er("O arquivo não tem texto. Pode ser uma peça digitalizada como imagem.");peca=p}catch(x){return er("Não consegui abrir este arquivo. Se ele tem senha ou está aberto no Word, feche, salve de novo e tente outra vez.")}
- const s=tipoDe(peca);if((!S.acs.length||lidoTipo)&&s.length){S.acs=s;lidoTipo=true;$("dt").open=false}
+ try{const p=await lerPeca(await f.arrayBuffer());if(!p.pars.some(x=>x.t.trim()))return er("O arquivo não tem texto. Pode ser uma peça digitalizada como imagem.");peca=p;ed=editor(p);nome=f.name;edit=null;V=ed.vista()}catch(x){return er("Não consegui abrir este arquivo. Se ele tem senha ou está aberto no Word, feche, salve de novo e tente outra vez.")}
+ const s=tipoDe(V);if((!S.acs.length||lidoTipo)&&s.length){S.acs=s;lidoTipo=true;$("dt").open=false}
  tudo();pintaPeca();const c=R.filter(r=>r.g=="cor").length,v=R.length-c;
  $("arq").innerHTML=`<b>${e(f.name)}</b><br>${S.acs.length?(R.length?`A leitura achou ${[c&&c+(c==1?" trecho para corrigir":" trechos para corrigir"),v&&v+(v==1?" ponto para olhar":" pontos para olhar")].filter(Boolean).join(" e ")}. Eles estão na lista abaixo.`:"A leitura não achou erro. Falta a sua conferência."):"Escolha o tipo de peça para começar."}`;$("esc").textContent="Trocar arquivo";
  if(S.acs.length&&!s.length)toast("Confira o tipo de peça.")}
@@ -798,11 +930,22 @@ document.addEventListener("click",x=>{const b=x.target.closest("button");if(!b)r
   const l=document.querySelector(`[data-it="${d.m?k:"d-"+k}"]`),t=document.createElement("template");t.innerHTML=d.m?item(SECOES.flatMap(s=>s[1]).find(i=>i[0]==k)):doc(k,docs().nec.includes(k));l.replaceWith(t.content);
   document.querySelector(`[data-${d.m?"m":"d"}="${k}"][data-v="${d.v}"]`).focus({preventScroll:true});lado()}
  if(d.p){aba("peca");const l=d.p.split(","),f=$("folha"),at=f.querySelector(".aq")?.dataset.i,i=l[(l.indexOf(at)+1)%l.length];f.querySelector(".aq")?.classList.remove("aq");const p=f.querySelector(`[data-i="${i}"]`);if(p){p.classList.add("aq");f.scrollTop=p.offsetTop-f.clientHeight/3;if(innerWidth<=960)f.scrollIntoView({block:"nearest"})}if(l.length>1)b.textContent=`Ver o próximo (${l.indexOf(i)+1} de ${l.length})`}
- if(d.abaL)aba(d.abaL)});
+ if(d.abaL)aba(d.abaL);
+ if(d.ap){const l=d.ap.split(",").map(i=>R[i]).sort((a,b)=>b.p-a.p||b.s.k-a.s.k).map(r=>op(r));ed.aplica(l.length>1?{tp:"lote",ops:l,m:l[0].m}:l[0]);aplicou(b)}
+ if(d.tira){ed.aplica(op(R[d.tira],""));aplicou(b)}
+ if(d.des){ed.desfaz(+d.des);aplicou();$("corr").scrollIntoView({block:"nearest"})}
+ if(d.ed){const t=$("tx").value.replace(/\s*\n+\s*/g," "),p=V.pars.find(p=>p.id==edit);if(d.ed=="ok"&&t!=p.t)ed.aplica(t.trim()?{tp:"texto",id:p.id,para:t,m:"Texto de parágrafo"}:{tp:"apaga",id:p.id,m:"Parágrafo apagado"});if(d.ed=="apaga")ed.aplica({tp:"apaga",id:p.id,m:"Parágrafo apagado"});const i=edit;aplicou();$("folha").querySelector(`[data-id="${i}"]`)?.focus({preventScroll:true})}});
+const abreEd=p=>{edit=V.pars[+p.dataset.i].id;pintaPeca();$("tx").focus({preventScroll:true});const f=$("folha"),t=$("tx");if(t.offsetTop<f.scrollTop||t.offsetTop+t.offsetHeight>f.scrollTop+f.clientHeight)f.scrollTop=t.offsetTop-20};
+$("folha").addEventListener("click",x=>{const p=x.target.closest("p[data-id]");if(p&&!getSelection().toString())abreEd(p)});
+$("folha").addEventListener("keydown",x=>{if(x.key=="Enter"&&x.target.matches("p[data-id]")){x.preventDefault();abreEd(x.target)}});
+document.addEventListener("submit",x=>{x.preventDefault();const i=x.target.dataset.cp,c=x.target.querySelector("input"),v=c.value.trim();if(i==null)return;if(!v){c.focus();return}ed.aplica(op(R[i],v));aplicou(x.target)});
+$("todas").onclick=()=>{let n=0;for(let k=0;k<200;k++){const r=prontas()[0];if(!r)break;const a=V.pars.map(p=>p.t).join("\n"),lr=r.s.limpar||r.s.rodape;if(!ed.aplica(op(r)))break;n++;le();if(!lr&&a==V.pars.map(p=>p.t).join("\n"))break}aplicou();toast(n==1?"1 correção aplicada. Confira na aba Peça.":n+" correções aplicadas. Confira na aba Peça.")};
+const bx=async(b,m)=>{b.disabled=true;try{await baixa(await ed.baixa(m),nome.replace(/\.docx$/i,"")+(m?" (com marcas)":" (corrigida)")+".docx")}catch(x){console.error(x);toast("Não consegui montar o arquivo. Copie o resultado e corrija no Word.")}b.disabled=false};
+$("bx").onclick=()=>bx($("bx"),false);$("bm").onclick=()=>bx($("bm"),true);
 document.addEventListener("input",x=>{const n=x.target.dataset?.n;if(n){S.n[n]=x.target.value;delete S.a[n];lado()}if(x.target.id=="obs"){S.obs=x.target.value;lado()}});
 $("prox").onclick=()=>{const D=docs(),i=itens().flatMap(s=>s[1]).find(i=>!S.m[i[0]])?.[0]||(k=>k&&"d-"+k)(D.nec.find(d=>!S.d[d]));if(!i)return;const l=document.querySelector(`[data-it="${i}"]`);l.scrollIntoView({block:"center"});l.querySelector(".op button").focus({preventScroll:true})};
 $("cop").onclick=async()=>{const t=resultado().t;try{await navigator.clipboard.writeText(t);toast("Resultado copiado.")}catch(x){const a=document.createElement("textarea");a.value=t;a.style.cssText="position:fixed;opacity:0";document.body.append(a);a.select();const k=document.execCommand("copy");a.remove();toast(k?"Resultado copiado.":"Não foi possível copiar neste navegador.")}};
-let ant=null;$("novo").onclick=()=>{const z=()=>{clearTimeout(ant);ant=null;$("novo").textContent="Corrigir outra peça"};if(!ant){ant=setTimeout(z,4000);$("novo").textContent="Apagar tudo e começar?";return}z();const s=S.sal;S=vazio();S.sal=s;peca=null;lidoTipo=false;$("dt").open=true;$("obs").value="";$("erro").hidden=true;$("esc").textContent="Escolher arquivo";$("arq").textContent="Ou solte o arquivo aqui. É opcional.";aba("res");tudo();pintaPeca();scrollTo(0,0);toast("Pronto para a próxima.")};
+let ant=null;$("novo").onclick=()=>{const z=()=>{clearTimeout(ant);ant=null;$("novo").textContent="Corrigir outra peça"};if(!ant){ant=setTimeout(z,4000);$("novo").textContent="Apagar tudo e começar?";return}z();const s=S.sal;S=vazio();S.sal=s;peca=ed=V=null;lidoTipo=false;$("dt").open=true;$("obs").value="";$("erro").hidden=true;$("esc").textContent="Escolher arquivo";$("arq").textContent="Ou solte o arquivo aqui. É opcional.";aba("res");tudo();pintaPeca();scrollTo(0,0);toast("Pronto para a próxima.")};
 try{const g=JSON.parse(sessionStorage.getItem("correcao-pecas"));if(g&&Array.isArray(g.acs))S={...vazio(),...g,acs:g.acs.filter(a=>TIPOS.some(t=>t.id==a))}}catch(x){}
 $("sal").value=S.sal;$("obs").value=S.obs;avSal();
 /* sem a peça anexada de novo, as marcas da leitura anterior ficam como estavam */
