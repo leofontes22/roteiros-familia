@@ -43,7 +43,7 @@ input{font:inherit;color:inherit;width:100%;max-width:560px;min-height:46px;padd
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:6px;z-index:9;max-width:92vw;width:max-content}
 @media(max-width:760px){.portas,.lista{grid-template-columns:minmax(0,1fr)}.portas a{min-height:0}ol{grid-template-columns:minmax(0,1fr);gap:12px}}
 </style></head><body>
-<nav aria-label="Ferramentas"><a href="#inicio">Início</a><a href="#documentos">Documentos</a><a href="#atendimento">Atendimento</a><a href="#defesa">Defesa</a><a href="#manifestacoes">Manifestações</a><a href="#modelos">Modelos</a></nav>
+<nav aria-label="Ferramentas"><a href="#inicio">Início</a><a href="#documentos">Documentos</a><a href="#orientacoes">Orientações</a><a href="#atendimento">Atendimento</a><a href="#defesa">Defesa</a><a href="#calculadora">Cálculo</a><a href="#manifestacoes">Manifestações</a><a href="#correcao">Correção</a><a href="#modelos">Modelos</a></nav>
 <div id="palco">
 <div class="tela" id="t-inicio"><div class="wrap">
 <div class="falta" id="falta" role="alert" hidden><b>O site está incompleto.</b> Extraia o zip inteiro e abra o ABRIR AQUI de dentro da pasta extraída, ao lado da pasta “arquivos”.</div>
@@ -54,14 +54,17 @@ input{font:inherit;color:inherit;width:100%;max-width:560px;min-height:46px;padd
 <a href="#atendimento" style="--c:#2f497c"><b>Entrar com uma ação</b><span>Perguntas por tipo de ação, para nada ficar de fora. Gera o texto para o SOLAR e a petição inicial em Word.</span><i>Roteiro de atendimento</i></a>
 <a href="#defesa" style="--c:#28753f"><b>Se defender de uma ação</b><span>Calcula o prazo, passa pelas alegações uma a uma, lista os documentos e gera a contestação em Word.</span><i>Roteiro de defesa</i></a>
 <a href="#manifestacoes" style="--c:#1c6a66"><b>Dar andamento a um processo</b><span>Endereço, débito, quitação, parcelamento, DNA, desistência e outros assuntos. Baixa a peça em Word.</span><i>Manifestações rápidas</i></a>
+<a href="#calculadora" style="--c:#35506b"><b>Calcular a pensão em atraso</b><span>Soma parcelas com correção, juros e pagamentos parciais, separa prisão e penhora e leva o valor para a manifestação.</span><i>Calculadora do débito</i></a>
 <a href="#modelos" style="--c:#22355c"><b>Usar um modelo em Word</b><span>Iniciais, contestações, manifestações e listas de documentos, com busca por nome.</span><i><span id="qt"></span> arquivos</i></a>
+<a href="#correcao" style="--c:#1d5874"><b>Corrigir uma peça</b><span>Confere a peça antes do protocolo e gera o texto com o que precisa mudar.</span><i>Correção de peças</i></a>
+<a class="larga" href="#orientacoes" style="--c:#28753f"><b>Orientar a pessoa ao final</b><span>Folha em linguagem simples com o que acontece agora, a pensão e quando voltar.</span><i>Orientações para o assistido</i></a>
 </div>
 <h2>Onde cada ferramenta entra no caminho do caso</h2>
 <ol>
 <li><b>Cadastro</b>Dados pessoais e tarefa, no SOLAR. Folha com os documentos que faltam.</li>
 <li><b>Atendimento</b>Roteiro de atendimento ou de defesa. O texto vai para o SOLAR.</li>
 <li><b>Elaboração</b>Modelo em Word, ou manifestação feita na hora.</li>
-<li><b>Correção</b>Conferir campos em amarelo, valores e citações.</li>
+<li><b>Correção</b>Correção de peças: campos em amarelo, valores e citações.</li>
 <li><b>Protocolo</b>No PJe, depois de confirmar o prazo no processo.</li>
 </ol>
 <div class="nota"><p><b>Ferramenta de apoio, em teste.</b> Não é página oficial da Defensoria, e toda peça precisa de revisão antes do protocolo.</p>
@@ -83,7 +86,7 @@ if(!window.TEM_MODELOS)document.getElementById("falta").hidden=false;
 const MODELOS=window.TEM_MODELOS||[];
 const $=i=>document.getElementById(i);
 /* Para trocar ou incluir uma ferramenta: nome da aba (#...), arquivo e título */
-const FERRAMENTAS={documentos:["documentos.html?v=a75130a9","Documentos por ação"],atendimento:["atendimento.html?v=83620155","Roteiro de atendimento"],defesa:["defesa.html?v=fc1e0d2d","Roteiro de defesa"],manifestacoes:["manifestacoes.html?v=fecfc322","Manifestações rápidas"]};
+const FERRAMENTAS={documentos:["documentos.html?v=a75130a9","Documentos por ação"],orientacoes:["orientacoes.html?v=3a109536","Orientações para o assistido"],correcao:["correcao.html?v=8c55d7ee","Correção de peças"],atendimento:["atendimento.html?v=83620155","Roteiro de atendimento"],defesa:["defesa.html?v=fc1e0d2d","Roteiro de defesa"],calculadora:["calculadora.html?v=cea1da4d","Calculadora do débito de alimentos"],manifestacoes:["manifestacoes.html?v=226cb000","Manifestações rápidas"]};
 const BASE="";  // no zip, os arquivos ficam na pasta "arquivos/"
 const quadros={};
 let tt;const toast=t=>{$("toast").textContent=t;$("toast").hidden=false;clearTimeout(tt);tt=setTimeout(()=>$("toast").hidden=true,5000)};
@@ -95,10 +98,12 @@ function mostra(){
   $("t-inicio").hidden=v!="inicio";$("t-modelos").hidden=v!="modelos";
   if(FERRAMENTAS[v]&&!quadros[v]){
     const q=document.createElement("iframe");[q.src,q.title]=FERRAMENTAS[v];q.src=BASE+FERRAMENTAS[v][0];q.allow="clipboard-write";
-    q.onload=()=>tema(q);quadros[v]=q;$("palco").append(q)}
+    q.onload=()=>{tema(q);q.dataset.ok=1;if(v=="manifestacoes")entrega()};quadros[v]=q;$("palco").append(q)}
   for(const k in quadros)quadros[k].hidden=k!=v;
   for(const a of document.querySelectorAll("nav a"))if(a.hash=="#"+v){a.setAttribute("aria-current","page");a.scrollIntoView({block:"nearest",inline:"nearest"})}else a.removeAttribute("aria-current");
 }
+/* conta da calculadora: guarda até a aba de Manifestações abrir */
+let conta=null;const entrega=()=>{const q=quadros.manifestacoes;if(conta&&q?.dataset.ok){q.contentWindow.postMessage({portal:"debito",valor:conta},"*");conta=null}};
 addEventListener("hashchange",mostra);
 const obs=new MutationObserver(()=>Object.values(quadros).forEach(tema));obs.observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
 
@@ -114,6 +119,7 @@ addEventListener("message",async e=>{
   const m=e.data;if(!m||typeof m.id!="number")return;
   const r=x=>e.source.postMessage({portal:"resposta",id:m.id,...x},"*");
   if(m.portal=="abrir"&&(FERRAMENTAS[m.valor]||m.valor=="modelos"))location.hash=m.valor;
+  if(m.portal=="debito"&&e.source===quadros.calculadora?.contentWindow){conta=m.valor;location.hash="manifestacoes";entrega()}
   if(m.portal=="pode")r({ok:!noClaude||!!(await dl)});
   if(m.portal=="baixar"&&m.dado instanceof Blob)try{await baixar(String(m.nome),m.dado);r({ok:true})}catch(x){r({ok:false})}
 });

@@ -444,7 +444,7 @@ const ASSUNTOS={
   ["rito","Rito deste processo","s",{pri:"prisão",pen:"penhora"}],
   ["daj","Mês em que a cobrança foi ajuizada","t","09/2026",eh("rito","pri")],
   ["dtit","Quanto foi fixado de pensão","t","30% do salário mínimo"],["dtid?","ID da decisão ou do acordo","t"],
-  ["dcal","Como vai a conta","s",{tab:"tabela feita aqui",pla:"planilha da calculadora, anexa"}],
+  ["dcal","Como vai a conta","s",{tab:"tabela feita aqui",pla:"planilha da calculadora, anexa",cal:"valores trazidos da Calculadora do débito"}],
   ["rows","Meses em aberto","tab",null,eh("dcal","tab")],
   ["dtot","Total da planilha","d","",eh("dcal","pla")],["dper","Período da planilha","t","agosto a novembro de 2026",eh("dcal","pla")],
   ["dep","Em que ponto está","s",{a:"ainda não foi intimado para pagar",b:"foi intimado e não pagou",c:"a prisão já foi decretada"},eh("rito","pri")],
@@ -612,11 +612,19 @@ function montar(S,modelo){
    if(!S.m.includes("deb"))al.push("Ao recusar a proposta, aproveite para atualizar o débito: marque também “Atualização do débito”.")}},
  deb(){h("DA ATUALIZAÇÃO DO DÉBITO");
   p("A pensão alimentícia foi fixada em ",v("dtit","percentual ou valor fixado"),op("dtid",x=>" (ID. "+x+")","ID da decisão ou do acordo"),". ",Bm," permanece em atraso, conforme demonstrado a seguir:");
-  let tot,parcial=false;
-  if(f.dcal=="pla"){tot=din("dtot","total da planilha");p("O demonstrativo de cálculo anexo abrange o período de ",v("dper","período")," e aponta o débito atualizado de ",N(tot),".");docs.push("Demonstrativo da calculadora CE Famílias");}
+  let tot,parcial=false;const cal=f.dcal=="cal"?S.cal:null;
+  if(f.dcal=="pla"){tot=din("dtot","total da planilha");p("O demonstrativo de cálculo anexo abrange o período de ",v("dper","período")," e aponta o débito atualizado de ",N(tot),".");docs.push("Demonstrativo da calculadora");}
+  else if(f.dcal=="cal"){if(!cal){tot=LAC+"total da calculadora"+LSEP+"dcal"+LFIM;p(LAC+"abra a Calculadora do débito, faça a conta e use “Levar para a manifestação”"+LSEP+"dcal"+LFIM);al.push("Ainda não há conta trazida da Calculadora do débito.")}
+   else{corpo.push({t:"tab",cab:cal.cab,r:cal.grupos[0].r});p(cal.legenda);parcial=cal.parcial;tot=reaisExt(cal.total);
+    if(cal.multa||cal.hon)p("Ao saldo da tabela somam-se "+[cal.multa?"a multa de 10%, de "+reais(cal.multa):"",cal.hon?"os honorários de 10%, de "+reais(cal.hon):""].filter(Boolean).join(", e ")+" (art. 523, § 1º, do CPC).");
+    p("Desse modo, o débito alimentar, relativo ao período de "+cal.per+" e atualizado até "+cal.ate+", soma ",N(tot),", sem prejuízo da atualização posterior e das parcelas que vencerem.");docs.push("Demonstrativo da Calculadora do débito");
+    if(cal.rito!=f.rito&&f.rito)al.push("A conta foi feita para o rito da "+(cal.rito=="pri"?"prisão":"penhora")+". Refaça na Calculadora para o rito escolhido aqui.");
+    if(cal.fora)al.push("Parcelas antigas, de "+reais(cal.fora)+", não cabem no rito da prisão e ficaram fora desta peça. Cobre pelo rito da penhora.");
+    if(!cal.encargos)al.push("A conta trazida está sem correção e juros.");
+    if((cal.multa||cal.hon)&&f.den=="a")al.push("A conta já soma multa ou honorários de 10%, mas o devedor ainda não foi intimado para pagar. Tire-os na Calculadora.")}}
   else{if(!f.dcal&&!modelo)lac("dcal");const s=tabela(false);parcial=s>0&&linhas().some(r=>centavos(r.v)>0);tot=s==null?LAC+"total por extenso"+LSEP+"rows"+LFIM:reaisExt(Math.max(s,0));p("Desse modo, o débito alimentar soma ",N(tot),", sem prejuízo da atualização monetária, dos juros e das parcelas que vencerem.");
    if(s!=null&&s<=0)al.push("Pela tabela, não há saldo a cobrar.");
-   if(s!=null&&!modelo)al.push("A tabela soma os valores sem correção e juros. Para cobrar com encargos, use a calculadora e escolha “planilha da calculadora, anexa”.")}
+   if(s!=null&&!modelo)al.push("A tabela soma os valores sem correção e juros. Para cobrar com encargos, use a Calculadora do débito.")}
   docs.push("Extrato ou comprovantes do que foi pago em parte");
   if(!f.rito){lac("rito");p(LAC+"escolha o rito: prisão ou penhora"+LSEP+"rito"+LFIM);return}
   if(f.papel&&f.papel!="exe")al.push("A atualização do débito é feita por quem cobra. Confira quem é a pessoa atendida neste processo.");
@@ -644,7 +652,7 @@ function montar(S,modelo){
    pd("a "+N("ATUALIZAÇÃO DO DÉBITO")+" para "+tot);
    if(!f.den)pd(lac("den","pedido conforme o ponto em que está o processo"));
    if(f.den=="a")pd("a "+N("INTIMAÇÃO "+MAI(dB))+" para pagar o débito em 15 (quinze) dias, sob pena de multa de 10% (dez por cento), de honorários de 10% (dez por cento) e de penhora (art. 523, *caput* e §§ 1º e 3º, do CPC)");
-   if(f.den=="b"){pd("o acréscimo da multa de 10% (dez por cento) e dos honorários de 10% (dez por cento), em razão do não pagamento no prazo (art. 523, § 1º, do CPC)");
+   if(f.den=="b"){pd((cal&&cal.multa&&cal.hon?"a inclusão, já considerada no cálculo,":"o acréscimo")+" da multa de 10% (dez por cento) e dos honorários de 10% (dez por cento), em razão do não pagamento no prazo (art. 523, § 1º, do CPC)");
     if(f.dsis||modelo)pd("a "+N("PENHORA")+" de dinheiro pelo SISBAJUD e de veículos pelo RENAJUD, até o valor do débito (arts. 835 e 854 do CPC)");
     if(f.dinf||modelo)pd("se não forem encontrados bens suficientes, a pesquisa pelos sistemas INFOJUD e SNIPER");
     if(f.dneg||modelo)pd("a inclusão do nome "+dB+" em cadastros de inadimplentes (art. 782, §§ 3º e 5º, do CPC)");
@@ -759,7 +767,7 @@ function pedacos(s){const o=[];let n=false,b="",i=false;const sai=()=>{if(b)o.pu
   else if(c==LAC){sai();const a=s.indexOf(LSEP,j),z=s.indexOf(LFIM,a);o.push({x:"["+s.slice(j+1,a)+"]",n,k:s.slice(a+1,z)});j=z}
   else b+=c}
  sai();return o}
-const emTexto=bl=>bl.map(b=>b.t=="tab"?[["PERÍODO","VALOR DEVIDO","VALOR PAGO","SALDO"],...b.r].map(r=>r.map(c=>pedacos(c).map(p=>p.x).join("")).join("\t")).join("\n"):b.t=="lin"?b.r.map(c=>pedacos(c).map(p=>p.x).join("")).join("\n"):pedacos(b.x).map(p=>p.x).join("")).join("\n\n");
+const emTexto=bl=>bl.map(b=>b.t=="tab"?[b.cab||["PERÍODO","VALOR DEVIDO","VALOR PAGO","SALDO"],...b.r].map(r=>r.map(c=>pedacos(c).map(p=>p.x).join("")).join("\t")).join("\n"):b.t=="lin"?b.r.map(c=>pedacos(c).map(p=>p.x).join("")).join("\n"):pedacos(b.x).map(p=>p.x).join("")).join("\n\n");
 
 /* ---------- Word ---------- */
 const xe=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
@@ -767,9 +775,9 @@ const FT='<w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Ti
 function corrida(s,tam,forca){return pedacos(s).map(p=>`<w:r><w:rPr>${FT}${p.n||forca?"<w:b/><w:bCs/>":""}${p.i?"<w:i/>":""}<w:sz w:val="${tam}"/><w:szCs w:val="${tam}"/>${p.k?'<w:highlight w:val="yellow"/>':""}<w:lang w:val="pt-BR"/></w:rPr><w:t xml:space="preserve">${xe(p.x)}</w:t></w:r>`).join("")}
 function par(s,o){o={jc:"both",an:0,de:120,li:360,re:0,pr:0,tam:24,...o};
  return `<w:p><w:pPr>${o.junto?"<w:keepNext/>":""}${o.inteiro?"<w:keepLines/>":""}<w:widowControl w:val="1"/><w:spacing w:before="${o.an}" w:after="${o.de}" w:line="${o.li}" w:lineRule="auto"/><w:ind w:left="${o.re}" w:right="0" w:firstLine="${o.pr}"/><w:jc w:val="${o.jc}"/></w:pPr>${corrida(s,o.tam,o.n)}</w:p>`}
-function tabXml(r){const W=[2268,2268,2268,2267],bd=n=>`<w:${n} w:val="single" w:sz="4" w:space="0" w:color="000000"/>`;
- const ln=(c,cab,n)=>`<w:tr><w:trPr><w:cantSplit/>${cab?"<w:tblHeader/>":""}</w:trPr>${c.map((x,i)=>`<w:tc><w:tcPr><w:tcW w:w="${W[i]}" w:type="dxa"/>${cab?'<w:shd w:val="clear" w:color="auto" w:fill="D9E2EC"/>':""}<w:vAlign w:val="center"/></w:tcPr>${par(x,{jc:"center",de:0,li:240,tam:22,n,junto:!n||cab})}</w:tc>`).join("")}</w:tr>`;
- return `<w:tbl><w:tblPr><w:tblW w:w="9071" w:type="dxa"/><w:jc w:val="center"/><w:tblBorders>${["top","left","bottom","right","insideH","insideV"].map(bd).join("")}</w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="60" w:type="dxa"/><w:left w:w="80" w:type="dxa"/><w:bottom w:w="60" w:type="dxa"/><w:right w:w="80" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${W.map(w=>`<w:gridCol w:w="${w}"/>`).join("")}</w:tblGrid>${ln(["PERÍODO","VALOR DEVIDO","VALOR PAGO","SALDO"],1,1)}${r.map((c,i)=>ln(c,0,i==r.length-1)).join("")}</w:tbl>`+par("",{de:120,li:240})}
+function tabXml(r,cb){const W=cb?[1631,1488,1488,1488,1488,1488]:[2268,2268,2268,2267],TM=cb?18:22,bd=n=>`<w:${n} w:val="single" w:sz="4" w:space="0" w:color="000000"/>`;
+ const ln=(c,cab,n)=>`<w:tr><w:trPr><w:cantSplit/>${cab?"<w:tblHeader/>":""}</w:trPr>${c.map((x,i)=>`<w:tc><w:tcPr><w:tcW w:w="${W[i]}" w:type="dxa"/>${cab?'<w:shd w:val="clear" w:color="auto" w:fill="D9E2EC"/>':""}<w:vAlign w:val="center"/></w:tcPr>${par(x,{jc:"center",de:0,li:240,tam:cb&&cab?16:TM,n,junto:cb?!!cab:!n||cab})}</w:tc>`).join("")}</w:tr>`;
+ return `<w:tbl><w:tblPr><w:tblW w:w="9071" w:type="dxa"/><w:jc w:val="center"/><w:tblBorders>${["top","left","bottom","right","insideH","insideV"].map(bd).join("")}</w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="60" w:type="dxa"/><w:left w:w="80" w:type="dxa"/><w:bottom w:w="60" w:type="dxa"/><w:right w:w="80" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${W.map(w=>`<w:gridCol w:w="${w}"/>`).join("")}</w:tblGrid>${ln(cb||["PERÍODO","VALOR DEVIDO","VALOR PAGO","SALDO"],1,1)}${r.map((c,i)=>ln(c,0,i==r.length-1)).join("")}</w:tbl>`+par("",{de:120,li:240})}
 function corpoXml(bl){return bl.map((b,i)=>{switch(b.t){
  case"end":return par(b.x,{jc:"center",de:360,n:1});
  case"proc":return par(b.x,{jc:"left",de:360,n:1});
@@ -777,7 +785,7 @@ function corpoXml(bl){return bl.map((b,i)=>{switch(b.t){
  case"cit":return par(b.x,{re:2268,tam:20,de:160,inteiro:1});
  case"ped":return par(b.x,{re:851,junto:bl[i+1]?.t=="f"});
  case"lin":return b.r.map((x,j)=>par(x,{jc:"left",re:1134,de:j==b.r.length-1?160:0,junto:j<b.r.length-1})).join("");
- case"tab":return tabXml(b.r);
+ case"tab":return tabXml(b.r,b.cab);
  case"f":return par(b.x,{jc:"center",an:b.a==2?600:b.a?240:0,de:0,junto:i<bl.length-1});
  default:return par(b.x,{pr:1134})}}).join("")}
 const CRC=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
@@ -835,7 +843,7 @@ function form(){const foco=document.activeElement?.id;
 const sp=s=>pedacos(s).map(p=>{let x=esc(p.x);if(p.k)x=`<mark data-ir="${esc(p.k)}">${x}</mark>`;if(p.i)x=`<i>${x}</i>`;return p.n?`<b>${x}</b>`:x}).join("");
 function folha(b){switch(b.t){case"end":return`<p class="c"><b>${sp(b.x)}</b></p>`;case"proc":case"h":return`<p class="e"><b>${sp(b.x)}</b></p>`;case"cit":return`<p class="cit">${sp(b.x)}</p>`;case"ped":return`<p class="ped">${sp(b.x)}</p>`;
  case"lin":return`<p class="e ped">${b.r.map(sp).join("<br>")}</p>`;case"f":return`<p class="c">${sp(b.x)}</p>`;
- case"tab":return`<table><tr>${["PERÍODO","VALOR DEVIDO","VALOR PAGO","SALDO"].map(x=>`<th>${x}</th>`).join("")}</tr>${b.r.map((r,i)=>`<tr>${r.map(c=>i==b.r.length-1?`<td><b>${sp(c)}</b></td>`:`<td>${sp(c)}</td>`).join("")}</tr>`).join("")}</table>`;default:return`<p>${sp(b.x)}</p>`}}
+ case"tab":return`<table${b.cab?' style="font-size:12px"':""}><tr>${(b.cab||["PERÍODO","VALOR DEVIDO","VALOR PAGO","SALDO"]).map(x=>`<th>${x}</th>`).join("")}</tr>${b.r.map((r,i)=>`<tr>${r.map(c=>i==b.r.length-1?`<td><b>${sp(c)}</b></td>`:`<td>${sp(c)}</td>`).join("")}</tr>`).join("")}</table>`;default:return`<p>${sp(b.x)}</p>`}}
 const img=(n,a)=>`<img alt="${a}" src="data:image/png;base64,${TIMBRE["word/media/"+n]}">`;
 const CAB=`<div class="cab">${img("image4.png","Defensoria Pública do Estado da Paraíba")}${img("image1.png","NECIV, Núcleo Especial Cível")}</div>`;
 const ROD=`<div class="rod"><b>Defensoria Pública do Estado da Paraíba</b><br>Rua Deputado Barreto Sobrinho, nº 149, Tambiá, João Pessoa - PB, 58020-680</div>`;
@@ -889,6 +897,11 @@ const lpc=LeitorProcesso.criar($("lp"),{titulo:"Cópia do processo (opcional)",t
  usarId(k,id){S.f[k]=id;form();toast("ID preenchido")}});
 /*<LP*/const ok=x=>x&&Array.isArray(x.m)&&x.f&&Array.isArray(x.r)&&x.r.length&&x.m.every(m=>ASSUNTOS[m]);
 const start=d=>{if(ok(d))S=d;else try{const x=JSON.parse(sessionStorage.getItem(KEY));if(ok(x))S=x}catch(e){}form()};
+/* conta trazida da Calculadora do débito, pelo site */
+const traz=c=>{if(!c||c.v!=1||!Array.isArray(c.cab)||!Array.isArray(c.grupos)||!Array.isArray(c.grupos[0]?.r))return;undo=JSON.parse(JSON.stringify(S));const f=S.f;S.cal=c;if(!S.m.includes("deb"))S.m=[...S.m,"deb"];
+ Object.assign(f,{dcal:"cal",rito:c.rito,dtit:c.fixado});if(c.aju)f.daj=c.aju;if(c.multa||c.hon)f.den="b";if(!f.papel)f.papel="exe";for(const[k,v]of[["proc",c.proc],["vara",c.vara],["nome",c.cre],["onome",c.dev]])if(!limpa(f[k])&&v)f[k]=v;
+ form();$("form").scrollIntoView({block:"start"});toast("Conta trazida da Calculadora. Complete os campos em branco.",1)};
+addEventListener("message",e=>{if(parent!==window&&e.source===parent&&e.data?.portal=="debito")traz(e.data.valor)});
 const hot=window.portal?.hot;hot?.snapshot?.(()=>S);if(hot?.ready)hot.ready(start);else start(hot?.data);
 }
 </script></body></html>
