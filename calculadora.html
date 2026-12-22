@@ -2,7 +2,7 @@
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Calculadora do débito de alimentos</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap">
+
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#101418);--ink:light-dark(#101418,#eef1f4);--mut:light-dark(#4d5966,#a9b4bf);--line:light-dark(#cfd6dc,#38424c);--soft:light-dark(#eceff2,#1b2127);--p:#28753f;--az:#2f497c;--tv:light-dark(#22683a,#86cf9c);--ta:light-dark(#2f497c,#a9c0f0);--red:light-dark(#a3231b,#ff9d92)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -80,7 +80,7 @@ if(parent!==window){
 const copia=async t=>{try{if(!nativo)throw 0;await nativo(t)}catch(e){const a=document.createElement("textarea"),f=document.activeElement;a.value=t;a.style.cssText="position:fixed;opacity:0";document.body.append(a);a.select();const k=document.execCommand("copy");a.remove();f?.focus?.();if(!k)throw Error("não copiado")}};
 try{Object.defineProperty(navigator,"clipboard",{value:{writeText:copia},configurable:true})}catch(e){}}
 </script>
-</head><body>
+<link rel="stylesheet" href="tema.css"></head><body>
 <div class="wrap">
 <h1>Calculadora do débito de alimentos</h1>
 <p>Soma as parcelas em atraso com correção, juros e pagamentos parciais. O total muda enquanto você preenche, e o que você digita fica só nesta aba do navegador.</p>

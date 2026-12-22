@@ -2,7 +2,7 @@
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Correção de peças</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap">
+
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#101418);--ink:light-dark(#101418,#eef1f4);--mut:light-dark(#4d5966,#a9b4bf);--line:light-dark(#cfd6dc,#38424c);--soft:light-dark(#f1f3f5,#1b2127);--p:#28753f;--az:#2f497c;--tv:light-dark(#22683a,#86cf9c);--ta:light-dark(#2f497c,#a9c0f0)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -70,7 +70,7 @@ if(parent!==window){
 const copia=async t=>{try{if(!nativo)throw 0;await nativo(t)}catch(e){const a=document.createElement("textarea"),f=document.activeElement;a.value=t;a.style.cssText="position:fixed;opacity:0";document.body.append(a);a.select();const k=document.execCommand("copy");a.remove();f?.focus?.();if(!k)throw Error("não copiado")}};
 try{Object.defineProperty(navigator,"clipboard",{value:{writeText:copia},configurable:true})}catch(e){}}
 </script>
-</head><body>
+<link rel="stylesheet" href="tema.css"></head><body>
 <div class="wrap">
 <header><h1>Correção de peças</h1>
 <p>Para quem corrige, antes do protocolo no PJe. Marque ponto por ponto e copie o resultado para o SOLAR ou para o e-mail de correção.</p>
@@ -550,8 +550,8 @@ const ERRADAS=[
 [/\b1\.?060\s*\/\s*(19)?50/,"Trocar a Lei 1.060/50 (dispositivos da gratuidade revogados) pelos arts. 98 e 99 do CPC."],
 [/11\.?419\s*\/\s*2016/,"A Lei 11.419 é de 2006, não de 2016."],
 [/58\.?845/,"O decreto citado está com número trocado: o certo é Decreto 85.845/81."],
-[/art(igo|\.)?\s*111\b.{0,60}(8\.?069|\bECA\b|Estatuto da Criança)/i,"O art. 111 do ECA trata de ato infracional. Para a gratuidade, usar o art. 141, § 1º."],
-[/Teses.{0,60}\b(77|109)\b|\b(77|109)\b.{0,30}Jurisprudência em Teses/i,"Retirar as teses das edições 77 e 109 da Jurisprudência em Teses: o texto citado não existe nelas."],
+[/art(igos?|s?\.)?\s*111\b.{0,60}(8\.?069|\bECA\b|Estatuto da Criança)/i,"O art. 111 do ECA trata de ato infracional. Para a gratuidade, usar o art. 141, § 1º."],
+[/\b8\.?059\s*\/\s*(19)?90/,"O ECA é a Lei 8.069/90, não 8.059/90."],
 [/1\.?159\.?242/,"O REsp 1.159.242 é de abandono afetivo. Retirar se foi citado para outro assunto."],
 [/1\.?559\.?348/,"O REsp 1.559.348 é de alienação fiduciária, não de família. Retirar."],
 [/\b807\.?849/,"O trecho atribuído ao REsp 807.849 não foi achado na ementa. Retirar."],
@@ -654,10 +654,16 @@ function conferir(peca,{acs=[],salario=0,hoje=new Date()}={}){
   else{const m=v.t.match(/R\$\s*(\d[\d.]*(?:,\d{1,2})?)/);if(!m)add("vcausa",v.y.length?"cor":"ver",v.y.length?"Preencher o valor da causa.":"Não consegui ler o valor da causa em número.",v.i,v.t);
    else{const x=num(m[1].replace(/\.$/,"")),u=[...new Set(mens.map(y=>Math.round(y*100)/100))];
     if(so(a=>PENSAO.includes(a))&&u.length){const c=u.map(y=>y*12),s=u.reduce((a,b)=>a+b,0)*12;const mu=u.length==1&&Math.round(x/c[0]);if(mu>1&&mu<9&&Math.abs(x-mu*c[0])<=12)add("vcausa","ver",`O valor da causa é ${mu} vezes a pensão anual de ${brl(u[0])} por mês. Está certo se são ${mu} filhos com esse valor para cada um.`,v.i,v.t);else if(![...c,s].some(y=>Math.abs(y-x)<=12))add("vcausa",u.length==1?"cor":"ver",u.length==1?`O valor da causa deve ser 12 vezes o valor mensal pedido: 12 x ${brl(u[0])} = ${brl(c[0])}. A peça traz ${brl(x)}.`:`O valor da causa (${brl(x)}) não é 12 vezes nenhum dos valores mensais da peça.`,v.i,v.t)}
+    else if(tem("rev")&&so(a=>a=="rev")&&pcs.size==2&&salario){const k=[...pcs.keys()],d=Math.abs(k[0]-k[1])*salario*12/100;if(Math.abs(d-x)>12)add("vcausa","cor",`Na revisional, o valor da causa é 12 vezes a diferença entre ${String(k[0]).replace(".",",")}% e ${String(k[1]).replace(".",",")}% do salário mínimo: ${brl(d)}. A peça traz ${brl(x)}.`,v.i,v.t)}
     else if(tem(...PENSAO)&&u.length&&x<Math.min(...u)*12-12)add("vcausa","cor",`O valor da causa (${brl(x)}) é menor que 12 vezes a pensão pedida (${brl(Math.min(...u)*12)}), sem contar os bens.`,v.i,v.t)}}}
 
  /* fundamentos */
  for(const[re,t,sp]of ERRADAS){const a=acha(re,sp?ped:undefined);if(a)add("cit","cor",t,a.p,a.q)}
+ {const a=acha(/edi[çc][ãa]o\s*(n[.º°o]*\s*)?(77|109)\b/i);if(a&&/Teses/i.test(tudo))add("cit","ver","A peça cita a edição 77 ou 109 da Jurisprudência em Teses. Nos modelos antigos o texto não batia com o do STJ: conferir palavra por palavra.",a.p,a.q)}
+ if(/menor|crian[çc]a|adolescente/i.test(tudo)){const a=acha(/\b178,?\s*(inciso\s*)?I\b(?!I)/,P.map((p,i)=>({t:p.t,i})).filter(p=>!cit[p.i]));if(a)add("mp","cor","Para criança ou adolescente, a intimação do Ministério Público é pelo inciso II do art. 178 do CPC, não pelo inciso I.",a.p,a.q)}
+ {const au=corpo.find(p=>p.i<15&&/DEFENSORIA P[ÚU]BLICA/.test(p.t)&&/CPF|inscrit/.test(p.t)),g=P.map((p,i)=>({...p,i})).find(p=>p.i<30&&/gratuidade|caren(te|cia)|carência|hipossufici|artigos? 98/i.test(p.t)&&/menores de idade|crian[çc]a\/adolescente|natureza personal[íi]ssima/i.test(p.t));
+  if(ini&&au&&g&&!/\bmenor\b|representad[oa]|assistid[oa] por|crian[çc]a|adolescente|\[/i.test(au.t.split(/DEFENSORIA/)[0]))add("grat","cor","A gratuidade foi justificada como se o autor fosse criança, mas quem pede é adulto. Trocar pela renda dele e da família.",g.i,g.t.slice(0,150))}
+ {const a=corpo.find(p=>/Fundo/.test(p.t)&&/Defensoria/i.test(p.t)&&/(conta|ag[êe]ncia|CNPJ)[^\d]{0,25}\d/i.test(p.t)&&!p.y.length);if(a)add("amarelo","ver","A peça traz conta ou CNPJ do Fundo da Defensoria, que o Núcleo ainda não confirmou.",a.i,a.t.slice(-150))}
  const nov=new Map(),conf=new Set(CONFERIDOS.cit);
  P.forEach(({t},p)=>{for(const m of t.matchAll(/\b(A?REsp|EREsp|RHC|HC|RMS|CC|Rcl|ADI|ADPF|ADC|RE|ARE)\s+(?:n[.º°o]*\s*)?(\d[\d.]{2,})/g)){const n=m[2].replace(/\D/g,"");if(!conf.has(n)&&!ERRADAS.some(e=>e[0].test(m[0])))nov.set(m[0],p)}
   if(cit[p])for(const m of t.matchAll(/\d{7}-\d{2}\.\d{4}\.8\.15\.\d{4}/g))if(!conf.has(m[0].replace(/\D/g,"")))nov.set(m[0],p)});

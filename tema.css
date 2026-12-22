@@ -1,0 +1,18 @@
+/* Visual do site com login. Vale para a página principal e, por cima do estilo próprio, para cada ferramenta. */
+@font-face{font-family:Manrope;src:url(manrope.woff2) format("woff2");font-weight:200 800;font-display:swap}
+@media screen{
+:root{--lado:max(18px,2.4vw,calc((100vw - 1640px)/2));--bg:light-dark(#fff,#0e141b);--ink:light-dark(#15202e,#edf1f5);--mut:light-dark(#526071,#a5b1be);--line:light-dark(#d9e0e7,#2c3743);--soft:light-dark(#f3f6f8,#17202a);
+--az:#2f497c;--az2:#0860a8;--te:#13756e;--p:#28753f;--faixa:linear-gradient(90deg,#0860a8,#188880 55%,#50b070)}
+body{-webkit-font-smoothing:antialiased}
+.wrap>h1,.wrap>header h1{font-weight:500;font-size:clamp(34px,4.6vw,56px);line-height:1.06;letter-spacing:-.035em;color:var(--ink);margin-bottom:16px;text-wrap:balance}
+.wrap{max-width:none;padding-inline:var(--lado);padding-top:clamp(28px,4.5vw,60px)}
+.wrap>header>p:not(.mut){font-size:17px}
+.wrap h2{font-weight:600;letter-spacing:-.015em}
+.wrap section,#pec,#peca,#doc,.lp,.wrap .grupo h2{border-top-width:1px;border-top-color:var(--line)}
+.wrap button,.wrap input,.wrap select,.wrap textarea{border-radius:10px;transition:border-color .15s,background-color .15s,color .15s}
+.wrap button:not(:disabled):hover{border-color:var(--tv)}
+.wrap button.pri:not(:disabled):hover,.wrap button[aria-pressed=true]:not(:disabled):hover{background:#1f5f32}
+.wrap input:hover,.wrap select:hover,.wrap textarea:hover{border-color:var(--mut)}
+.wrap .big,.wrap .total{border-radius:14px}.wrap .no,.wrap .nota,.wrap .al,.wrap .alert,.wrap .saida{border-radius:10px}
+#toast{border-radius:12px;padding:12px 18px;box-shadow:0 8px 30px #0003}
+}

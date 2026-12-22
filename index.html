@@ -1,149 +1,243 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Ferramentas do Núcleo da Família</title>
+<title>Núcleo da Família</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="claude:search" content="Site que reúne as ferramentas de um núcleo de Família da Defensoria. A tela inicial pergunta o que a pessoa atendida precisa e leva ao roteiro de atendimento, ao roteiro de defesa com cálculo de prazo, ao gerador de manifestações em Word ou à biblioteca de modelos com busca. Também: portal, sistema de atendimento, modelos de petição.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='10' cy='9' r='5' fill='%232f497c'/%3E%3Crect x='4' y='16' width='12' height='13' rx='5' fill='%232f497c'/%3E%3Ccircle cx='23' cy='14' r='4' fill='%2328753f'/%3E%3Crect x='18' y='20' width='10' height='9' rx='4' fill='%2328753f'/%3E%3C/svg%3E">
+<link rel="preload" href="manrope.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#101418);--ink:light-dark(#101418,#eef1f4);--mut:light-dark(#4d5966,#a9b4bf);--line:light-dark(#cfd6dc,#38424c);--soft:light-dark(#f1f3f5,#1b2127);--p:#28753f;--az:#2f497c;--tv:light-dark(#22683a,#86cf9c);--ta:light-dark(#2f497c,#a9c0f0)}
+:root{color-scheme:light dark;--tv:light-dark(#22683a,#86cf9c);--ta:light-dark(#2f497c,#a9c0f0)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
-body::before{content:"";flex:none;height:8px;background:linear-gradient(90deg,#0860a8,#188880 55%,#50b070)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+body::before{content:"";flex:none;height:5px;background:var(--faixa)}
 :focus-visible{outline:3px solid #2f6fed;outline-offset:2px}
-nav{flex:none;display:flex;gap:4px;overflow-x:auto;padding:0 max(12px,2vw);border-bottom:1px solid var(--line)}
-nav a{flex:none;min-height:48px;display:flex;align-items:center;padding:0 12px;color:var(--mut);text-decoration:none;font-weight:600;font-size:15px;border-bottom:3px solid transparent;outline-offset:-3px}
-nav a:hover{color:var(--ink)}nav a[aria-current]{color:var(--tv);border-color:var(--tv)}
+.seta{flex:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s}
+a:hover>.seta{transform:translateX(5px)}
+
+/* topo */
+.topo{flex:none;display:flex;align-items:center;gap:22px;height:66px;padding:0 var(--lado);border-bottom:1px solid var(--line);position:relative;z-index:5;background:var(--bg)}
+.marca{flex:none;color:inherit;text-decoration:none;font-weight:700;font-size:17px;letter-spacing:-.02em}
+nav{flex:1;display:flex;height:100%}
+nav a{flex:none;display:flex;align-items:center;position:relative;padding:0 10px;color:var(--mut);text-decoration:none;font-weight:500;font-size:14px;outline-offset:-4px;transition:color .15s}
+nav a::after{content:"";position:absolute;left:10px;right:10px;bottom:-1px;height:2px;background:var(--faixa);transform:scaleX(0);transform-origin:left;transition:transform .28s cubic-bezier(.2,.7,.2,1)}
+nav a:hover,nav a[aria-current]{color:var(--ink)}nav a[aria-current]::after,nav a:hover::after{transform:none}
+nav .pessoal{margin-left:auto}
+#menu{display:none}
+@media(max-width:1199px){
+ .topo{justify-content:space-between}
+ #menu{display:flex;align-items:center;gap:10px;font:inherit;font-weight:600;font-size:15px;color:inherit;background:none;border:0;min-height:48px;padding:0 4px;cursor:pointer}
+ #menu i{width:22px;height:9px;border:solid currentColor;border-width:2px 0;transition:height .2s}.menu #menu i{height:2px;border-bottom-width:0}
+ nav{display:none;position:fixed;inset:71px 0 0;height:auto;background:var(--bg);flex-direction:column;overflow:auto;padding:14px max(18px,2.4vw) 40px}
+ .menu nav{display:flex;animation:entra .25s both}
+ nav a{font-size:clamp(22px,3.6vh,30px);letter-spacing:-.025em;padding:0;min-height:50px;border-bottom:1px solid var(--line)}
+ nav a::after{left:0;right:0}nav .pessoal{margin:22px 0 0}
+}
+
+.falta{flex:none;padding:14px max(18px,2.4vw);background:light-dark(#fcebe9,#3a1a18);color:light-dark(#8e1c15,#ffb4ab)}
+
+/* telas */
 #palco{flex:1;min-height:0;position:relative}
-.tela{position:absolute;inset:0;overflow:auto}
-iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--bg)}
-.wrap{max-width:1240px;margin:auto;padding:clamp(22px,4vw,44px) max(16px,3vw)}
-h1{font-size:clamp(30px,4.5vw,46px);line-height:1.05;margin:0 0 10px;font-weight:800;letter-spacing:-.02em;color:var(--tv)}
-h2{color:var(--ta);font-size:22px;line-height:1.2;margin:0 0 14px}
-p{margin:0 0 10px;max-width:68ch}.mut{color:var(--mut);font-size:14px}
-.portas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:26px 0 44px;border-radius:8px;overflow:hidden}
-.portas a{display:flex;flex-direction:column;min-height:190px;padding:clamp(18px,2.6vw,30px);color:#fff;text-decoration:none;background:var(--c)}
-.portas .larga{grid-column:1/-1;min-height:0}.portas .larga span{max-width:none}
-.portas a:hover b{text-decoration:underline;text-underline-offset:5px}
+.tela{position:absolute;inset:0;overflow:auto;animation:entra .35s both}
+iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--bg);animation:entra .35s both}
+@keyframes entra{from{opacity:0}}
+.wrap{padding-block:clamp(28px,4.5vw,60px)}
+h1,h2,p{margin:0 0 10px}p{max-width:66ch}h2{font-size:22px;line-height:1.25}.mut{color:var(--mut);font-size:14px}
+
+/* início */
+.abre{position:relative;z-index:2}.abre canvas{z-index:0}.abre .wrap{position:relative}
+.abre canvas{position:absolute;inset:0;width:100%;height:100%}
+.abre .wrap{display:flex;flex-direction:column;justify-content:center;min-height:clamp(400px,calc(100vh - 330px),600px);padding-block:36px}
+.abre .dentro{max-width:min(620px,56%)}
+.abre h1{font-weight:400;font-size:clamp(40px,5.6vw,78px);line-height:1.03;letter-spacing:-.045em;color:var(--ink);margin:0 0 28px;text-wrap:balance}
+.abre h1 em{font-style:normal;color:var(--tv)}
+#ola{font-size:17px;color:var(--mut);margin-bottom:14px;min-height:1.55em}
+.procura{position:relative}
+.procura input{width:100%;max-width:none;min-height:60px;font-size:17px;padding:0 20px;border-radius:14px;border:1px solid light-dark(#aab6c2,#4a5866);background:var(--bg)}
+.procura input:hover{border-color:var(--mut)}
+#acha{position:absolute;left:0;right:0;top:calc(100% + 8px);z-index:4;background:var(--bg);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 50px #0b1b2f2e;padding:8px;max-height:min(420px,50vh);overflow:auto}
+#acha a{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:48px;padding:8px 12px;border-radius:9px;color:inherit;text-decoration:none;font-weight:500}
+#acha a:hover,#acha a:focus{background:var(--soft)}#acha a:focus-visible{outline-offset:-3px}#acha small{flex:none;color:var(--mut);font-size:14px;font-weight:400}#acha p{padding:10px 12px;margin:0}
+
+/* a faixa do timbrado aberta em quatro portas */
+.portas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.portas a{display:flex;flex-direction:column;gap:8px;min-height:212px;padding:26px max(18px,1.7vw) 22px;color:#fff;background:var(--c);text-decoration:none;position:relative}
+.portas a:first-child{padding-left:var(--lado)}
+.portas b{font-weight:500;font-size:clamp(22px,2vw,28px);line-height:1.14;letter-spacing:-.025em;text-wrap:balance}
+.portas span{font-size:15px;line-height:1.5;color:#ffffffe6}.portas .seta{margin:auto 0 0 -4px;width:28px;height:28px}
 .portas a:focus-visible{outline:3px solid #fff;outline-offset:-7px}
-.portas b{font-size:clamp(22px,2.8vw,31px);line-height:1.12;font-weight:800;letter-spacing:-.01em;margin-bottom:10px}
-.portas span{max-width:46ch}.portas i{font-style:normal;font-weight:700;margin-top:auto;padding-top:18px}
-ol{list-style:none;margin:0 0 40px;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px}
-ol li{border-top:3px solid var(--tv);padding-top:10px;font-size:15px}ol b{display:block;font-size:17px}
-.nota{background:var(--soft);border-radius:8px;padding:18px 20px}.nota p:last-child{margin:0}
-.falta{border:2px solid #a3231b;border-radius:8px;padding:14px 18px;margin-bottom:22px}
+
+/* caminho do caso */
+.caminho{padding-top:clamp(56px,8vw,110px)}
+.wrap.caminho>h2{font-weight:400;font-size:clamp(30px,4vw,52px);line-height:1.08;letter-spacing:-.035em;margin:0 0 14px;color:var(--ink)}
+.caminho>p{color:var(--mut);font-size:17px;margin-bottom:44px}
+.caminho ol{list-style:none;margin:0;padding:0}
+.caminho li{display:grid;grid-template-columns:44px minmax(150px,1fr) minmax(0,2.6fr);border-top:1px solid var(--line);position:relative}
+.caminho li::before{content:"";position:absolute;left:0;right:0;top:-1px;height:2px;background:var(--faixa);transform:scaleX(0);transform-origin:left;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.caminho li:hover::before,.caminho li:focus-within::before{transform:none}
+.caminho .n{padding-top:32px;color:var(--tv);font-weight:600;font-variant-numeric:tabular-nums}
+.caminho h3{margin:0;padding:24px 20px 24px 0;font-weight:400;font-size:clamp(24px,2.5vw,32px);line-height:1.25;letter-spacing:-.03em}
+.passo>*{display:flex;align-items:center;justify-content:space-between;gap:24px;min-height:86px;padding:18px 0;border-top:1px solid var(--line);color:inherit;text-decoration:none;max-width:none;margin:0}
+.passo>:first-child{border-top:0}.passo b{display:block;font-weight:600;font-size:18px;letter-spacing:-.01em}.passo span span{display:block;color:var(--mut);font-size:15px;max-width:62ch}
+.passo a:hover b{color:var(--tv)}.passo .seta{color:var(--tv)}.passo p{color:var(--mut);font-size:15px}
+.nota{margin-top:64px;padding:26px 0 0;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1.6fr;gap:14px 40px;color:var(--mut);font-size:15px}.nota p{margin:0}.nota b{color:var(--ink);font-weight:600}
+@supports(animation-timeline:view()){@media(prefers-reduced-motion:no-preference){.caminho li{animation:sobe linear both;animation-timeline:view();animation-range:entry 0% entry 60%}}}
+@keyframes sobe{from{opacity:.15;transform:translateY(26px)}}
+
+/* modelos */
 label{font-weight:600;display:block;margin:20px 0 6px}
-input{font:inherit;color:inherit;width:100%;max-width:560px;min-height:46px;padding:9px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
-.grupo{margin-top:30px}.grupo h2{border-top:2px solid var(--tv);padding-top:14px;margin-bottom:4px}
-.lista{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:36px}
-.lista a{display:flex;gap:14px;justify-content:space-between;align-items:center;min-height:48px;padding:8px 0;border-bottom:1px solid var(--line);color:inherit;text-decoration:none}
-.lista a::after{content:"Baixar";flex:none;color:var(--ta);font-weight:700;font-size:15px}.lista a:hover{color:var(--tv)}.lista a:hover::after{text-decoration:underline}
-#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:6px;z-index:9;max-width:92vw;width:max-content}
-@media(max-width:760px){.portas,.lista{grid-template-columns:minmax(0,1fr)}.portas a{min-height:0}ol{grid-template-columns:minmax(0,1fr);gap:12px}}
-</style></head><body>
-<nav aria-label="Ferramentas"><a href="#inicio">Início</a><a href="#documentos">Documentos</a><a href="#orientacoes">Orientações</a><a href="#atendimento">Atendimento</a><a href="#defesa">Defesa</a><a href="#calculadora">Cálculo</a><a href="#manifestacoes">Manifestações</a><a href="#correcao">Correção</a><a href="#modelos">Modelos</a></nav>
-<div id="palco">
-<div class="tela" id="t-inicio"><div class="wrap">
+input{font:inherit;color:inherit;width:100%;max-width:560px;min-height:48px;padding:9px 14px;border:1px solid var(--line);background:var(--bg)}
+.estante{display:grid;grid-template-columns:250px minmax(0,1fr);gap:clamp(24px,4vw,64px);margin-top:26px;align-items:start}
+#indice{position:sticky;top:24px;display:grid}
+#indice button{font:inherit;font-size:15px;text-align:left;display:flex;justify-content:space-between;gap:12px;color:var(--mut);background:none;border:0;border-radius:8px;padding:8px 10px;margin-left:-10px;min-height:40px;cursor:pointer;line-height:1.35}
+#indice button:hover{color:var(--ink);background:var(--soft)}#indice span{font-variant-numeric:tabular-nums}
+.grupo{margin-bottom:44px;scroll-margin-top:20px}.wrap .grupo h2{border:0;margin-bottom:8px;color:var(--ink);font-size:24px;letter-spacing:-.02em}
+.lista a{display:flex;gap:14px;justify-content:space-between;align-items:center;min-height:54px;padding:10px 0;color:inherit;text-decoration:none;transition:color .15s}
+.lista a::after{content:"Baixar";flex:none;color:var(--ta);font-weight:600;font-size:15px}.lista a:hover{color:var(--tv)}.lista a:hover::after{text-decoration:underline;text-underline-offset:4px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);z-index:9;max-width:92vw;width:max-content}
+
+@media(max-width:960px){.portas{grid-template-columns:repeat(2,minmax(0,1fr))}.portas a{min-height:190px}.portas a:nth-child(odd){padding-left:var(--lado)}.estante{grid-template-columns:minmax(0,1fr)}#indice{display:none}}
+@media(max-width:760px){
+ .abre .wrap{min-height:0;padding-top:calc(min(100vw - 60px,330px)*.717 + 40px);padding-bottom:30px}.abre .dentro{max-width:none}.abre h1{margin-bottom:22px}
+ .caminho li{grid-template-columns:30px minmax(0,1fr)}.caminho .n{padding-top:24px}.caminho h3{padding:16px 0 0}.passo{grid-column:2}.passo>*{min-height:72px;padding:14px 0}
+ .nota{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:560px){.portas{grid-template-columns:minmax(0,1fr)}.portas a{min-height:0;padding:20px 60px 20px 18px}.portas .seta{position:absolute;right:18px;top:50%;margin:-14px 0 0}}
+@media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important}}
+</style><link rel="stylesheet" href="tema.css"></head><body>
+<svg hidden><symbol id="s" viewBox="0 0 24 24"><path d="M4 12h16M13.5 5.5 20 12l-6.5 6.5"/></symbol></svg>
+<header class="topo"><a class="marca" href="#inicio">Núcleo da Família</a>
+<button id="menu" type="button" aria-expanded="false" aria-controls="nav"><span>Menu</span><i></i></button>
+<nav id="nav" aria-label="Ferramentas"><a href="#inicio">Início</a><a href="#documentos">Documentos</a><a href="#atendimento">Atendimento</a><a href="#defesa">Defesa</a><a href="#orientacoes">Orientações</a><a href="#modelos">Modelos</a><a href="#jurisprudencia">Jurisprudência</a><a href="#manifestacoes">Manifestações</a><a href="#calculadora">Cálculo</a><a href="#correcao">Correção</a></nav></header>
+<noscript>Ative o JavaScript para usar o site.</noscript>
 <div class="falta" id="falta" role="alert" hidden><b>O site está incompleto.</b> Extraia o zip inteiro e abra o ABRIR AQUI de dentro da pasta extraída, ao lado da pasta “arquivos”.</div>
-<h1>O que a pessoa atendida precisa?</h1>
-<p>Escolha uma opção para abrir a ferramenta certa. Você pode trocar de aba no alto sem perder o que preencheu.</p>
+<div id="palco">
+<div class="tela" id="t-inicio">
+<div class="abre"><canvas id="figura" aria-hidden="true"></canvas><div class="wrap"><div class="dentro">
+<h1>O que a pessoa atendida <em>precisa</em>?</h1>
+<div class="procura" role="search"><input id="ir" type="search" aria-label="Buscar ferramenta ou modelo" placeholder="Busque: divórcio, prazo, DNA" autocomplete="off"><div id="acha" hidden></div></div>
+</div></div></div>
 <div class="portas">
-<a class="larga" href="#documentos" style="--c:#1d5874"><b>Ver os documentos da ação</b><span>Marque o que falta e imprima a folha com o local de cada documento. Serve já no cadastro.</span><i>Documentos por ação</i></a>
-<a href="#atendimento" style="--c:#2f497c"><b>Entrar com uma ação</b><span>Perguntas por tipo de ação, para nada ficar de fora. Gera o texto para o SOLAR e a petição inicial em Word.</span><i>Roteiro de atendimento</i></a>
-<a href="#defesa" style="--c:#28753f"><b>Se defender de uma ação</b><span>Calcula o prazo, passa pelas alegações uma a uma, lista os documentos e gera a contestação em Word.</span><i>Roteiro de defesa</i></a>
-<a href="#manifestacoes" style="--c:#1c6a66"><b>Dar andamento a um processo</b><span>Endereço, débito, quitação, parcelamento, DNA, desistência e outros assuntos. Baixa a peça em Word.</span><i>Manifestações rápidas</i></a>
-<a href="#calculadora" style="--c:#35506b"><b>Calcular a pensão em atraso</b><span>Soma parcelas com correção, juros e pagamentos parciais, separa prisão e penhora e leva o valor para a manifestação.</span><i>Calculadora do débito</i></a>
-<a href="#modelos" style="--c:#22355c"><b>Usar um modelo em Word</b><span>Iniciais, contestações, manifestações e listas de documentos, com busca por nome.</span><i><span id="qt"></span> arquivos</i></a>
-<a href="#correcao" style="--c:#1d5874"><b>Corrigir uma peça</b><span>Confere a peça antes do protocolo e gera o texto com o que precisa mudar.</span><i>Correção de peças</i></a>
-<a class="larga" href="#orientacoes" style="--c:#28753f"><b>Orientar a pessoa ao final</b><span>Folha em linguagem simples com o que acontece agora, a pensão e quando voltar.</span><i>Orientações para o assistido</i></a>
+<a href="#atendimento" style="--c:#2f497c"><b>Entrar com uma ação</b><span>Perguntas por tipo de ação. Gera o texto para o SOLAR e a petição inicial.</span><svg class="seta"><use href="#s"/></svg></a>
+<a href="#defesa" style="--c:#0860a8"><b>Se defender de uma ação</b><span>Calcula o prazo, passa pelas alegações e gera a contestação.</span><svg class="seta"><use href="#s"/></svg></a>
+<a href="#manifestacoes" style="--c:#13756e"><b>Dar andamento a um processo</b><span>Endereço, débito, quitação, DNA, desistência. Baixa a peça em Word.</span><svg class="seta"><use href="#s"/></svg></a>
+<a href="#modelos" style="--c:#28753f"><b>Usar um modelo em Word</b><span><span id="qt"></span> arquivos: iniciais, contestações, manifestações e listas.</span><svg class="seta"><use href="#s"/></svg></a>
 </div>
-<h2>Onde cada ferramenta entra no caminho do caso</h2>
+<div class="wrap caminho">
+<h2>O caminho do caso</h2><p>Cada ferramenta aparece no momento em que ela ajuda.</p>
 <ol>
-<li><b>Cadastro</b>Dados pessoais e tarefa, no SOLAR. Folha com os documentos que faltam.</li>
-<li><b>Atendimento</b>Roteiro de atendimento ou de defesa. O texto vai para o SOLAR.</li>
-<li><b>Elaboração</b>Modelo em Word, ou manifestação feita na hora.</li>
-<li><b>Correção</b>Correção de peças: campos em amarelo, valores e citações.</li>
-<li><b>Protocolo</b>No PJe, depois de confirmar o prazo no processo.</li>
+<li><span class="n">1</span><h3>Cadastro</h3><div class="passo"><a href="#documentos"><span><b>Documentos por ação</b><span>Marque o que falta e imprima a folha com o local de cada documento.</span></span><svg class="seta"><use href="#s"/></svg></a></div></li>
+<li><span class="n">2</span><h3>Atendimento</h3><div class="passo"><a href="#atendimento"><span><b>Roteiro de atendimento</b><span>As perguntas do caso, para nada ficar de fora. O texto vai para o SOLAR.</span></span><svg class="seta"><use href="#s"/></svg></a><a href="#defesa"><span><b>Roteiro de defesa</b><span>Para quem foi citado: prazo, alegações uma a uma e documentos.</span></span><svg class="seta"><use href="#s"/></svg></a><a href="#orientacoes"><span><b>Orientações para o assistido</b><span>Folha em linguagem simples com o que acontece agora e quando voltar.</span></span><svg class="seta"><use href="#s"/></svg></a></div></li>
+<li><span class="n">3</span><h3>Elaboração</h3><div class="passo"><a href="#modelos"><span><b>Modelos em Word</b><span>Peças no timbrado da Defensoria, com busca por nome.</span></span><svg class="seta"><use href="#s"/></svg></a><a href="#jurisprudencia"><span><b>Pesquisa de jurisprudência</b><span>Julgados já conferidos, com a citação pronta, e os acórdãos de Família do STJ.</span></span><svg class="seta"><use href="#s"/></svg></a><a href="#manifestacoes"><span><b>Manifestações rápidas</b><span>A petição curta pronta na hora, com um ou mais assuntos.</span></span><svg class="seta"><use href="#s"/></svg></a><a href="#calculadora"><span><b>Calculadora do débito</b><span>Pensão em atraso com correção, juros e pagamentos parciais. Leva o valor para a manifestação.</span></span><svg class="seta"><use href="#s"/></svg></a></div></li>
+<li><span class="n">4</span><h3>Correção</h3><div class="passo"><a href="#correcao"><span><b>Correção de peças</b><span>Confere campos em amarelo, valores e citações, e gera o texto com o que precisa mudar.</span></span><svg class="seta"><use href="#s"/></svg></a></div></li>
+<li><span class="n">5</span><h3>Protocolo</h3><div class="passo"><p>No PJe, depois de confirmar o prazo no processo.</p></div></li>
 </ol>
 <div class="nota"><p><b>Ferramenta de apoio, em teste.</b> Não é página oficial da Defensoria, e toda peça precisa de revisão antes do protocolo.</p>
-<p>O que você digita fica só nesta aba do navegador e some quando ela é fechada. Nada é enviado ao SOLAR ou ao PJe, e uma pessoa não vê o que a outra preencheu.</p></div>
+<p>O que você digita nas ferramentas fica só nesta aba do navegador e some quando ela é fechada. Nada é enviado ao SOLAR ou ao PJe, e uma pessoa não vê o que a outra preencheu.</p></div>
 </div></div>
 <div class="tela" id="t-modelos" hidden><div class="wrap">
 <h1>Modelos em Word</h1>
 <p>Amarelo é campo para preencher. Cinza é orientação, para apagar antes de protocolar. Os modelos não têm dados de assistidos e ainda aguardam a revisão final do Núcleo.</p>
 <label for="busca">Buscar modelo</label><input id="busca" type="search" placeholder="Ex.: guarda, parcelamento, DNA" autocomplete="off">
-<p class="mut" id="achou" role="status"></p><div id="grupos"></div>
+<p class="mut" id="achou" role="status" style="margin-top:8px"></p>
+<div class="estante"><div id="indice" role="group" aria-label="Ir para um grupo"></div><div id="grupos"></div></div>
 </div></div>
 </div>
-<div id="toast" role="status" hidden></div>
+<script src="figura.js?v=3783af2e"></script>
 <script src="modelos.js?v=d094f6f9"></script>
 <script>
 {
-/* zip aberto sem extrair: avisa em vez de falhar em silêncio */
-if(!window.TEM_MODELOS)document.getElementById("falta").hidden=false;
-const MODELOS=window.TEM_MODELOS||[];
-const $=i=>document.getElementById(i);
-/* Para trocar ou incluir uma ferramenta: nome da aba (#...), arquivo e título */
-const FERRAMENTAS={documentos:["documentos.html?v=a75130a9","Documentos por ação"],orientacoes:["orientacoes.html?v=42b54fed","Orientações para o assistido"],correcao:["correcao.html?v=2ad16b85","Correção de peças"],atendimento:["atendimento.html?v=97647a9e","Roteiro de atendimento"],defesa:["defesa.html?v=e066d045","Roteiro de defesa"],calculadora:["calculadora.html?v=7c341b8f","Calculadora do débito de alimentos"],manifestacoes:["manifestacoes.html?v=38ab6934","Manifestações rápidas"]};
 const BASE="";  // no zip, os arquivos ficam na pasta "arquivos/"
+const MODELOS=window.TEM_MODELOS||[],$=i=>document.getElementById(i),raiz=document.documentElement;
+/* Para trocar ou incluir uma ferramenta: nome da aba (#...), arquivo, título e palavras que a busca reconhece */
+const FERRAMENTAS={
+documentos:["documentos.html?v=985f500c","Documentos por ação","lista documento falta certidao cadastro"],
+atendimento:["atendimento.html?v=d1b8bd8f","Roteiro de atendimento","inicial acao solar perguntas alimentos pensao gravidicos avos guarda convivencia visitas divorcio uniao estavel paternidade filiacao socioafetiva curatela interdicao decisao apoiada alvara registro nome abandono afetivo"],
+defesa:["defesa.html?v=0e7367d4","Roteiro de defesa","contestacao prazo citacao citado reu audiencia"],
+orientacoes:["orientacoes.html?v=cdb16178","Orientações para o assistido","folha explicar voltar assistido"],
+manifestacoes:["manifestacoes.html?v=bf82ffba","Manifestações rápidas","andamento endereco telefone debito quitacao parcelamento dna desistencia habilitacao dados bancarios laudo desconto folha"],
+calculadora:["calculadora.html?v=7bbeb669","Calculadora do débito de alimentos","calculo pensao atraso juros correcao selic ipca execucao prisao penhora"],
+jurisprudencia:["jurisprudencia.html?v=7c537011","Pesquisa de jurisprudência","julgado precedente citacao stj tjpb stf tribunal sumula tese ementa acordao"],
+correcao:["correcao.html?v=78d17263","Correção de peças","corrigir revisar conferir peca protocolo pje"]};
 const quadros={};
-let tt;const toast=t=>{$("toast").textContent=t;$("toast").hidden=false;clearTimeout(tt);tt=setTimeout(()=>$("toast").hidden=true,5000)};
 
 /* ---------- abas ---------- */
-const tema=q=>q.contentWindow?.postMessage({portal:"tema",valor:document.documentElement.dataset.theme||""},"*");
+const tema=q=>q.contentWindow?.postMessage({portal:"tema",valor:raiz.dataset.theme||""},"*");
+const menu=s=>{raiz.classList.toggle("menu",s);$("menu").setAttribute("aria-expanded",s);$("menu").firstElementChild.textContent=s?"Fechar":"Menu"};
+$("menu").onclick=()=>menu(!raiz.classList.contains("menu"));
+addEventListener("keydown",e=>{if(e.key=="Escape"&&raiz.classList.contains("menu")){menu(false);$("menu").focus()}});
+$("nav").addEventListener("click",e=>{if(e.target.closest("a"))menu(false)});
 function mostra(){
   let v=location.hash.slice(1);if(!FERRAMENTAS[v]&&v!="modelos")v="inicio";
+  menu(false);fecha();
   $("t-inicio").hidden=v!="inicio";$("t-modelos").hidden=v!="modelos";
   if(FERRAMENTAS[v]&&!quadros[v]){
-    const q=document.createElement("iframe");[q.src,q.title]=FERRAMENTAS[v];q.src=BASE+FERRAMENTAS[v][0];q.allow="clipboard-write";
-    q.onload=()=>{tema(q);q.dataset.ok=1;if(v=="manifestacoes")entrega()};quadros[v]=q;$("palco").append(q)}
+    const q=document.createElement("iframe");q.src=BASE+FERRAMENTAS[v][0];q.title=FERRAMENTAS[v][1];q.allow="clipboard-write";
+    q.onload=()=>{tema(q);q.dataset.ok=1;if(v=="manifestacoes")entrega();if(v=="jurisprudencia")leva()};quadros[v]=q;$("palco").append(q)}
   for(const k in quadros)quadros[k].hidden=k!=v;
-  for(const a of document.querySelectorAll("nav a"))if(a.hash=="#"+v){a.setAttribute("aria-current","page");a.scrollIntoView({block:"nearest",inline:"nearest"})}else a.removeAttribute("aria-current");
+  for(const a of document.querySelectorAll("nav a"))a.hash=="#"+v?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current");
 }
 /* conta da calculadora: guarda até a aba de Manifestações abrir */
 let conta=null;const entrega=()=>{const q=quadros.manifestacoes;if(conta&&q?.dataset.ok){q.contentWindow.postMessage({portal:"debito",valor:conta},"*");conta=null}};
+/* termo da busca inicial: guarda até a aba de Jurisprudência abrir */
+let termo=null;const leva=()=>{const q=quadros.jurisprudencia;if(termo&&q?.dataset.ok){q.contentWindow.postMessage({portal:"pesquisa",valor:termo},"*");termo=null}};
 addEventListener("hashchange",mostra);
-const obs=new MutationObserver(()=>Object.values(quadros).forEach(tema));obs.observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+new MutationObserver(()=>Object.values(quadros).forEach(tema)).observe(raiz,{attributes:true,attributeFilter:["data-theme"]});
 
 /* ---------- baixar arquivos ---------- */
-// No claude.ai o download passa pela permissão da página; fora dele, é um download comum.
-const noClaude=!!window.claude?.use;
-const dl=noClaude?claude.use("downloads").catch(()=>null):null;
-async function baixar(nome,dado){
-  if(noClaude){const d=await dl;if(!d)throw Error("sem-download");await d.save({filename:nome,data:dado});return}
-  const a=document.createElement("a");a.href=URL.createObjectURL(dado);a.download=nome;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),9e3)}
-addEventListener("message",async e=>{
+function baixar(nome,dado){const a=document.createElement("a");a.href=URL.createObjectURL(dado);a.download=nome;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),9e3)}
+addEventListener("message",e=>{
   if(!Object.values(quadros).some(q=>q.contentWindow===e.source))return;
   const m=e.data;if(!m||typeof m.id!="number")return;
   const r=x=>e.source.postMessage({portal:"resposta",id:m.id,...x},"*");
   if(m.portal=="abrir"&&(FERRAMENTAS[m.valor]||m.valor=="modelos"))location.hash=m.valor;
   if(m.portal=="debito"&&e.source===quadros.calculadora?.contentWindow){conta=m.valor;location.hash="manifestacoes";entrega()}
-  if(m.portal=="pode")r({ok:!noClaude||!!(await dl)});
-  if(m.portal=="baixar"&&m.dado instanceof Blob)try{await baixar(String(m.nome),m.dado);r({ok:true})}catch(x){r({ok:false})}
+  if(m.portal=="pode")r({ok:true});
+  if(m.portal=="baixar"&&m.dado instanceof Blob)try{baixar(String(m.nome),m.dado);r({ok:true})}catch(x){r({ok:false})}
 });
 
 /* ---------- modelos ---------- */
-const sem=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+const sem=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase(),termos=s=>sem(s).split(/\s+/).filter(Boolean);
+const filtra=t=>MODELOS.filter(m=>{const x=sem(m.grupo+" "+m.nome);return t.every(p=>x.includes(p))});
+const link=m=>{const a=document.createElement("a");a.href=BASE+m.arquivo+"?v=d094f6f9";a.download=m.nome+".docx";a.textContent=m.nome;return a};
 $("qt").textContent=MODELOS.length;
 function lista(){
-  const t=sem($("busca").value).split(/\s+/).filter(Boolean),ac=MODELOS.filter(m=>{const x=sem(m.grupo+" "+m.nome);return t.every(p=>x.includes(p))});
-  $("grupos").replaceChildren(...[...new Set(ac.map(m=>m.grupo))].map(g=>{
-    const s=document.createElement("section"),h=document.createElement("h2"),l=document.createElement("div");s.className="grupo";h.textContent=g;l.className="lista";
-    for(const m of ac.filter(m=>m.grupo==g)){const a=document.createElement("a");a.href=BASE+m.arquivo+"?v=d094f6f9";a.download=m.nome+".docx";a.textContent=m.nome;l.append(a)}
-    s.append(h,l);return s}));
+  const t=termos($("busca").value),ac=filtra(t),gs=[...[...new Set(ac.map(m=>m.grupo))].map(g=>[g,ac.filter(m=>m.grupo==g)])];
+  $("indice").replaceChildren();
+  $("grupos").replaceChildren(...gs.map(([g,itens])=>{
+    const s=document.createElement("section"),h=document.createElement("h2"),l=document.createElement("div"),b=document.createElement("button"),n=document.createElement("span");
+    s.className="grupo";h.textContent=g;l.className="lista";for(const m of itens)l.append(link(m));s.append(h,l);
+    b.type="button";n.textContent=itens.length;b.append(g,n);b.onclick=()=>s.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});$("indice").append(b);return s}));
   $("achou").textContent=t.length?(ac.length?ac.length+(ac.length==1?" modelo encontrado":" modelos encontrados"):"Nenhum modelo com esse nome. Tente uma palavra só."):MODELOS.length+" arquivos";
 }
 $("busca").addEventListener("input",lista);
-$("grupos").addEventListener("click",async e=>{
-  const a=e.target.closest("a");if(!a||!noClaude)return;e.preventDefault();
-  try{const r=await fetch(a.getAttribute("href"));if(!r.ok)throw Error("arquivo");await baixar(a.download,await r.blob())}
-  catch(x){toast(x.message=="sem-download"?"Este acesso não permite baixar arquivos. Peça ao Núcleo a pasta com o site.":"O arquivo não foi baixado. Tente de novo.")}
+
+/* ---------- busca da página inicial: ferramentas e modelos ---------- */
+const fecha=()=>{$("acha").hidden=true};
+function acha(){
+  const t=termos($("ir").value),c=$("acha");if(!t.length)return fecha();
+  const linha=(a,d)=>{const s=document.createElement("small");s.textContent=d;a.append(s);return a};
+  const fs=Object.entries(FERRAMENTAS).filter(([,f])=>{const x=" "+sem(f[1]+" "+f[2]);return t.every(p=>x.includes(" "+p))}).slice(0,3).map(([k,f])=>{const a=document.createElement("a");a.href="#"+k;a.textContent=f[1];return linha(a,"Abrir")});
+  const ms=filtra(t),L=[...fs,...ms.slice(0,5).map(m=>linha(link(m),"Baixar"))];
+  if(ms.length>5){const a=document.createElement("a");a.href="#modelos";a.textContent="Ver os "+ms.length+" modelos";a.onclick=()=>{$("busca").value=$("ir").value;lista()};L.push(a)}
+  const j=document.createElement("a");j.href="#jurisprudencia";j.textContent="Pesquisar na jurisprudência";j.onclick=()=>{termo=$("ir").value.trim();leva()};L.push(j);
+  c.replaceChildren(...L);c.scrollTop=0;c.hidden=false;
+}
+$("ir").addEventListener("input",acha);$("ir").addEventListener("focus",acha);
+document.querySelector(".procura").addEventListener("keydown",e=>{
+  const l=[$("ir"),...$("acha").querySelectorAll("a")],i=l.indexOf(document.activeElement);
+  if(e.key=="Escape"){fecha();$("ir").focus({preventScroll:true});fecha()}
+  if(e.key=="Enter"&&i==0&&l[1]&&!$("acha").hidden){e.preventDefault();l[1].click()}
+  if((e.key=="ArrowDown"||e.key=="ArrowUp")&&!$("acha").hidden){e.preventDefault();l[Math.max(0,Math.min(l.length-1,i+(e.key=="ArrowDown"?1:-1)))].focus()}
 });
-/* se a página for atualizada, a busca digitada volta */
-const hot=window.claude?.hot;hot?.snapshot?.(()=>({b:$("busca").value}));
-const ini=d=>{if(d?.b)$("busca").value=d.b;lista();mostra()};
-if(hot?.ready)hot.ready(ini);else ini(hot?.data);
+document.addEventListener("pointerdown",e=>{if(!e.target.closest(".procura"))fecha()});
+document.querySelector(".procura").addEventListener("focusout",e=>{if(e.relatedTarget&&!e.relatedTarget.closest(".procura"))fecha()});
+
+$("falta").hidden=!!window.TEM_MODELOS;
+/* no computador a figura fica à direita do título; no celular, acima dele */
+window.FIGURA?.($("figura"),(w,h)=>{if(w<=760){const l=Math.min(w-60,330);return {larg:l,x:(w-l)/2,y:22}}
+  const m=Math.max(18,w*.024,(w-1640)/2),l=Math.min((w-2*m)*.42,(h-50)*600/430);return {larg:l,x:w-m-l,y:(h-l*430/600)/2}});
+lista();mostra();
 }
 </script></body></html>
