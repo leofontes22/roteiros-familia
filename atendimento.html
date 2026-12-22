@@ -31,7 +31,7 @@ section{border-top:2px solid var(--tv);padding:16px 0 26px}
 .q{padding:12px 0;border-bottom:1px solid var(--line)}.lb{font-weight:600;margin-bottom:8px}
 .why{display:block;color:var(--mut);font-size:14px;font-weight:400}
 .q.miss .lb::after{content:"falta";font-size:13px;font-weight:700;padding:1px 7px;border-radius:4px;background:var(--et);color:light-dark(#2f497c,#fff);margin-left:8px}
-.det{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:10px;margin-top:10px}.det label{font-size:14px;color:var(--mut)}
+.det{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:10px;margin-top:10px}.det label{font-size:14px;color:var(--mut)}.det .ext{display:block;font-size:13px;margin-top:3px}
 .row .ns{border-style:dashed;font-weight:400}
 #bar{display:none}[hidden]{display:none!important}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:6px;z-index:9;display:flex;gap:12px;align-items:center;max-width:92vw}
@@ -67,7 +67,7 @@ try{Object.defineProperty(navigator,"clipboard",{value:{writeText:copia},configu
 <div class="wrap">
 <header><h1>Roteiro de atendimento</h1>
 <p>Marque o que a pessoa contou. O texto para a aba de atendimento do SOLAR vai se formando ao lado. O que ficar sem resposta aparece no fim dele, para a petição não presumir nada. No final da página, a petição inicial sai pronta, ou começada, para baixar em Word.</p>
-<p class="mut">Os dados do cadastro (nome, CPF, endereço) ficam de fora. O que você marca e escreve fica só nesta aba do navegador e some quando ela é fechada.</p></header>
+<p class="mut">Os dados do cadastro (CPF, endereço) ficam de fora; só o nome dos filhos menores é pedido aqui. O que você marca e escreve fica só nesta aba do navegador, não é enviado a lugar nenhum e some quando a aba é fechada.</p></header>
 <h3 id="ha">Sobre o que é o atendimento? Pode marcar mais de um.</h3>
 <div class="row" id="acts" role="group" aria-labelledby="ha"></div>
 <div class="cols"><main><div id="form"></div>
@@ -94,109 +94,109 @@ quem:["Quem é quem",`
 ? qa|1|!|Quem é a pessoa atendida neste caso?
 - Mãe => A parte assistida é a mãe, e o outro genitor é o pai.
 - Pai => A parte assistida é o pai, e o outro genitor é a mãe.
-- Filho(a) maior de idade => A parte assistida é o próprio filho ou filha, maior de idade[; o pedido envolve {!o pai, a mãe ou os dois}].
-- Avó, avô ou outro cuidador => A parte assistida é quem cuida da criança ou adolescente[, na condição de {!avó, tio, madrinha}][; o pedido envolve {!o pai, a mãe ou os dois}].
+- Filho(a) maior de idade => A parte assistida é o próprio filho ou filha, maior de idade[; o pedido envolve {!o pai, a mãe ou os dois|O pedido é contra o pai, a mãe ou os dois?}].
+- Avó, avô ou outro cuidador => A parte assistida é quem cuida da criança ou adolescente[, na condição de {!avó, tio, madrinha|Quem é: avó, tio, madrinha}][; o pedido envolve {!o pai, a mãe ou os dois|O pedido é contra o pai, a mãe ou os dois?}].
 - Ex-cônjuge ou ex-companheiro(a) => A parte assistida é ex-cônjuge ou ex-companheiro da outra parte.
 - Outra situação => Quanto às partes do caso: [{!quem é a pessoa e contra quem é o pedido}].`],
 rel:["Relação entre os pais",`
 ? rp|1|!|Que relação os pais tiveram?
-- Casamento => Os pais foram casados[ de {!início}][ a {!fim}].
-- União estável => Os pais viveram em união estável[ de {!início}][ a {!fim}].
-- Namoro => Os pais namoraram[ no período de {!período}].
-- Relação eventual => Os pais tiveram relação eventual[ em {!quando}].
+- Casamento => Os pais foram casados[ de {!início|Data do casamento}][ a {!fim|Data em que terminou}].
+- União estável => Os pais viveram em união estável[ de {!início|Quando começou}][ a {!fim|Quando terminou}].
+- Namoro => Os pais namoraram[ no período de {!período|De quando a quando}].
+- Relação eventual => Os pais tiveram relação eventual[ em {!quando|Quando aconteceu}].
 - Ainda estão juntos => Os pais ainda estão juntos.`],
 fil:["Filhos do casal",`
 ? fc|1|!|O casal tem filhos?
 - Não => O casal não tem filhos em comum.
-- Só maiores de idade => O casal tem apenas filhos maiores de idade[ ({quantos})].
-- Menores de idade => O casal tem filhos menores de idade[, nascidos em {!datas de nascimento}].
-- Já resolvido em outro processo => O casal tem filhos menores, com guarda e pensão já resolvidas[ no processo {!número e vara}].`],
+- Só maiores de idade => O casal tem apenas filhos maiores de idade[ ({quantos|Quantos filhos})].
+- Menores de idade => O casal tem filhos menores de idade[: {nomes|Nome de cada filho menor}][, nascidos em {!datas de nascimento|Data de nascimento de cada um, na mesma ordem}].
+- Já resolvido em outro processo => O casal tem filhos menores, com guarda e pensão já resolvidas[ no processo {!número e vara|Número do processo e vara}].`],
 rat:["Renda da casa",`
 ? ra|1|!|Renda da casa da pessoa atendida|Sustenta o pedido de gratuidade da justiça.
-- Informar => [A renda mensal da casa da parte assistida é de R$ {!valor}.] [A origem da renda é {trabalho, BPC, Bolsa Família}.] [O número de pessoas que vivem dessa renda é {!quantas}.]`],
+- Informar => [A renda mensal da casa da parte assistida é de R$ {!valor|Renda da casa por mês}.] [A origem da renda é {trabalho, BPC, Bolsa Família|De onde vem: trabalho, BPC, Bolsa Família}.] [O número de pessoas que vivem dessa renda é {!quantas|Quantas pessoas vivem dessa renda}.]`],
 pag:["Recebimento da pensão",`
 ? pc|1|!|Onde e quando quer receber?
-- Conta bancária => Pede que a pensão seja depositada em conta[: {!banco, agência, conta e titular}][, com vencimento no dia {!dia}].
-- Pix => Pede que a pensão seja paga por Pix[, chave {!chave e titular}][, com vencimento no dia {!dia}].
-- Precisa abrir conta => A parte assistida ainda precisa abrir conta para receber a pensão[, com vencimento no dia {dia}].`],
+- Conta bancária => Pede que a pensão seja depositada em conta[: {!banco, agência, conta e titular}][, com vencimento no dia {!dia|Dia do depósito}].
+- Pix => Pede que a pensão seja paga por Pix[, chave {!chave e titular|Chave Pix e nome do titular}][, com vencimento no dia {!dia|Dia do depósito}].
+- Precisa abrir conta => A parte assistida ainda precisa abrir conta para receber a pensão[, com vencimento no dia {dia|Dia do depósito}].`],
 out:["A outra parte",`
 ? oz|1|!|Onde a outra parte pode ser encontrada?|Sem isso não há citação.
 - Tem endereço => O endereço da outra parte é conhecido[: {!endereço, ou “está no cadastro”}].
-- Só telefone ou WhatsApp => Da outra parte, só se conhece o telefone[: {!número}].
-- Só o local de trabalho => Da outra parte, só se conhece o local de trabalho[: {!onde}].
-- Presa => A outra parte está presa[ em {!unidade}].
-- Lugar desconhecido => A outra parte está em lugar desconhecido[; a última notícia é {!onde e quando foi vista}].
+- Só telefone ou WhatsApp => Da outra parte, só se conhece o telefone[: {!número|Número do telefone}].
+- Só o local de trabalho => Da outra parte, só se conhece o local de trabalho[: {!onde|Nome e endereço do trabalho}].
+- Presa => A outra parte está presa[ em {!unidade|Em qual presídio}].
+- Lugar desconhecido => A outra parte está em lugar desconhecido[; a última notícia é {!onde e quando foi vista|Onde e quando foi vista pela última vez}].
 ? oc|1|!|Aceita audiência de conciliação?
 - Sim => A parte assistida aceita audiência de conciliação.
-- Só por vídeo => A parte assistida aceita audiência de conciliação apenas por videoconferência[, porque {motivo}].
-- Não => A parte assistida não deseja audiência de conciliação[, porque {motivo}].`],
+- Só por vídeo => A parte assistida aceita audiência de conciliação apenas por videoconferência[, porque {motivo|Por qual motivo}].
+- Não => A parte assistida não deseja audiência de conciliação[, porque {motivo|Por qual motivo}].`],
 nf:["Filhos",`
 ? nf|1|!|Quantos filhos estão envolvidos?
-- 1 filho => O atendimento envolve um filho[, nascido em {!data de nascimento}].
-- 1 filha => O atendimento envolve uma filha[, nascida em {!data de nascimento}].
-- 2 ou mais => O atendimento envolve mais de um filho[, nascidos em {!datas de nascimento, uma para cada}].
+- 1 filho => O atendimento envolve um filho[, {nome|Nome do filho}][, nascido em {!data de nascimento}].
+- 1 filha => O atendimento envolve uma filha[, {nome|Nome da filha}][, nascida em {!data de nascimento}].
+- 2 ou mais => O atendimento envolve mais de um filho[: {nomes|Nome de cada filho}][, nascidos em {!datas de nascimento, uma para cada|Data de nascimento de cada um, na mesma ordem}].
 ? fmora|1|!|Com quem moram hoje?
-- Com a pessoa atendida => Atualmente, ~o filho mora/a filha mora/os filhos moram~ com a parte assistida[, desde {!quando}].
-- Com a outra parte => Atualmente, ~o filho mora/a filha mora/os filhos moram~ com a outra parte[, desde {!quando}].
+- Com a pessoa atendida => Atualmente, ~o filho mora/a filha mora/os filhos moram~ com a parte assistida[, desde {!quando|Desde quando}].
+- Com a outra parte => Atualmente, ~o filho mora/a filha mora/os filhos moram~ com a outra parte[, desde {!quando|Desde quando}].
 - Tempo dividido => Atualmente, ~o filho divide/a filha divide/os filhos dividem~ o tempo entre as duas casas.
 - Com avós ou outra pessoa => Atualmente, ~o filho mora/a filha mora/os filhos moram~ com terceiros[, a saber: {!com quem e desde quando}].
 - Já mora sozinho(a) => ~O filho/A filha/Os filhos~ já não ~mora/mora/moram~ com os pais.
 ? fr|1|!|Os dois pais constam na certidão?
 - Sim => Os dois pais constam na certidão de nascimento.
-- Falta um deles => Um dos pais não consta na certidão de nascimento[ ({!qual})].
+- Falta um deles => Um dos pais não consta na certidão de nascimento[ ({!qual|Qual deles falta})].
 ? fsau|*|!|Saúde e necessidades especiais||Quanto à saúde, foi informado o seguinte: $.
 -! Nada a relatar => Não foram relatados problemas de saúde ou necessidades especiais ~do filho/da filha/dos filhos~.
-- Deficiência ou autismo => há deficiência ou transtorno do desenvolvimento[ ({qual})]
+- Deficiência ou autismo => há deficiência ou transtorno do desenvolvimento[ ({qual|qual})]
 - Doença ou tratamento => há tratamento de saúde em curso[ ({qual})]
-- Remédio de uso contínuo => há uso contínuo de medicamento[ ({qual})]
-- Terapias => há acompanhamento terapêutico[ ({qual})]
+- Remédio de uso contínuo => há uso contínuo de medicamento[ ({qual|qual remédio})]
+- Terapias => há acompanhamento terapêutico[ ({qual|quais terapias})]
 - Recebe BPC => há recebimento de BPC`],
 gastos:["Gastos e ajuda atual",`
 ? gst|*|!|Principais gastos dos filhos|Peça o valor de cada um, mesmo aproximado.|Foram relatadas despesas mensais com $.
-- Alimentação => alimentação[ (R$ {valor})]
-- Escola => escola[ (R$ {valor})]
-- Saúde e remédios => saúde e medicamentos[ (R$ {valor})]
-- Plano de saúde => plano de saúde[ (R$ {valor})]
-- Roupa e calçado => vestuário[ (R$ {valor})]
-- Transporte => transporte[ (R$ {valor})]
-- Moradia => moradia[ (R$ {valor})]
-- Quem cuida enquanto trabalha => cuidador ou creche[ (R$ {valor})]
-? gaj|1|!|Quem deve pagar já ajuda hoje?
-- Não ajuda => Quem deve prestar os alimentos não contribui com o sustento[, desde {quando}].
-- Ajuda às vezes => Quem deve prestar os alimentos contribui de forma irregular[, com cerca de R$ {valor}].
-- Ajuda todo mês => Quem deve prestar os alimentos contribui mensalmente[, com R$ {valor}].
-- Só com coisas => Quem deve prestar os alimentos contribui apenas com itens, sem valor em dinheiro[ ({quais})].`],
+- Alimentação => alimentação[, no valor de R$ {valor}]
+- Escola => escola[, no valor de R$ {valor}]
+- Saúde e remédios => saúde e medicamentos[, no valor de R$ {valor}]
+- Plano de saúde => plano de saúde[, no valor de R$ {valor}]
+- Roupa e calçado => vestuário[, no valor de R$ {valor}]
+- Transporte => transporte[, no valor de R$ {valor}]
+- Moradia => moradia[, no valor de R$ {valor}]
+- Quem cuida enquanto trabalha => cuidador ou creche[, no valor de R$ {valor}]
+? gaj|1|!|«A outra parte/A pessoa atendida» já ajuda hoje?
+- Não ajuda => Quem deve prestar os alimentos não contribui com o sustento[, desde {quando|Desde quando não ajuda}].
+- Ajuda às vezes => Quem deve prestar os alimentos contribui de forma irregular[, com cerca de R$ {valor|Valor aproximado}].
+- Ajuda todo mês => Quem deve prestar os alimentos contribui mensalmente[, com R$ {valor|Valor por mês}].
+- Só com coisas => Quem deve prestar os alimentos contribui apenas com itens, sem valor em dinheiro[ ({quais|O que costuma dar})].`],
 ped:["Pedido de pensão",`
 ? pv|1|!|Valor pretendido
-- Percentual do salário mínimo => Pretende-se a fixação da pensão em percentual do salário mínimo[, de {!quantos %}].
-- Percentual da renda => Pretende-se a fixação da pensão em percentual dos rendimentos[, de {!quantos %}], com desconto em folha.
-- Valor em reais => Pretende-se a fixação da pensão no valor[ de R$ {!valor}] mensais.
+- Percentual do salário mínimo => Pretende-se a fixação da pensão em percentual do salário mínimo[, de {!quantos %|Percentual (%)}].
+- Percentual da renda => Pretende-se a fixação da pensão em percentual dos rendimentos[, de {!quantos %|Percentual (%)}], com desconto em folha.
+- Valor em reais => Pretende-se a fixação da pensão no valor[ de R$ {!valor|Valor por mês}] mensais.
 - Deixar para a Defensora sugerir => O valor da pensão será definido após análise da Defensoria.
 ? pe|*||Pedir também||Requer, ainda, $.
 - Alimentos provisórios => a fixação de alimentos provisórios
 - Metade dos gastos extras => a divisão das despesas extraordinárias
 - Manter ou incluir plano de saúde => a inclusão ou manutenção em plano de saúde
 - 13º e férias => a incidência sobre 13º salário e férias`],
-renda:["Renda de quem paga",`
-? rt|1|!|Situação de trabalho de quem paga
-- Carteira assinada => Quem deve pagar a pensão trabalha com carteira assinada[ em {!empresa}].
-- Servidor público => Quem deve pagar a pensão é servidor público[ de {!órgão}].
-- Autônomo ou informal => Quem deve pagar a pensão trabalha por conta própria[, como {atividade}].
-- Desempregado => Quem deve pagar a pensão está sem emprego[ desde {quando}].
-- Aposentado ou recebe benefício => Quem deve pagar a pensão recebe aposentadoria ou benefício[ ({qual})].
-- Preso => Quem deve pagar a pensão está em privação de liberdade[, desde {quando}].
-? rv|1|!|Renda aproximada de quem paga
-- Sei o valor => A renda aproximada é de R$ [{!valor}].
+renda:["Renda «da outra parte/da pessoa atendida»",`
+? rt|1|!|Situação de trabalho «da outra parte/da pessoa atendida»
+- Carteira assinada => Quem deve pagar a pensão trabalha com carteira assinada[ em {!empresa|Nome da empresa}].
+- Servidor público => Quem deve pagar a pensão é servidor público[ de {!órgão|Órgão em que trabalha}].
+- Autônomo ou informal => Quem deve pagar a pensão trabalha por conta própria[, como {atividade|O que faz}].
+- Desempregado => Quem deve pagar a pensão está sem emprego[ desde {quando|Desde quando}].
+- Aposentado ou recebe benefício => Quem deve pagar a pensão recebe aposentadoria ou benefício[ ({qual|Qual benefício})].
+- Preso => Quem deve pagar a pensão está em privação de liberdade[, desde {quando|Desde quando}].
+? rv|1|!|Renda aproximada «da outra parte/da pessoa atendida»
+- Sei o valor => A renda aproximada é de R$ [{!valor|Valor por mês}].
 - Até 1 salário mínimo => A renda estimada é de até um salário mínimo.
 - De 1 a 3 salários => A renda estimada é de um a três salários mínimos.
 - Mais de 3 salários => A renda estimada supera três salários mínimos.
 ? rs|*||Sinais de renda maior do que diz ter||Como sinais de capacidade financeira, foram apontados $.
 - Veículo => veículo[ ({qual})]
 - Imóvel => imóvel[ ({qual})]
-- Empresa ou comércio => empresa ou comércio[ ({qual})]
+- Empresa ou comércio => empresa ou comércio[ ({qual|qual e onde fica})]
 - Viagens e redes sociais => viagens e publicações em redes sociais
-? ro|1||Quem paga tem outros filhos ou outra pensão?
-- Sim => Há outros filhos ou outra pensão a cargo dessa pessoa[ ({detalhe})].
+? ro|1||«A outra parte/A pessoa atendida» tem outros filhos ou outra pensão?
+- Sim => Há outros filhos ou outra pensão a cargo dessa pessoa[ ({detalhe|Quantos filhos e valor da outra pensão})].
 - Não => Não há notícia de outros filhos ou de outra pensão a cargo dessa pessoa.`],
 guarda:["Guarda e convivência",`
 ? gp|1|!|O que a pessoa quer sobre a guarda?
@@ -204,12 +204,12 @@ guarda:["Guarda e convivência",`
 - Compartilhada, morando com o outro => Pretende a guarda compartilhada, com a casa da outra parte como lar de referência.
 - Unilateral para si => Pretende a guarda unilateral em seu favor.
 - Só regular as visitas => Pretende apenas a regulamentação da convivência.
-- Mudar o que já foi decidido => Pretende a modificação da guarda ou da convivência já fixada[ no processo {número}].
+- Mudar o que já foi decidido => Pretende a modificação da guarda ou da convivência já fixada[ no processo {número|Número do processo}].
 ? gc|1|!|Como é a convivência hoje?
 - Regular => A convivência com o outro genitor ocorre de forma regular.
 - Às vezes => A convivência com o outro genitor é irregular.
-- Não existe => Não há convivência com o outro genitor[ desde {quando}].
-- Está sendo impedida => A convivência vem sendo impedida[ pelo seguinte motivo: {motivo}].
+- Não existe => Não há convivência com o outro genitor[ desde {quando|Desde quando não há convivência}].
+- Está sendo impedida => A convivência vem sendo impedida[ pelo seguinte motivo: {motivo|Por qual motivo}].
 ? gd|1|!|Os pais conseguem conversar sobre os filhos?
 - Sim => Os genitores conseguem dialogar sobre ~o filho/a filha/os filhos~.
 - Com dificuldade => Os genitores dialogam com dificuldade.
@@ -224,7 +224,7 @@ guarda:["Guarda e convivência",`
 ? gv|1|!|Convivência desejada
 - Fins de semana alternados => Propõe convivência em fins de semana alternados[, da seguinte forma: {!dias, horários, quem busca e quem devolve}].
 - Livre, combinando antes => Propõe convivência livre, mediante combinação prévia.
-- Com acompanhante => Propõe convivência assistida, com a presença de terceiro[ ({quem})].
+- Com acompanhante => Propõe convivência assistida, com a presença de terceiro[ ({quem|Quem acompanharia})].
 - Suspensa por enquanto => Pede a suspensão da convivência por ora.
 - Outra forma => Propõe convivência da seguinte forma: [{!dias, horários, quem busca e devolve}].
 ? gf|*||Também quer definir||Pede que também sejam regulamentados $.
@@ -235,18 +235,18 @@ guarda:["Guarda e convivência",`
 - Chamadas de vídeo => as chamadas de vídeo[ ({dias e horários})]`],
 sep:["Fim do casamento",`
 ? dcas|1|!|Quando foi o casamento?
-- Informar => [O casamento foi celebrado em {!data}.]
+- Informar => [O casamento foi celebrado em {!data|Data do casamento}.]
 ? ds|1|!|O casal já está separado?
-- Sim => O casal está separado de fato[ desde {!quando}].
+- Sim => O casal está separado de fato[ desde {!quando|Desde quando}].
 - Não, moram na mesma casa => O casal ainda mora na mesma casa.
 ? dr|1|!|Regime de bens|Está na certidão de casamento.
 - Comunhão parcial => O regime de bens é o da comunhão parcial.
 - Comunhão universal => O regime de bens é o da comunhão universal.
-- Separação de bens => O regime de bens é o da separação[ ({por pacto ou por imposição da lei})].
-- Outro => O regime de bens é [{!qual}].
+- Separação de bens => O regime de bens é o da separação[ ({por pacto ou por imposição da lei|Por pacto ou por imposição da lei})].
+- Outro => O regime de bens é [{!qual|Qual regime}].
 ? dc|1|!|A outra parte concorda com o divórcio?
 - Concorda com tudo => A outra parte concorda com o divórcio e com os seus termos, o que permite avaliar a via consensual.
-- Só com o divórcio => A outra parte concorda com o divórcio, mas não com os demais pontos[ ({quais})].
+- Só com o divórcio => A outra parte concorda com o divórcio, mas não com os demais pontos[ ({quais|Pontos em que não concorda})].
 - Não concorda => A outra parte não concorda com o divórcio.
 - Está em lugar desconhecido => A outra parte está em lugar desconhecido.
 ? dn|1|!|Nome depois do divórcio
@@ -255,23 +255,23 @@ sep:["Fim do casamento",`
 - Não mudou no casamento => Não houve mudança do nome da parte assistida com o casamento.
 ? dp|1|!|Quer pensão para si?
 - Não => Não pretende alimentos para si.
-- Sim, dependia financeiramente => Pretende alimentos para si, por dependência econômica[ ({detalhe})].
-- Sim, por saúde ou idade => Pretende alimentos para si, por motivo de saúde ou idade[ ({detalhe})].
+- Sim, dependia financeiramente => Pretende alimentos para si, por dependência econômica[ ({detalhe|Explique a dependência})].
+- Sim, por saúde ou idade => Pretende alimentos para si, por motivo de saúde ou idade[ ({detalhe|Explique o motivo})].
 ? dg|1||Há gravidez em curso?
 - Não => Não há gravidez em curso.
-- Sim => Há gravidez em curso[, de {tempo}].`],
+- Sim => Há gravidez em curso[, de {tempo|Tempo de gravidez}].`],
 ue:["União estável",`
 ? up|1|!|A convivência já terminou?|Em caso de morte, o fim é a data do falecimento.
-- Já terminou => A convivência já terminou[, tendo durado de {!início} a {!fim}].
-- Ainda moram juntos => As partes ainda moram juntas[, desde {!início}].
+- Já terminou => A convivência já terminou[, tendo durado de {!início|Quando começou} a {!fim|Quando terminou}].
+- Ainda moram juntos => As partes ainda moram juntas[, desde {!início|Desde quando}].
 ? uc|*|!|Como a relação era vista?||A relação era $.
 - Pública => pública, conhecida por familiares e amigos
 - Contínua => contínua
-- Com idas e vindas => marcada por interrupções[ ({quando})]
+- Com idas e vindas => marcada por interrupções[ ({quando|quando se separaram e voltaram})]
 - Escondida => mantida em segredo
 ? um|1|!|Alguém era casado no período?|Se era, verifique se já estava separado de fato.
 - Não => Nenhuma das partes era casada no período.
-- Sim, já separado de fato => Uma das partes era casada, mas já separada de fato[ desde {quando}].
+- Sim, já separado de fato => Uma das partes era casada, mas já separada de fato[ desde {quando|Separado desde quando}].
 - Sim, sem separação => Uma das partes era casada e não estava separada de fato.
 ? upv|*|!|Provas da união||Como provas da união, a parte assistida indicou $.
 - Escritura ou contrato => escritura ou contrato de união estável
@@ -285,12 +285,12 @@ ue:["União estável",`
 ued:["Fim da união",`
 ? uo|1|!|A outra parte concorda com a dissolução?
 - Concorda com tudo => A outra parte concorda com o reconhecimento, a dissolução e os seus termos, o que permite avaliar a via consensual.
-- Em parte => A outra parte concorda em parte[; a divergência está em {ponto}].
+- Em parte => A outra parte concorda em parte[; a divergência está em {ponto|Ponto em que não concorda}].
 - Nega a união => A outra parte nega a existência da união estável.
 - Não concorda => A outra parte não concorda com os termos propostos.
 ? upp|1||Quer pensão para si?
 - Não => Não pretende alimentos para si.
-- Sim => Pretende alimentos para si[, pelo seguinte motivo: {motivo}].`],
+- Sim => Pretende alimentos para si[, pelo seguinte motivo: {motivo|Por qual motivo}].`],
 bens:["Bens e dívidas",`
 ? bb|*|!|Bens da relação||Foram indicados como bens a partilhar: $.
 -! Não há bens => Não há bens a partilhar.
@@ -300,46 +300,46 @@ bens:["Bens e dívidas",`
 - Imóvel sem escritura => direitos sobre imóvel sem escritura[ ({!onde fica, valor, que papel existe})]
 - Carro ou moto => veículo[ ({!modelo, ano, valor, em nome de quem})]
 - Móveis da casa => móveis e eletrodomésticos
-- Dinheiro ou investimentos => valores em conta ou investimentos[ ({banco})]
-- Empresa ou comércio => empresa ou comércio[ ({qual})]
+- Dinheiro ou investimentos => valores em conta ou investimentos[ ({banco|banco e valor})]
+- Empresa ou comércio => empresa ou comércio[ ({qual|qual e em nome de quem})]
 ? bf|1||Algum bem está financiado?
 - Não => Não há bem financiado.
-- Sim => Há bem financiado[: {!qual, saldo e quem paga}].
+- Sim => Há bem financiado[: {!qual, saldo e quem paga|Qual bem, quanto falta pagar e quem paga}].
 ? bx|1||Algum bem é de antes da relação, herança ou doação?
 - Não => Não há notícia de bem anterior à relação, herdado ou doado.
-- Sim => Há bem anterior à relação, herdado ou doado[: {!qual}].
+- Sim => Há bem anterior à relação, herdado ou doado[: {!qual|Qual bem e de onde veio}].
 ? bu|1|!|Quem está com a casa e os bens hoje?
-- Informar => [Hoje, a casa e os demais bens estão com {!quem, e desde quando}.]
+- Informar => [Hoje, a casa e os demais bens estão com {!quem, e desde quando|Com quem estão e desde quando}.]
 ? bp|1|!|Como quer dividir?
 - Metade para cada um => Pretende a divisão em partes iguais.
-- Ficar com a casa => Pretende permanecer com o imóvel[, mediante {compensação}].
-- Outra proposta => Propõe a seguinte divisão: [{!proposta}].
+- Ficar com a casa => Pretende permanecer com o imóvel[, mediante {compensação|O que oferece em troca}].
+- Outra proposta => Propõe a seguinte divisão: [{!proposta|Como seria a divisão}].
 ? bd|1|!|Há dívidas do casal?
 - Não => Não há dívidas do casal.
-- Sim => Há dívidas do casal[: {!quais, valor e quem fez}].`],
+- Sim => Há dívidas do casal[: {!quais, valor e quem fez|Quais dívidas, valor e quem fez}].`],
 exe:["Pensão em atraso",`
 ? xq|1|!|Quem recebe a pensão?
-- Filho menor => A pensão é devida a filho menor de idade[, nascido em {!data}].
-- Filho maior => A pensão é devida a filho maior de idade[, que completou 18 anos em {data}].
+- Filho menor => A pensão é devida a filho menor de idade[, {nome|Nome do filho ou da filha}][, nascido em {!data|Data de nascimento}].
+- Filho maior => A pensão é devida a filho maior de idade[, que completou 18 anos em {data|Quando completou 18 anos}].
 - Ex-cônjuge ou ex-companheiro => A pensão é devida a ex-cônjuge ou ex-companheiro.
 ? xt|1|!|Como a pensão foi fixada?
-- Sentença => A pensão foi fixada por sentença[, no processo {!número e vara}].
-- Acordo homologado => A pensão foi fixada por acordo homologado[, no processo {!número e vara}].
-- Decisão provisória => A pensão foi fixada em decisão provisória[, no processo {!número e vara}].
+- Sentença => A pensão foi fixada por sentença[, no processo {!número e vara|Número do processo e vara}].
+- Acordo homologado => A pensão foi fixada por acordo homologado[, no processo {!número e vara|Número do processo e vara}].
+- Decisão provisória => A pensão foi fixada em decisão provisória[, no processo {!número e vara|Número do processo e vara}].
 - Só de boca => A pensão foi combinada apenas verbalmente, sem título para execução.
 ? xd|1|!|Quando começou o processo que fixou a pensão?|Define se a peça cita a ADC 80, que só vale para ações de 16/09/2026 em diante. O ano aparece no número do processo.
 - Antes de 16/09/2026 => O processo de origem é anterior a 16/09/2026.
 - De 16/09/2026 em diante => O processo de origem foi ajuizado a partir de 16/09/2026.
 ? xv|1|!|Valor da pensão fixada
-- Percentual do salário mínimo => O valor fixado é percentual do salário mínimo[: {!quantos %}].
-- Percentual da renda => O valor fixado é percentual da renda[: {!quantos %}].
-- Valor em reais => O valor fixado é de R$ [{!valor}].
+- Percentual do salário mínimo => O valor fixado é percentual do salário mínimo[: {!quantos %|Percentual (%)}].
+- Percentual da renda => O valor fixado é percentual da renda[: {!quantos %|Percentual (%)}].
+- Valor em reais => O valor fixado é de R$ [{!valor|Valor por mês}].
 ? xm|1|!|Meses em atraso|O rito da prisão alcança as 3 prestações anteriores ao ajuizamento e as que vencerem depois (art. 528, § 7º, do CPC).
 - Até 3 meses => Há até três prestações em atraso[: {!quais meses}].
 - Mais de 3 meses => Há mais de três prestações em atraso[: {!quais meses}].
 ? xp|1|!|Houve pagamento parcial?
 - Não => Não houve pagamento parcial no período.
-- Sim => Houve pagamento parcial no período[: {!datas e valores}].
+- Sim => Houve pagamento parcial no período[: {!datas e valores|Datas e valores pagos}].
 ? xr|1|!|Que cobrança prefere?|Explique as duas antes de perguntar. Se forem as duas, saem duas peças.
 - Prisão => A parte assistida, orientada sobre os ritos, optou pela cobrança sob pena de prisão.
 - Penhora => A parte assistida, orientada sobre os ritos, optou pela cobrança por penhora.
@@ -347,26 +347,26 @@ exe:["Pensão em atraso",`
 ? xb|*||Bens que podem ser penhorados||Foram indicados para eventual penhora: $.
 -! Não sabe de nenhum => Não foram indicados bens penhoráveis.
 - Veículo => veículo[ ({qual})]
-- Imóvel => imóvel[ ({onde})]
-- Conta bancária => conta bancária[ ({banco})]
-- Salário => salário[ ({empregador})]
+- Imóvel => imóvel[ ({onde|onde fica})]
+- Conta bancária => conta bancária[ ({banco|qual banco})]
+- Salário => salário[ ({empregador|nome da empresa})]
 ? xa|1|!|Já existe outra execução?
 - Não => Não há outra execução em andamento.
-- Sim => Já há execução em andamento[, no processo {!número e meses cobrados}].`],
+- Sim => Já há execução em andamento[, no processo {!número e meses cobrados|Número do processo e meses cobrados}].`],
 rev:["Mudança ou fim da pensão",`
 ? vn|1|!|Quem recebe a pensão?
-- Filho menor => Quem recebe a pensão é filho menor de idade[, nascido em {!data}].
-- Filho maior => Quem recebe a pensão é filho maior de idade[, nascido em {!data}].
+- Filho menor => Quem recebe a pensão é filho menor de idade[, {nome|Nome do filho ou da filha}][, nascido em {!data|Data de nascimento}].
+- Filho maior => Quem recebe a pensão é filho maior de idade[, nascido em {!data|Data de nascimento}].
 - Ex-cônjuge ou ex-companheiro => Quem recebe a pensão é ex-cônjuge ou ex-companheiro.
 ? vl|1|!|A pessoa atendida paga ou recebe a pensão?
 - Paga => A parte assistida é quem paga a pensão.
 - Recebe => A parte assistida é quem recebe a pensão ou representa quem recebe.
 ? vp|1|!|O que quer?
-- Aumentar => Pretende o aumento da pensão[ para {!novo valor ou %}].
-- Diminuir => Pretende a redução da pensão[ para {!novo valor ou %}].
+- Aumentar => Pretende o aumento da pensão[ para {!novo valor ou %|Novo valor em reais ou %}].
+- Diminuir => Pretende a redução da pensão[ para {!novo valor ou %|Novo valor em reais ou %}].
 - Encerrar => Pretende a exoneração da pensão.
 ? va|1|!|Como a pensão está hoje?
-- Informar => [A pensão atual é de {!valor ou %}.] [Foi fixada no processo {!número e vara}.]
+- Informar => [A pensão atual é de {!valor ou %|Valor atual em reais ou %}.] [Foi fixada no processo {!número e vara|Número do processo e vara}.]
 ? vm|*|!|O que mudou desde a fixação?||Desde a fixação, houve as seguintes mudanças: $.
 - Desemprego => desemprego de quem paga[ ({!desde quando})]
 - Queda de renda => queda da renda de quem paga[ ({!de quanto para quanto})]
@@ -378,18 +378,18 @@ rev:["Mudança ou fim da pensão",`
 - Filho mudou de casa => mudança de residência de quem recebe[ ({!com quem mora agora})]
 - Pais voltaram a viver juntos => reconciliação dos genitores
 ? ve|1|!|Situação de quem recebe, já maior de idade|A maioridade não encerra a pensão sozinha (Súmula 358 do STJ).
-- Estuda => Quem recebe a pensão é maior de idade e estuda[ ({onde})].
-- Trabalha => Quem recebe a pensão é maior de idade e trabalha[ ({onde})].
+- Estuda => Quem recebe a pensão é maior de idade e estuda[ ({onde|Onde estuda})].
+- Trabalha => Quem recebe a pensão é maior de idade e trabalha[ ({onde|Onde trabalha})].
 - Não estuda nem trabalha => Quem recebe a pensão é maior de idade e não estuda nem trabalha.
-- Tem deficiência ou doença => Quem recebe a pensão é maior de idade e tem deficiência ou doença[ ({qual})].
+- Tem deficiência ou doença => Quem recebe a pensão é maior de idade e tem deficiência ou doença[ ({qual|Qual deficiência ou doença})].
 ? vd|1|!|Há parcelas em atraso?
 - Não => Não há parcelas em atraso.
-- Sim => Há parcelas em atraso[: {!quais}].`],
+- Sim => Há parcelas em atraso[: {!quais|Quais meses}].`],
 ofe:["Oferta de pensão",`
 ? of|1|!|Valor que a pessoa oferece
-- Percentual do salário mínimo => A parte assistida oferece alimentos em percentual do salário mínimo[, de {!quantos %}].
-- Percentual da renda => A parte assistida oferece alimentos em percentual da sua renda[, de {!quantos %}].
-- Valor em reais => A parte assistida oferece alimentos no valor de R$ [{!valor}] mensais.
+- Percentual do salário mínimo => A parte assistida oferece alimentos em percentual do salário mínimo[, de {!quantos %|Percentual (%)}].
+- Percentual da renda => A parte assistida oferece alimentos em percentual da sua renda[, de {!quantos %|Percentual (%)}].
+- Valor em reais => A parte assistida oferece alimentos no valor de R$ [{!valor|Valor por mês}] mensais.
 ? om|*||Por que quer oferecer em juízo?||Busca a via judicial por $.
 - Regularizar o que já paga => querer regularizar o que já paga
 - Desacordo sobre o valor => desacordo sobre o valor
@@ -397,62 +397,62 @@ ofe:["Oferta de pensão",`
 - Evitar cobrança futura => querer evitar cobrança futura`],
 gra:["Gestação",`
 ? yt|1|!|Tempo de gravidez
-- Informar => [A gestação está com {!semanas ou meses}.] [O parto está previsto para {data provável}.]
+- Informar => [A gestação está com {!semanas ou meses|Semanas ou meses de gravidez}.] [O parto está previsto para {data provável|Data provável do parto}.]
 ? yr|1|!|Que relação tiveram?
-- Casamento ou união estável => As partes foram casadas ou viveram em união estável[ de {período}].
-- Namoro => As partes namoraram[ no período de {período}].
-- Encontros casuais => As partes tiveram relação eventual[ em {quando}].
+- Casamento ou união estável => As partes foram casadas ou viveram em união estável[ de {período|De quando a quando}].
+- Namoro => As partes namoraram[ no período de {período|De quando a quando}].
+- Encontros casuais => As partes tiveram relação eventual[ em {quando|Quando aconteceu}].
 ? yi|*|!|Indícios de paternidade|A lei exige apenas indícios (art. 6º da Lei 11.804/2008).|Como indícios da paternidade, foram indicados $.
-- Mensagens => mensagens[ ({teor})]
+- Mensagens => mensagens[ ({teor|o que dizem})]
 - Fotos => fotos
 - Testemunhas => testemunhas
 - Ele reconhece => o reconhecimento da gravidez pelo suposto pai
 - Outros filhos com ele => outros filhos em comum
 ? ys|1|!|Situação da gestação
 - Normal => A gestação transcorre sem intercorrências relatadas.
-- De risco => A gestação é de risco[ ({motivo})].
-- Afastada do trabalho => A gestante está afastada do trabalho[ ({motivo})].
+- De risco => A gestação é de risco[ ({motivo|Por qual motivo})].
+- Afastada do trabalho => A gestante está afastada do trabalho[ ({motivo|Por qual motivo})].
 ? yg|*|!|Gastos da gestação||Foram relatados gastos com $.
-- Consultas e exames => consultas e exames[ (R$ {valor})]
-- Remédios e vitaminas => medicamentos e vitaminas[ (R$ {valor})]
-- Alimentação => alimentação[ (R$ {valor})]
-- Enxoval => enxoval[ (R$ {valor})]
-- Parto => parto[ (R$ {valor})]
+- Consultas e exames => consultas e exames[, no valor de R$ {valor}]
+- Remédios e vitaminas => medicamentos e vitaminas[, no valor de R$ {valor}]
+- Alimentação => alimentação[, no valor de R$ {valor}]
+- Enxoval => enxoval[, no valor de R$ {valor}]
+- Parto => parto[, no valor de R$ {valor}]
 ? ya|1|!|O suposto pai ajuda?
 - Não => O suposto pai não ajuda com as despesas.
-- Às vezes => O suposto pai ajuda de forma irregular[ ({como})].
-- Sim => O suposto pai ajuda com as despesas[ ({quanto})].`],
+- Às vezes => O suposto pai ajuda de forma irregular[ ({como|Como ajuda})].
+- Sim => O suposto pai ajuda com as despesas[ ({quanto|Quanto ajuda})].`],
 avo:["Pensão dos avós",`
 ? ap|*|!|Por que o pai ou a mãe não paga?|A obrigação dos avós é complementar e subsidiária (Súmula 596 do STJ).|A cobrança dos avós é buscada porque quem deveria pagar $.
-- Faleceu => faleceu[ ({quando})]
+- Faleceu => faleceu[ ({quando|quando faleceu})]
 - Está preso => está em privação de liberdade
 - Está desaparecido => está em lugar desconhecido
 - Não tem renda => não tem renda
-- Paga pouco => paga valor insuficiente[ (R$ {valor})]
+- Paga pouco => paga valor insuficiente[, no valor de R$ {valor|quanto paga por mês}]
 - Não paga mesmo cobrado => não paga, mesmo depois de cobrado
 ? at|1|!|Já houve ação contra o pai ou a mãe?
 - Não => Ainda não houve ação de alimentos contra o genitor devedor.
-- Sim, sem resultado => Já houve ação contra o genitor devedor, sem resultado[ (processo {!número})].
-- Sim, em andamento => Há ação em andamento contra o genitor devedor[ (processo {!número})].
+- Sim, sem resultado => Já houve ação contra o genitor devedor, sem resultado[ (processo {!número|Número do processo})].
+- Sim, em andamento => Há ação em andamento contra o genitor devedor[ (processo {!número|Número do processo})].
 ? aq|*|!|Avós vivos||Dos avós, estão vivos: $.
 - Avó paterna => a avó paterna[ ({renda ou benefício})]
 - Avô paterno => o avô paterno[ ({renda ou benefício})]
 - Avó materna => a avó materna[ ({renda ou benefício})]
 - Avô materno => o avô materno[ ({renda ou benefício})]
 ? ar|1|!|De quais avós quer cobrar?
-- Informar => [O pedido será dirigido a {!quais avós}.]`],
+- Informar => [O pedido será dirigido a {!quais avós|Quais avós}.]`],
 pat:["Paternidade",`
 ? pk|1|!|De quem é a paternidade a investigar?
-- Filho menor => A paternidade a investigar é de um menino[, nascido em {!data}].
-- Filha menor => A paternidade a investigar é de uma menina[, nascida em {!data}].
-- Filho(a) maior de idade => A paternidade a investigar é de pessoa maior de idade[, nascida em {!data}].
+- Filho menor => A paternidade a investigar é de um menino[, {nome|Nome do filho}][, nascido em {!data|Data de nascimento}].
+- Filha menor => A paternidade a investigar é de uma menina[, {nome|Nome da filha}][, nascida em {!data|Data de nascimento}].
+- Filho(a) maior de idade => A paternidade a investigar é de pessoa maior de idade[, nascida em {!data|Data de nascimento}].
 ? pr|1|!|Que relação os genitores tiveram?
-- Namoro => Os genitores namoraram[ no período de {!período}].
-- União estável ou casamento => Os genitores viveram juntos[ no período de {!período}].
-- Relação eventual => Os genitores tiveram relação eventual[ em {!quando}].
+- Namoro => Os genitores namoraram[ no período de {!período|De quando a quando}].
+- União estável ou casamento => Os genitores viveram juntos[ no período de {!período|De quando a quando}].
+- Relação eventual => Os genitores tiveram relação eventual[ em {!quando|Quando aconteceu}].
 ? pg|1|!|O que consta na certidão?
 - Sem nome do pai => O registro de nascimento não traz o nome do pai.
-- Consta outro homem => O registro traz o nome de outro homem como pai[ ({quem e por quê})], que também deverá integrar o processo.
+- Consta outro homem => O registro traz o nome de outro homem como pai[ ({quem e por quê|Quem é e por que consta})], que também deverá integrar o processo.
 ? px|1|!|Já houve DNA?
 - Não => Não foi feito exame de DNA.
 - Sim, positivo => Foi feito exame de DNA, com resultado positivo[ ({onde e quando})].
@@ -469,7 +469,7 @@ pat:["Paternidade",`
 - Parecer ou exame anterior => documentos anteriores[ ({quais})]
 -! Nenhuma por enquanto => Ainda não há provas da relação.
 ? pn|1||Sobrenome do pai
-- Quer incluir => Pretende a inclusão do sobrenome paterno[, passando o nome a ser {como}].
+- Quer incluir => Pretende a inclusão do sobrenome paterno[, passando o nome a ser {como|Como ficaria o nome}].
 - Não quer incluir => Não pretende a inclusão do sobrenome paterno.`],
 patv:["Suposto pai",`
 ? pd|1|!|Aceita fazer o DNA?
@@ -477,10 +477,10 @@ patv:["Suposto pai",`
 - Não => O suposto pai não aceita fazer o exame de DNA.
 ? pa|1||Ajuda no sustento?
 - Não => O suposto pai não contribui com o sustento.
-- Sim => O suposto pai contribui com o sustento[ ({como})].`],
+- Sim => O suposto pai contribui com o sustento[ ({como|Como ajuda})].`],
 patm:["Suposto pai falecido",`
 ? qf|1|!|Quando faleceu?
-- Informar => [O suposto pai faleceu em {!data e cidade}.]
+- Informar => [O suposto pai faleceu em {!data e cidade|Data e cidade do falecimento}.]
 ? qh|*|!|Familiares vivos|Os herdeiros respondem à ação e parentes podem fornecer material para o DNA.|São conhecidos os seguintes familiares do falecido: $.
 - Outros filhos => outros filhos[ ({quantos e onde moram})]
 - Viúva ou companheira => viúva ou companheira[ ({onde mora})]
@@ -492,22 +492,22 @@ patm:["Suposto pai falecido",`
 - Não => Os familiares não aceitam fazer o exame de DNA.
 ? qi|1|!|Há inventário ou pensão por morte?
 - Não => Não há notícia de inventário nem de pensão por morte.
-- Inventário => Há inventário[ ({número ou cartório})], com possível necessidade de reserva da parte do filho.
-- Pensão por morte => Há pensão por morte paga a dependentes[ ({quem recebe})].`],
+- Inventário => Há inventário[ ({número ou cartório|Número do processo ou cartório})], com possível necessidade de reserva da parte do filho.
+- Pensão por morte => Há pensão por morte paga a dependentes[ ({quem recebe|Quem recebe})].`],
 soc:["Filiação socioafetiva",`
 ? zn|1|!|Quem é quem no pedido?
-- Informar => [Pede o reconhecimento {!quem: padrasto, madrinha, filho}.] [O filho nasceu em {!data} e o pai ou a mãe socioafetivos nasceram em {!data}.]
+- Informar => [Pede o reconhecimento {!quem: padrasto, madrinha, filho|Quem pede e contra quem: padrasto, madrinha, filho}.] [O filho nasceu em {!data|Data de nascimento do filho ou da filha} e o pai ou a mãe socioafetivos nasceram em {!data|Data de nascimento do pai ou da mãe socioafetivos}.] [O nome do filho é {nome|Nome do filho ou da filha}.]
 ? zq|1|!|Quem será reconhecido?|No cartório, só com mais de 12 anos e diferença mínima de 16 anos.
 - Criança de até 12 anos => Busca-se o reconhecimento de filiação socioafetiva de criança de até 12 anos, o que exige a via judicial.
 - Adolescente => Busca-se o reconhecimento de filiação socioafetiva de adolescente com mais de 12 anos.
 - Maior de idade => Busca-se o reconhecimento de filiação socioafetiva de pessoa maior de idade.
 ? zt|1|!|Tempo de convivência como pai ou mãe e filho
-- Informar => [O vínculo de pai ou mãe e filho existe desde {!quando}.]
+- Informar => [O vínculo de pai ou mãe e filho existe desde {!quando|Desde quando}.]
 ? zc|1|!|Os pais do registro concordam?
 - Sim, os dois => Os pais registrais concordam.
-- Só um => Apenas um dos pais registrais concorda[ ({qual})].
+- Só um => Apenas um dos pais registrais concorda[ ({qual|Qual deles concorda})].
 - Não => Os pais registrais não concordam.
-- Falecido ou desconhecido => Há pai ou mãe registral falecido ou em lugar desconhecido[ ({qual})].
+- Falecido ou desconhecido => Há pai ou mãe registral falecido ou em lugar desconhecido[ ({qual|Qual deles})].
 ? zm|1|!|E o pai ou a mãe do registro?
 - Manter os dois => Pretende manter a filiação registral e acrescentar a socioafetiva.
 - Substituir => Pretende substituir a filiação registral pela socioafetiva.
@@ -523,16 +523,16 @@ cur:["Pessoa que precisa de curatela",`
 - Filho(a) => Quem pede a curatela é filho ou filha.
 - Irmão(ã) => Quem pede a curatela é irmão ou irmã.
 - Cônjuge ou companheiro(a) => Quem pede a curatela é cônjuge ou companheiro.
-- Outro => Quem pede a curatela tem o seguinte vínculo: [{!qual}].
+- Outro => Quem pede a curatela tem o seguinte vínculo: [{!qual|Qual é o vínculo}].
 ? cd|*|!|Causa||A causa informada é $.
 - Doença mental => doença mental[ ({qual})]
 - Deficiência intelectual ou autismo => deficiência intelectual ou transtorno do desenvolvimento[ ({qual})]
 - Alzheimer ou demência => demência[ ({qual})]
-- AVC ou acidente => sequela de AVC ou acidente[ ({quando})]
+- AVC ou acidente => sequela de AVC ou acidente[ ({quando|quando aconteceu})]
 - Coma ou internação => internação com perda de consciência[ ({desde quando})]
 - Dependência química => dependência química
 ? co|1|!|Com quem mora e quem cuida?
-- Informar => [A pessoa mora com {!quem}.] [Os cuidados diários são de {!quem}.]
+- Informar => [A pessoa mora com {!quem|Com quem mora}.] [Os cuidados diários são de {!quem|Quem cuida no dia a dia}.]
 ? cl|1|!|Laudo médico|O laudo deve descrever o quadro e a capacidade, não só o CID.
 - Tem, recente => Há laudo médico dos últimos três meses.
 - Tem, antigo => Há laudo médico, mas precisa ser atualizado.
@@ -545,7 +545,7 @@ cur:["Pessoa que precisa de curatela",`
 - Cuidados do dia a dia => cuidar da higiene, da alimentação e da rotina
 ? cv|1|!|Ela consegue dizer o que quer?|Se consegue, avalie a tomada de decisão apoiada.
 - Sim => A pessoa consegue manifestar a própria vontade[ e diz que {o que ela quer}]; convém avaliar a tomada de decisão apoiada.
-- Em parte => A pessoa manifesta a vontade de forma limitada[ ({como})].
+- Em parte => A pessoa manifesta a vontade de forma limitada[ ({como|Como manifesta a vontade})].
 - Não => A pessoa não consegue manifestar a própria vontade.
 ? cf|*|!|Para que precisa da curatela?||A curatela é necessária para $.
 - INSS ou BPC => requerer ou receber benefício do INSS
@@ -555,32 +555,32 @@ cur:["Pessoa que precisa de curatela",`
 - Processo judicial => ser representada em processo[ ({qual})]
 ? cfam|1|!|A família concorda?
 - Todos concordam => Os familiares concordam com o pedido.
-- Alguém se opõe => Há familiar que se opõe[: {!quem e por quê}].
+- Alguém se opõe => Há familiar que se opõe[: {!quem e por quê|Quem se opõe e por quê}].
 - Não foram consultados => Os familiares ainda não foram consultados.
 - Não há outros familiares => Não há outros familiares próximos.
 ? cb|*|!|Renda e bens da pessoa||A pessoa tem $.
 -! Não tem => A pessoa não tem renda nem bens.
 - BPC => BPC
-- Aposentadoria ou pensão => aposentadoria ou pensão[ ({valor})]
-- Imóvel => imóvel[ ({qual})]
+- Aposentadoria ou pensão => aposentadoria ou pensão[, no valor de R$ {valor|valor por mês}]
+- Imóvel => imóvel[ ({qual|qual e onde fica})]
 - Veículo => veículo
 - Empréstimos no nome dela => empréstimos em seu nome[ ({quais})]
 ? cu|1|!|Há urgência?|Pode justificar curatela provisória.
 - Não => Não foi relatada urgência para a curatela provisória.
-- Sim => Há urgência que pode justificar a curatela provisória[: {!qual}].
+- Sim => Há urgência que pode justificar a curatela provisória[: {!qual|Qual é a urgência}].
 ? cj|1|!|Consegue ir ao fórum?
 - Sim => A pessoa consegue comparecer ao fórum.
 - Não => A pessoa não consegue comparecer ao fórum, o que exige entrevista ou perícia onde estiver.
 ? cs|1|!|Já teve curador?
 - Não => Não há curatela anterior.
-- Sim, faleceu => Já havia curador, que faleceu; trata-se de substituição[ (processo {!número})].
-- Sim, não cuida mais => Já há curador, que não exerce mais o encargo; trata-se de substituição[ (processo {!número})].`],
+- Sim, faleceu => Já havia curador, que faleceu; trata-se de substituição[ (processo {!número|Número do processo})].
+- Sim, não cuida mais => Já há curador, que não exerce mais o encargo; trata-se de substituição[ (processo {!número|Número do processo})].`],
 tda:["Decisão apoiada",`
 ? kv|1|!|É a própria pessoa quem quer o apoio?|O pedido tem de ser dela.
 - Sim => A própria pessoa manifestou o desejo de receber apoio.
 - Não => O pedido não partiu da própria pessoa, o que precisa ser esclarecido.
 ? ka|1|!|Já tem dois apoiadores?|A lei exige ao menos dois (art. 1.783-A do CC).
-- Sim => Já indicou dois apoiadores de confiança[ ({!quem e qual vínculo})].
+- Sim => Já indicou dois apoiadores de confiança[ ({!quem e qual vínculo|Quem são e qual o vínculo})].
 - Só um => Indicou apenas um apoiador, faltando o segundo.
 - Nenhum => Ainda não indicou os apoiadores.
 ? kd|*|!|Decisões em que quer apoio||Deseja apoio para $.
@@ -594,10 +594,10 @@ tda:["Decisão apoiada",`
 - Ainda não definiu => O prazo do apoio ainda não foi definido.`],
 uem:["Falecimento do companheiro",`
 ? mf|1|!|Quando faleceu?
-- Informar => [O falecimento ocorreu em {!data}.]
+- Informar => [O falecimento ocorreu em {!data|Data do falecimento}.]
 ? mv|1|!|Viviam juntos até a morte?
 - Sim => O casal conviveu até o falecimento.
-- Não => O casal não convivia mais na data do falecimento[ ({desde quando})].
+- Não => O casal não convivia mais na data do falecimento[ ({desde quando|Separados desde quando})].
 ? mh|*|!|Herdeiros|Eles respondem à ação.|Os herdeiros conhecidos são $.
 - Filhos em comum => filhos em comum[ ({quantos})]
 - Filhos só do falecido => filhos apenas da pessoa falecida[ ({quantos})]
@@ -606,45 +606,45 @@ uem:["Falecimento do companheiro",`
 -! Não há => Não há herdeiros conhecidos.
 ? mo|1|!|Os herdeiros concordam?
 - Sim => Os herdeiros reconhecem a união estável.
-- Não => Os herdeiros contestam a união estável[ ({motivo})].
+- Não => Os herdeiros contestam a união estável[ ({motivo|Por qual motivo})].
 ? mp|*|!|Para que precisa do reconhecimento?||O reconhecimento é necessário para $.
 - Pensão por morte => requerer pensão por morte
 - Herança ou meação => receber herança ou meação
 - Permanecer na casa => permanecer no imóvel em que o casal morava
 ? mi|1|!|Já pediu pensão no INSS?
 - Não => Ainda não foi requerida pensão por morte.
-- Sim, negada => A pensão por morte foi requerida e negada[ em {data e motivo}].
+- Sim, negada => A pensão por morte foi requerida e negada[ em {data e motivo|Data e motivo da negativa}].
 - Sim, em análise => A pensão por morte foi requerida e está em análise.`],
 alv:["Valores deixados",`
 ? lp|1|!|Parentesco com quem faleceu
-- Cônjuge ou companheiro(a) => A parte assistida é cônjuge ou companheiro da pessoa falecida[, cujo óbito ocorreu em {data}].
-- Filho(a) => A parte assistida é filho ou filha da pessoa falecida[, cujo óbito ocorreu em {data}].
-- Mãe ou pai => A parte assistida é mãe ou pai da pessoa falecida[, cujo óbito ocorreu em {data}].
-- Outro => A parte assistida tem o seguinte vínculo com a pessoa falecida: [{!qual}].
+- Cônjuge ou companheiro(a) => A parte assistida é cônjuge ou companheiro da pessoa falecida[, cujo óbito ocorreu em {data|Data do óbito}].
+- Filho(a) => A parte assistida é filho ou filha da pessoa falecida[, cujo óbito ocorreu em {data|Data do óbito}].
+- Mãe ou pai => A parte assistida é mãe ou pai da pessoa falecida[, cujo óbito ocorreu em {data|Data do óbito}].
+- Outro => A parte assistida tem o seguinte vínculo com a pessoa falecida: [{!qual|Qual é o vínculo}].
 ? lv|*|!|O que há para receber?||Busca-se o levantamento de $.
-- Conta ou poupança => saldo em conta ou poupança[ ({banco e valor})]
-- FGTS => FGTS[ ({valor})]
+- Conta ou poupança => saldo em conta ou poupança[, {banco|qual banco}][, no valor de R$ {valor}]
+- FGTS => FGTS[, no valor de R$ {valor|valor}]
 - PIS/PASEP => PIS/PASEP
 - Salário ou verbas do trabalho => verbas trabalhistas[ ({empresa})]
 - Benefício do INSS => resíduo de benefício do INSS
 ? li|1|!|Há dependentes habilitados no INSS?|Têm preferência no recebimento (Lei 6.858/80).
 - Não => Não há dependentes habilitados no INSS.
-- Sim => Há dependentes habilitados no INSS[ ({quem})].
+- Sim => Há dependentes habilitados no INSS[ ({quem|Quem são})].
 ? lh|1|!|Outros herdeiros
 - Não há => Não há outros herdeiros.
-- Há e concordam => Há outros herdeiros, que concordam com o pedido[ ({quem})].
-- Há e não concordam => Há outros herdeiros, que não concordam com o pedido[ ({quem})].
+- Há e concordam => Há outros herdeiros, que concordam com o pedido[ ({quem|Quem são})].
+- Há e não concordam => Há outros herdeiros, que não concordam com o pedido[ ({quem|Quem são})].
 ? lb|1|!|Deixou outros bens?|Pode exigir inventário no lugar do alvará.
 - Não => A pessoa falecida não deixou outros bens.
-- Sim => A pessoa falecida deixou outros bens[ ({!quais})], o que pode exigir inventário.
+- Sim => A pessoa falecida deixou outros bens[ ({!quais|Quais bens})], o que pode exigir inventário.
 ? ln|1|!|O banco ou órgão informou o saldo?
 - Sim => O banco ou órgão informou o saldo.
 - Recusou => O banco ou órgão se recusou a informar o saldo; deve ser pedida a negativa por escrito.
 - Ainda não procurou => O banco ou órgão ainda não foi procurado.`],
 tar:["Registro tardio",`
 ? tn|1|!|Onde nasceu?
-- Hospital ou maternidade => O nascimento ocorreu em hospital ou maternidade[ ({!qual, cidade e data})].
-- Em casa => O nascimento ocorreu em casa[ ({!cidade e data})][, com ajuda de {quem fez o parto}].
+- Hospital ou maternidade => O nascimento ocorreu em hospital ou maternidade[ ({!qual, cidade e data|Nome do hospital, cidade e data})].
+- Em casa => O nascimento ocorreu em casa[ ({!cidade e data|Cidade e data})][, com ajuda de {quem fez o parto|Quem fez o parto}].
 ? tp|*|!|Por que não foi registrado(a)?||O registro não foi feito por $.
 - Falta de documento dos pais => falta de documento dos pais
 - Distância do cartório => distância do cartório
@@ -659,8 +659,8 @@ tar:["Registro tardio",`
 - Pai desconhecido => O pai é desconhecido.
 ? tc|1|!|Já procurou cartório?|É preciso afastar registro anterior.
 - Não => Ainda não houve busca em cartório.
-- Sim, nada encontrado => Houve busca em cartório, sem registro encontrado[ ({quais})].
-- Sim, recusou registrar => O cartório recusou o registro[ ({motivo})].
+- Sim, nada encontrado => Houve busca em cartório, sem registro encontrado[ ({quais|Quais cartórios})].
+- Sim, recusou registrar => O cartório recusou o registro[ ({motivo|Motivo da recusa})].
 ? td|*|!|Provas que existem||Como provas, foram indicados $.
 -! Nenhuma => Não há documentos com o nome da pessoa.
 - Declaração de Nascido Vivo => Declaração de Nascido Vivo
@@ -676,10 +676,10 @@ tar:["Registro tardio",`
 - Saúde => o atendimento de saúde`],
 nom:["Nome e registro",`
 ? nq|1|!|O que precisa mudar?
-- Erro no registro => Há erro no registro[: onde consta {!como está}, deve constar {!como deve ficar}].
-- Trocar o prenome => Pretende a troca do prenome[ para {!novo nome}].
-- Incluir sobrenome => Pretende a inclusão de sobrenome[: {!qual}].
-- Tirar sobrenome => Pretende a retirada de sobrenome[: {!qual}].
+- Erro no registro => Há erro no registro[: onde consta {!como está|Como está no registro}, deve constar {!como deve ficar|Como deve ficar}].
+- Trocar o prenome => Pretende a troca do prenome[ para {!novo nome|Novo nome}].
+- Incluir sobrenome => Pretende a inclusão de sobrenome[: {!qual|Qual sobrenome}].
+- Tirar sobrenome => Pretende a retirada de sobrenome[: {!qual|Qual sobrenome}].
 ? nm|*|!|Motivo||O motivo informado é $.
 - Erro do cartório => erro do cartório
 - Constrangimento => constrangimento causado pelo nome
@@ -690,23 +690,23 @@ nom:["Nome e registro",`
 - Problema com documento ou benefício => dificuldade com documento ou benefício
 ? nc|1|!|Já tentou no cartório?|O maior de 18 anos pode trocar o prenome uma vez no cartório, sem justificar (art. 56 da Lei 6.015/73).
 - Não => Ainda não houve pedido no cartório, via que deve ser avaliada primeiro.
-- Sim, recusado => O cartório recusou o pedido[ ({motivo})].
+- Sim, recusado => O cartório recusou o pedido[ ({motivo|Motivo da recusa})].
 - Sim, pediu ordem judicial => O cartório exigiu ordem judicial.
 ? nj|1|!|Já mudou o nome antes?
 - Não => Não houve mudança anterior do nome.
-- Sim => Já houve mudança anterior do nome[ ({quando})].`],
+- Sim => Já houve mudança anterior do nome[ ({quando|Quando mudou})].`],
 aba:["Abandono afetivo",`
 ? hi|1|!|Idade do filho|O prazo para pedir indenização conta da maioridade.
-- Menor de 18 => O filho é menor de idade[, com {idade}].
-- Maior de 18 => O filho é maior de idade[, com {!idade}], sendo necessário verificar o prazo prescricional.
+- Menor de 18 => O filho é menor de idade[, com {idade|Idade}][, e se chama {nome|Nome do filho ou da filha}].
+- Maior de 18 => O filho é maior de idade[, com {!idade|Idade}], sendo necessário verificar o prazo prescricional.
 ? hd|1|!|Desde quando o genitor se afastou?
 - Nunca conviveu => O genitor nunca conviveu com o filho.
-- Afastou-se depois => O genitor se afastou[ em {!quando}].
+- Afastou-se depois => O genitor se afastou[ em {!quando|Quando se afastou}].
 ? ht|*|!|Tentativas de contato||Houve tentativas de contato por meio de $.
 - Mensagens e ligações => mensagens e ligações sem resposta
 - Convites => convites para aniversários e eventos
 - Pela família => familiares
-- Pela Justiça => processo judicial[ ({número})]
+- Pela Justiça => processo judicial[ ({número|número do processo})]
 -! Não houve => Não houve tentativas de contato.
 ? hn|*|!|Efeitos na vida do filho|É preciso mostrar a omissão, o dano e a ligação entre os dois.|Como consequências, foram relatados $.
 - Ansiedade ou depressão => ansiedade ou depressão
@@ -717,41 +717,41 @@ aba:["Abandono afetivo",`
 - Não => O sustento material foi mantido.
 - Sim => Também houve abandono material.
 ? hp|1|!|O que pretende?
-- Indenização => Pretende indenização[ de R$ {!valor}].
+- Indenização => Pretende indenização[ de R$ {!valor|Valor pedido}].
 - Retirar a filiação => Pretende a desconstituição da filiação.
-- As duas coisas => Pretende indenização[ de R$ {!valor}] e a desconstituição da filiação.`],
+- As duas coisas => Pretende indenização[ de R$ {!valor|Valor pedido}] e a desconstituição da filiação.`],
 def:["Processo em andamento",`
 ? jl|1|!|De que lado a pessoa está?
-- Foi processada => A parte assistida figura como ré ou executada[ no processo {!número e vara}].
-- Entrou com o processo => A parte assistida figura como autora ou exequente[ no processo {!número e vara}].
+- Foi processada => A parte assistida figura como ré ou executada[ no processo {!número e vara|Número do processo e vara}].
+- Entrou com o processo => A parte assistida figura como autora ou exequente[ no processo {!número e vara|Número do processo e vara}].
 ? jo|1|!|O que se discute?
-- Alimentos => O processo trata de alimentos[, com pedido de {valor ou %}].
-- Execução de alimentos => O processo trata de execução de alimentos[, no valor de R$ {!valor cobrado}].
+- Alimentos => O processo trata de alimentos[, com pedido de {valor ou %|Valor pedido em reais ou %}].
+- Execução de alimentos => O processo trata de execução de alimentos[, no valor de R$ {!valor cobrado|Valor cobrado}].
 - Guarda ou convivência => O processo trata de guarda ou convivência.
 - Divórcio ou união estável => O processo trata de divórcio ou união estável.
 - Paternidade => O processo trata de paternidade.
-- Outro => O processo trata de [{!assunto}].
+- Outro => O processo trata de [{!assunto|Assunto do processo}].
 ? jm|1|!|Como recebeu a notícia?|A data define o prazo.
-- Oficial de Justiça => Foi comunicada por oficial de Justiça[ em {!data}].
-- WhatsApp => Foi comunicada por WhatsApp[ em {!data}].
-- Carta => Foi comunicada por carta[ em {!data}].
-- Soube por outra pessoa => Soube do processo por terceiros[ em {data}], sem citação formal.
+- Oficial de Justiça => Foi comunicada por oficial de Justiça[ em {!data|Data em que recebeu}].
+- WhatsApp => Foi comunicada por WhatsApp[ em {!data|Data em que recebeu}].
+- Carta => Foi comunicada por carta[ em {!data|Data em que recebeu}].
+- Soube por outra pessoa => Soube do processo por terceiros[ em {data|Data em que soube}], sem citação formal.
 ? jt|1|!|O que a pessoa diz?
 - Concorda com o pedido => A parte assistida concorda com o pedido.
-- Concorda em parte => A parte assistida concorda em parte[ e discorda de {!quê}].
-- Discorda => A parte assistida discorda do pedido[, porque {!motivo}].
+- Concorda em parte => A parte assistida concorda em parte[ e discorda de {!quê|Do que discorda}].
+- Discorda => A parte assistida discorda do pedido[, porque {!motivo|Por qual motivo}].
 ? jg|1||Se há cobrança, já pagou?
-- Pagou tudo => Afirma já ter pago todo o valor cobrado[ e tem {comprovantes}].
-- Pagou parte => Afirma ter pago parte do valor cobrado[: {!quanto e quando}].
-- Não pagou => Afirma não ter pago[, porque {motivo}].
+- Pagou tudo => Afirma já ter pago todo o valor cobrado[ e tem {comprovantes|Quais comprovantes tem}].
+- Pagou parte => Afirma ter pago parte do valor cobrado[: {!quanto e quando|Quanto pagou e quando}].
+- Não pagou => Afirma não ter pago[, porque {motivo|Por qual motivo}].
 ? ja|1|!|Tem proposta de acordo?
 - Não => Não há proposta de acordo.
-- Parcelar => Propõe o parcelamento[ em {!número de parcelas e valor}].
-- Outro valor => Propõe outro valor[: {!qual}].
+- Parcelar => Propõe o parcelamento[ em {!número de parcelas e valor|Número de parcelas e valor de cada uma}].
+- Outro valor => Propõe outro valor[: {!qual|Qual valor}].
 ? jr|1|!|Há ordem de prisão ou bloqueio?
 - Não => Não há notícia de ordem de prisão nem de bloqueio de valores.
 - Ordem de prisão => Há ordem de prisão, com necessidade de providência imediata.
-- Conta bloqueada => Há bloqueio de valores[ ({banco e valor})].`],
+- Conta bloqueada => Há bloqueio de valores[ ({banco e valor|banco e valor bloqueado})].`],
 seg:["Segurança (pergunte em particular)",`
 ? vi|*|!|Houve violência?|Pode afastar a guarda compartilhada (art. 1.584, § 2º, do CC) e muda a audiência.|A parte assistida relatou ter sofrido $ no contexto familiar.
 -! Não houve => Não foi relatada situação de violência.
@@ -768,27 +768,27 @@ seg:["Segurança (pergunte em particular)",`
 - Informar => [Quem praticou a violência foi {!quem praticou}.] [Segundo o relato, {!o que houve e quando foi a última vez}.]
 ? vmp|1|!|Medida protetiva ou boletim?
 - Não há => Não há medida protetiva nem boletim de ocorrência.
-- Só boletim => Há boletim de ocorrência[ ({data ou número})].
-- Medida protetiva vigente => Há medida protetiva vigente[ (processo {!número})].
-- Medida protetiva vencida => Houve medida protetiva, já sem vigência[ (processo {número})].`],
+- Só boletim => Há boletim de ocorrência[ ({data ou número|Data ou número do boletim})].
+- Medida protetiva vigente => Há medida protetiva vigente[ (processo {!número|Número do processo})].
+- Medida protetiva vencida => Houve medida protetiva, já sem vigência[ (processo {número|Número do processo})].`],
 proc:["Prazos e processos",`
 ? pz|1|!|Há prazo ou audiência marcada?
 - Não => Não há prazo em curso nem audiência marcada, conforme informado.
-- Prazo correndo => Há prazo em curso[, com intimação recebida em {!data}].
-- Audiência => Há audiência marcada[ para {!data e hora}].
+- Prazo correndo => Há prazo em curso[, com intimação recebida em {!data|Data em que recebeu a intimação}].
+- Audiência => Há audiência marcada[ para {!data e hora|Data e hora da audiência}].
 ? po|1|!|Já existe outro processo sobre a família?
 - Não => Não há outro processo conhecido sobre o assunto.
-- Sim => Há outro processo[: {!número, vara e assunto}].
-- Existiu e acabou => Houve processo anterior, já encerrado[: {número, vara e assunto}].
+- Sim => Há outro processo[: {!número, vara e assunto|Número do processo, vara e assunto}].
+- Existiu e acabou => Houve processo anterior, já encerrado[: {número, vara e assunto|Número do processo, vara e assunto}].
 ? pf|1||A outra parte já é atendida pela Defensoria?
 - Não => 
 - Sim => A outra parte já é atendida pela Defensoria, o que exige avaliar eventual conflito de interesses.`],
 fim:["Encerramento",`
 ? tt|1|!|Há testemunhas?
-- Sim => Há testemunhas[: {!nome, contato e o que sabem}].
+- Sim => Há testemunhas[: {!nome, contato e o que sabem|Nome, contato e o que cada uma sabe}].
 - Não => Não foram indicadas testemunhas.
 ? ac|1||Há chance de acordo?
-- Sim => Há possibilidade de acordo[ ({em que termos})].
+- Sim => Há possibilidade de acordo[ ({em que termos|Em que termos})].
 - Não => Não há, por ora, possibilidade de acordo.
 ? ug|*|!|Algo não pode esperar?||Foi apontada urgência em razão de $.
 -! Não => Não foi apontada outra urgência.
@@ -799,11 +799,10 @@ fim:["Encerramento",`
 - Viagem ou mudança => viagem ou mudança iminente[ ({!para onde e quando})]
 ? en|1|!|Próximo passo
 - Fazer a petição => Encaminha-se o caso para elaboração da petição inicial.
-- Fazer a defesa ou manifestação => Encaminha-se o caso para elaboração de defesa ou manifestação.
-- Aguardar documentos => Aguarda-se a entrega dos documentos pendentes[ até {data}].
-- Tentar acordo => Encaminha-se o caso para tentativa de acordo[ em {data}].
+- Aguardar documentos => Aguarda-se a entrega dos documentos pendentes[ até {data|Até que dia}].
+- Tentar acordo => Encaminha-se o caso para tentativa de acordo[ em {data|Data marcada}].
 - Só orientação => A parte assistida recebeu orientação jurídica, sem outra providência no momento.
-- Encaminhar a outro órgão => A parte assistida foi encaminhada a outro órgão[: {!qual}].
+- Encaminhar a outro órgão => A parte assistida foi encaminhada a outro órgão[: {!qual|Qual órgão}].
 ? pp|1|!|Você perguntou: “Tem algo importante que eu não perguntei?”|Se houver, escreva no campo abaixo.
 - Perguntei => `]};
 /* id | nome | como aparece no texto | blocos | documentos */
@@ -834,7 +833,7 @@ for(const k in SRC){const q=[];SRC[k][1].trim().split("\n").forEach(l=>{
  if(l[0]=="?"){const [id,ty,m,p,w,stem]=l.slice(2).split("|");q.push(Q[id]={id,multi:ty=="*",ess:m=="!",p,w,stem,o:[],b:k})}
  else{const [,f,lab,s]=l.match(/^-([!+]?) (.*?) =>\s?(.*)$/);q[q.length-1].o.push({f,lab,s})}});B[k]={t:SRC[k][0],q}}
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
-const KEY="roteiro-atendimento-v2",vazio=()=>({a:[],r:{},f:{},x:"",ed:null,v3:1});
+const KEY="roteiro-atendimento-v2",vazio=()=>({a:[],r:{},f:{},x:"",ed:null,v3:1,v4:1});
 let S=vazio(),undo=null,tm;
 const acts=()=>A.filter(x=>S.a.includes(x.id));
 function blocks(){const s=new Set(["proc","fim"]);acts().forEach(x=>x.b.forEach(b=>s.add(b)));if(acts().some(x=>!SEMSEG.includes(x.id)))s.add("seg");
@@ -853,31 +852,48 @@ const qs=()=>blocks().flatMap(b=>B[b].q).filter(ve);
 /* pergunta só de preencher: o campo já vem aberto */
 const livre=q=>q.o.length==1&&q.o[0].lab=="Informar";
 const sel=q=>{const r=S.r[q.id]||[];return livre(q)&&!r.length?["Informar"]:r},chosen=q=>ops(q).filter(o=>sel(q).includes(o.lab));
-/* campos {dica} de uma opção; chave = pergunta + rótulo + posição */
-const campos=(q,o)=>[...o.s.matchAll(/\{(!?)([^}]+)\}/g)].map((m,i)=>({k:q.id+"·"+o.lab+"·"+i,h:m[2],ob:!!m[1]}));
+/* campos {dica|rótulo de tela} de uma opção; chave = pergunta + rótulo da opção + posição.
+   A dica aparece dentro da frase e da peça; o rótulo é o que se lê acima do campo. "R$ {valor}" vira campo de dinheiro. */
+const campos=(q,o)=>[...o.s.matchAll(/\{(!?)([^}]+)\}/g)].map((m,i)=>{const[h,r]=m[2].split("|");return{k:q.id+"·"+o.lab+"·"+i,h,r,ob:!!m[1],rs:/R\$ \[?$/.test(o.s.slice(0,m.index)),pc:h=="quantos %"}});
 const val=k=>(S.f[k]||"").trim().replace(/[.;,\s]+$/,"");
 function gen(){const n=(S.r.nf||[])[0];return blocks().includes("nf")?(n=="1 filho"?0:n=="1 filha"?1:2):2}
 function frase(q,o){let i=0;const c=campos(q,o),g=gen();
- let s=o.s.replace(/\[([^\]]*)\]/g,(_,t)=>{const vs=[];const r=t.replace(/\{!?[^}]+\}/g,()=>{const v=val(c[i++].k);vs.push(v);return v});return vs.every(Boolean)?r:/^\{/.test(t)?"(a informar)":""});
+ let s=o.s.replace(/\[([^\]]*)\]/g,(_,t)=>{const vs=[];const r=t.replace(/\{!?[^}]+\}/g,()=>{const x=c[i++],w=val(x.k),v=x.rs?w&&emReais(w):/^(nomes|datas de)/.test(x.h)?juntaE(w):porExt(w);vs.push(v);return v});return vs.every(Boolean)?r:/^\{/.test(t)?"(a informar)":""});
  return s.replace(/~([^~]+)~/g,(_,t)=>{const p=t.split("/");return p[g]}).replace(/ +/g," ").trim()}
-const lista=a=>a.length<2?a.join(""):a.slice(0,-1).join(a.some(x=>/,|\be\b/.test(x))&&a.length>2?"; ":", ")+(a.length>2&&a.some(x=>/,|\be\b/.test(x))?"; e ":" e ")+a[a.length-1];
+const lista=a=>a.length<2?a.join(""):a.length==2&&/, no valor de/.test(a[0])?a.join(", e "):a.slice(0,-1).join(a.some(x=>/,|\be\b/.test(x))&&a.length>2?"; ":", ")+(a.length>2&&a.some(x=>/,|\be\b/.test(x))?"; e ":" e ")+a[a.length-1];
 function prosa(q){const c=chosen(q);if(!q.stem)return c.map(o=>frase(q,o)).filter(Boolean).join(" ");
  const it=c.filter(o=>!o.f).map(o=>frase(q,o)),st=c.filter(o=>o.f).map(o=>frase(q,o));return[it.length?q.stem.replace("$",lista(it)):"",...st].filter(Boolean).join(" ")}
+/* valor em reais: máscara ao digitar e por extenso no texto */
+const porExt=s=>String(s).replace(/R\$\s*(?:\d{1,3}(?:\.\d{3})+|\d+)(?:,\d{1,2})?(?![\d.,]*\d)(?!\s*(?:\(|%|mil(?!\p{L})|milh|bi))/giu,m=>reais(m)||m);
+const emReais=s=>(reais(s)||s).replace(/^R\$\s*/i,"");
+function mascara(s,fim){s=s.replace(/^\s*R\$?/i,"").replace(/[^\d.,]/g,"");
+ if(!s.includes(",")){const m=s.match(/^(.*\d)\.(\d{0,2})$/);if(m){if(!fim)return"R$ "+s;s=m[1]+(m[2]?","+m[2]:"")}}
+ const v=s.indexOf(","),i=(v<0?s:s.slice(0,v)).replace(/\D/g,"").replace(/^0+(?=\d)/,"").slice(0,9),c=v<0?null:s.slice(v+1).replace(/\D/g,"").slice(0,2);
+ if(!i&&!c)return fim||v<0?"":"R$ 0,";
+ return"R$ "+(i||"0").replace(/\B(?=(\d{3})+$)/g,".")+(fim?","+(c||"").padEnd(2,"0"):c==null?"":","+c)}
+/* campo misto (reais ou %): só completa o que é claramente dinheiro */
+const misto=c=>/^(novo )?valor ou %$/.test(c.h),arruma=(c,s)=>{const t=s.trim(),n=/^(R\$\s*)?(\d{1,3}(\.\d{3})+|\d+)(,\d{1,2})?$/i.test(t);
+ return c.rs?mascara(t,1):!n?s:c.pc?/R\$/i.test(t)?s:t+"%":misto(c)&&(/R\$/i.test(t)||/,\d\d$/.test(t)||+t.replace(/\./g,"")>100)?mascara(t,1):s};
+const campo=k=>{const[i,l]=k.split("·"),q=Q[i],o=q&&ops(q).find(o=>o.lab==l);return o&&campos(q,o).find(c=>c.k==k)};
+/* nomes ou datas separados por vírgula: a última vírgula vira "e" */
+const juntaE=s=>{const p=s.split(/\s*[,;]\s*/).filter(Boolean);return p.length<2||/ e /.test(p.at(-1))&&p.length==1?s:p.slice(0,-1).join(", ")+(/^e /.test(p.at(-1))?" ":" e ")+p.at(-1)};
+/* «a/b»: b quando quem paga a pensão é a própria pessoa atendida */
+const pagaEla=()=>S.a.includes("ofe")||S.a.includes("rev")&&tem("vl","Paga"),tx=s=>s.replace(/«([^/»]*)\/([^»]*)»/g,(_,a,b)=>pagaEla()?b:a);
 const NS="Não soube informar",ns=q=>sel(q).includes(NS);
 /* falta: essencial sem resposta, ou marcada com campo obrigatório vazio */
 const st=q=>ns(q)?"ok":!sel(q).length?(ess(q)?"vazio":"ok"):chosen(q).some(o=>campos(q,o).some(c=>c.ob&&!val(c.k)))?"detalhe":"ok";
 const falta=()=>qs().filter(q=>st(q)!="ok");
 /* o campo livre sempre entra no texto, mesmo sem assunto marcado ou com o texto alterado à mão */
-const extra=x=>x.trim()?"Informações adicionais: "+x.trim().replace(/([^.!?])$/,"$1."):"";
+const extra=x=>x.trim()?"Informações adicionais: "+porExt(x.trim()).replace(/([^.!?])$/,"$1."):"";
 function poeExtra(v){const a=extra(S.x),n=extra(v);S.x=v;if(S.ed==null)return;
  S.ed=(a&&S.ed.includes(a)?S.ed.replace(a,()=>n):n?S.ed.trimEnd()+"\n\n"+n:S.ed).replace(/\n{3,}/g,"\n\n").trim()}
 function texto(){if(!S.a.length)return extra(S.x);const ps=["Trata-se de atendimento jurídico sobre "+lista(acts().map(x=>x.x))+"."];
  let ult=null;blocks().forEach(b=>{const t=B[b].q.filter(ve).map(prosa).filter(Boolean).join(" ");if(!t)return;if(b=="fim")ult=t;else ps.push(t)});
- const n=qs().filter(ns).map(q=>"“"+q.p+"”");if(n.length)ps.push("A parte assistida não soube informar sobre os seguintes pontos: "+n.join("; ")+".");
+ const n=qs().filter(ns).map(q=>"“"+tx(q.p)+"”");if(n.length)ps.push("A parte assistida não soube informar sobre os seguintes pontos: "+n.join("; ")+".");
  if(S.x.trim())ps.push(extra(S.x));
  {const d=DOC.solar();if(d)ps.push("Documentos. "+d)}
  if(ult)ps.push(ult);
- const p=falta().filter(q=>q.id!="pp").map(q=>{const c=chosen(q).flatMap(o=>campos(q,o).filter(c=>c.ob&&!val(c.k)).map(c=>(q.multi?o.lab.toLowerCase()+": ":"")+c.h));return q.p.replace(/\?$/,"").toLowerCase()+(c.length?" (falta informar: "+c.join("; ")+")":"")});if(semDocs())p.push("documentos apresentados e pendentes");
+ const p=falta().filter(q=>q.id!="pp").map(q=>{const c=chosen(q).flatMap(o=>campos(q,o).filter(c=>c.ob&&!val(c.k)).map(c=>(q.multi?o.lab.toLowerCase()+": ":"")+(c.r?c.r[0].toLowerCase()+c.r.slice(1):c.h)));return tx(q.p).replace(/\?$/,"").toLowerCase()+(c.length?" (falta informar: "+c.join("; ")+")":"")});if(semDocs())p.push("documentos apresentados e pendentes");
  if(p.length)ps.push("Pontos ainda não esclarecidos: "+p.join("; ")+".");return ps.join("\n\n")}
 function alertas(){const o=[],h=(i,l)=>blocks().length&&qs().some(q=>q.id==i)&&(S.r[i]||[]).some(x=>l.includes(x));
  if(h("pz",["Prazo correndo","Audiência"]))o.push("Há prazo ou audiência. Avise a Defensora hoje.");
@@ -892,14 +908,16 @@ function alertas(){const o=[],h=(i,l)=>blocks().length&&qs().some(q=>q.id==i)&&(
  if(h("fr",["Falta um deles"]))o.push("Sem o nome na certidão, é preciso reconhecer a paternidade antes. Avalie marcar Investigação de paternidade.");
  return o}
 function save(){try{sessionStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-function fq(q){const o=ops(q);return `<div class="q" id="q-${q.id}"><div class="lb" id="l-${q.id}">${esc(q.p)}${q.w?`<span class="why">${esc(q.w)}</span>`:""}</div><div class="row" role="group" aria-labelledby="l-${q.id}">${livre(q)?"":o.map((x,i)=>`<button id="o-${q.id}-${i}" data-q="${q.id}" data-l="${esc(x.lab)}">${esc(x.lab)}</button>`).join("")}${q.id=="pp"||q.id=="en"?"":`<button class="ns" id="o-${q.id}-ns" data-q="${q.id}" data-l="${NS}">${NS}</button>`}</div><div class="det" id="det-${q.id}"></div></div>`}
-function dets(q){const c=chosen(q).flatMap(o=>campos(q,o).map(x=>({...x,l:o.lab})));$("det-"+q.id).innerHTML=c.map(x=>`<label>${esc(x.l=="Informar"||x.l=="Já terminou"?"":x.l+": ")}${esc(x.h)}<input data-f="${esc(x.k)}" id="i-${esc(x.k.replace(/\s/g,"_"))}" autocomplete="off" value="${esc(S.f[x.k]||"")}"></label>`).join("");$("det-"+q.id).hidden=!c.length}
-function pq(q){const e=$("q-"+q.id);if(!e)return;e.hidden=!ve(q);e.classList.toggle("miss",st(q)!="ok");e.querySelectorAll("[data-l]").forEach(b=>b.setAttribute("aria-pressed",sel(q).includes(b.dataset.l)))}
-function side(){const n=falta().length+semDocs(),on=S.a.length;$("n").textContent=on?n:"";$("nt").textContent=!on?"Marque o assunto do atendimento para começar.":n==1?"pergunta ainda falta":n?"perguntas ainda faltam":"Tudo o que é essencial foi perguntado.";$("prox").hidden=!n;
+function fq(q){const o=ops(q);return `<div class="q" id="q-${q.id}"><div class="lb" id="l-${q.id}"><span class="qp">${esc(tx(q.p))}</span>${q.w?`<span class="why">${esc(q.w)}</span>`:""}</div><div class="row" role="group" aria-labelledby="l-${q.id}">${livre(q)?"":o.map((x,i)=>`<button id="o-${q.id}-${i}" data-q="${q.id}" data-l="${esc(x.lab)}">${esc(x.lab)}</button>`).join("")}${q.id=="pp"||q.id=="en"?"":`<button class="ns" id="o-${q.id}-ns" data-q="${q.id}" data-l="${NS}">${NS}</button>`}</div><div class="det" id="det-${q.id}"></div></div>`}
+/* pergunta de uma resposta só: o campo dispensa o nome da opção, que já está marcada */
+const rot=(q,x)=>{const t=x.r||x.h;return q.multi?x.l+": "+t:t[0].toUpperCase()+t.slice(1)},ext=s=>(reais(s||"").match(/\((.*)\)$/)||[])[1]||"";
+function dets(q){const c=chosen(q).flatMap(o=>campos(q,o).map(x=>({...x,l:o.lab})));$("det-"+q.id).innerHTML=c.map(x=>`<label>${esc(rot(q,x))}<input data-f="${esc(x.k)}"${x.rs?` data-rs inputmode="decimal" placeholder="R$ 0,00"`:""} id="i-${esc(x.k.replace(/\s/g,"_"))}" autocomplete="off" value="${esc(S.f[x.k]||"")}">${x.rs?`<small class="ext">${esc(ext(S.f[x.k]))}</small>`:""}</label>`).join("");$("det-"+q.id).hidden=!c.length}
+function pq(q){const e=$("q-"+q.id);if(!e)return;e.hidden=!ve(q);e.classList.toggle("miss",st(q)!="ok");e.querySelector(".qp").textContent=tx(q.p);e.querySelectorAll("[data-l]").forEach(b=>b.setAttribute("aria-pressed",sel(q).includes(b.dataset.l)))}
+function side(){document.querySelectorAll("h2[data-b]").forEach(h=>h.textContent=tx(B[h.dataset.b].t));const n=falta().length+semDocs(),on=S.a.length;$("n").textContent=on?n:"";$("nt").textContent=!on?"Marque o assunto do atendimento para começar.":n==1?"pergunta ainda falta":n?"perguntas ainda faltam":"Tudo o que é essencial foi perguntado.";$("prox").hidden=!n;
  $("al").innerHTML=alertas().map(x=>`<div class="alert">${esc(x)}</div>`).join("");
  const ed=S.ed!=null;$("ed").hidden=!ed;const v=ed?S.ed:texto();if($("txt").value!=v)$("txt").value=v;$("copia").disabled=!v;
  pecaJa();$("barn").textContent=on?(n?`Faltam ${n}`:"Tudo perguntado"):"Marque o assunto"}
-function form(){$("form").innerHTML=blocks().map(b=>`<section><h2>${esc(B[b].t)}</h2>${B[b].q.map(fq).join("")}</section>`).join("");blocks().flatMap(b=>B[b].q).forEach(q=>{dets(q);pq(q)})}
+function form(){$("form").innerHTML=blocks().map(b=>`<section><h2 data-b="${b}">${esc(tx(B[b].t))}</h2>${B[b].q.map(fq).join("")}</section>`).join("");blocks().flatMap(b=>B[b].q).forEach(q=>{dets(q);pq(q)})}
 function all(){$("acts").innerHTML=A.map(x=>`<button id="a-${x.id}" data-a="${x.id}" aria-pressed="${S.a.includes(x.id)}">${x.n}</button>`).join("");$("extra").value=S.x;form();docPoe();side();save()}
 function toast(x,u,ms){$("toast").innerHTML=`<span>${esc(x)}</span>${u?`<button id="undo">Desfazer</button>`:""}`;$("toast").hidden=false;clearTimeout(tm);tm=setTimeout(()=>{$("toast").hidden=true;undo=null},u?12000:ms||2500)}
 async function copy(t){const n=falta().length+semDocs(),ok=n?`Copiado. Ainda ${n==1?"falta 1 pergunta":"faltam "+n+" perguntas"}.`:"Copiado";try{await navigator.clipboard.writeText(t);toast(ok)}catch(e){$("txt").select();toast(document.execCommand("copy")?ok:"Não consegui copiar. Selecione o texto e copie.")}}
@@ -1101,24 +1119,6 @@ avC:"“A obrigação alimentar dos avós possui natureza complementar e subsidi
 avD:"O Tribunal de Justiça da Paraíba admite a fixação já em caráter provisório, quando demonstrada a impossibilidade do genitor:",
 avE:"“Havendo prova da impossibilidade de o genitor prestar alimentos e da ausência de demonstração pelos avós de incapacidade financeira, é possível fixar alimentos provisórios em favor dos netos, observando os princípios da proporcionalidade e razoabilidade.” (TJPB, Agravo de Instrumento nº 0820209-26.2024.8.15.0000, Rel. Des. Aluizio Bezerra Filho, 2ª Câmara Cível, juntado em 11/02/2025)",
 maA:"Com a maioridade cessa o poder familiar, mas permanece o dever de assistência, agora fundado no parentesco. O Código Civil assegura aos parentes os alimentos de que necessitem, inclusive para atender às necessidades de educação (art. 1.694), e define a reciprocidade entre pais e filhos:",
-peD:"O saldo do FGTS e do PIS também pode ser penhorado para pagar alimentos, conforme decidiu o Superior Tribunal de Justiça em março de 2026:",
-peE:"“Admite-se, em caráter excepcional, a penhora de valores depositados em conta vinculada ao FGTS para satisfação de obrigação alimentar, ante a natureza especial do crédito, conforme jurisprudência consolidada desta Corte Superior.” (STJ, REsp 1.975.352/DF, Rel. Min. Maria Isabel Gallotti, Quarta Turma, julgado em 09/03/2026, DJEN 13/03/2026)",
-peF:"A medida alcança inclusive as parcelas antigas:",
-peG:"“A distinção entre alimentos pretéritos e atuais não afasta a força executiva dos créditos alimentares, sendo descabido condicionar a possibilidade de penhora à atualidade dos alimentos [...]” (STJ, AREsp 2.950.703/SP, Rel. Min. Moura Ribeiro, Terceira Turma, julgado em 02/03/2026, DJEN 06/03/2026)",
-exE:"Desemprego, nova família ou proposta de parcelamento também não afastam a medida. Decidiu o Superior Tribunal de Justiça em março de 2026:",
-exF:"“[...] a situação de desemprego, a constituição de nova família e a existência de outros filhos não são suficientes para justificar o inadimplemento da obrigação alimentar [...]. O pagamento parcial do débito não afasta a prisão civil, conforme a Súmula 309/STJ. A proposta de parcelamento não impõe aceitação pelo credor (CPC, art. 528, § 6º, e CC, art. 314) e não suspende a ordem sem efetivo pagamento das parcelas exigíveis.” (STJ, HC 1.063.104/RJ, Rel. Min. Moura Ribeiro, Terceira Turma, julgado em 23/03/2026, DJEN 26/03/2026)",
-exG:"No mesmo sentido, o Tribunal de Justiça da Paraíba:",
-exH:"“A prisão civil do alimentante é cabível quando configurado o inadimplemento voluntário e inescusável da obrigação alimentar, não sendo suficiente, para afastá-la, a mera alegação de dificuldades financeiras sem comprovação robusta.” (TJPB, Agravo de Instrumento nº 0803076-34.2025.8.15.0000, Rel. Des. José Ricardo Porto, 1ª Câmara Cível, juntado em 26/04/2025)",
-eoE:"A Quarta Turma reafirmou essa regra em outubro de 2026, em ação de exoneração de filho maior:",
-eoF:"“Os efeitos da decisão que reduz, majora ou extingue a obrigação alimentar retroagem à data da citação, ressalvada a irrepetibilidade das prestações já pagas [...]” (STJ, REsp 2.104.617/PR, Rel. Min. Maria Isabel Gallotti, Quarta Turma, julgado em 20/10/2026, DJEN 23/10/2026)",
-reD:"O Tribunal de Justiça da Paraíba já exonerou quem pagava em situação próxima, na qual o lar do genitor passou a ser a referência da criança:",
-reE:"“Havendo alteração em relação à guarda da menor e o genitor passando a responsabilizar-se por ela na maior parte do tempo, tendo seu lar como referência, resta configurada hipótese de exoneração de alimentos.” (TJPB, Apelação Cível nº 0800564-32.2020.8.15.0751, Rel. Des. Abraham Lincoln da Cunha Ramos, 4ª Câmara Cível, juntado em 30/05/2024)",
-alD:"Para o FGTS e o PIS, o Tribunal de Justiça da Paraíba afasta o limite de valor:",
-alE:"“O levantamento do saldo de FGTS deixado por titular falecido pode ser requerido por meio de alvará judicial, sem necessidade de inventário ou arrolamento e sem limitação de valor, desde que o requerente comprove ser sucessor legal ou dependente habilitado.” (TJPB, Apelação Cível nº 0801504-17.2024.8.15.0311, Rel. Juiz Convocado Miguel de Britto Lyra Filho, 2ª Câmara Cível, juntado em 26/11/2024)",
-tdI:"O Tribunal de Justiça da Paraíba segue a mesma orientação, em processo no qual negou a curatela de pessoa que conservava a capacidade de decidir:",
-tdJ:"“Medidas menos gravosas, como a tomada de decisão apoiada, devem ser priorizadas sempre que preservada a autonomia da pessoa com deficiência.” (TJPB, Apelação Cível nº 0832365-43.2024.8.15.0001, Rel. Des. Abraham Lincoln da Cunha Ramos, 4ª Câmara Cível, juntado em 25/02/2026)",
-upN:"A prova testemunhal firme é suficiente, ainda que faltem documentos da moradia em comum. Assim decidiu o Tribunal de Justiça da Paraíba, por unanimidade, em ação proposta após a morte do companheiro:",
-upO:"“O conjunto probatório testemunhal robusto, que demonstra a convivência pública, contínua e duradoura, com o objetivo de constituição de família, mostra-se suficiente para o reconhecimento da união estável, independentemente da comprovação documental da coabitação.” (TJPB, Apelação Cível nº 0839855-72.2020.8.15.2001, Rel. Des. José Ricardo Porto, 1ª Câmara Cível, juntado em 05/06/2025)",
 maB:"O Superior Tribunal de Justiça reconhece que a frequência a curso superior faz presumir a necessidade do(a) filho(a) maior:",
 maC:"“[...] prosseguindo o filho nos estudos superiores após a maioridade, presume-se a continuidade de sua necessidade (presunção iuris tantum), cabendo ao alimentante a prova em contrário.” (STJ, AREsp 3.126.397/SP, Rel. Min. Nancy Andrighi, Terceira Turma, julgado em 25/05/2026, DJEN 28/05/2026)",
 maD:"A orientação foi reafirmada pela mesma Turma em novembro de 2026, também para o ensino técnico:",
@@ -1215,7 +1215,25 @@ abL:"A pretensão de reparação prescreve em três anos, contados da maioridade
 abM:"“1. A jurisprudência do Superior Tribunal de Justiça é firme no sentido de que a pretensão de reparação civil decorrente de abandono afetivo se sujeita ao prazo prescricional trienal previsto no art. 206, § 3º, V, do Código Civil, fluindo o respectivo termo inicial a partir da maioridade do filho, ocasião em que cessa o poder familiar (arts. 197, II, 1.630 e 1.635, III, do CC).” (STJ, AgInt no AREsp 3.103.046/BA, Rel. Min. Humberto Martins, Terceira Turma, julgado em 31/08/2026, DJEN 03/09/2026)",
 abN:"O abandono material e afetivo autoriza, conforme as circunstâncias do caso, o rompimento do vínculo de filiação. Assim decidiu, por unanimidade, a Terceira Turma do Superior Tribunal de Justiça em ação proposta por filho maior de idade:",
 abO:"“7. Portanto, constatada a inexistência de vínculo de socioafetividade entre o autor e seu genitor, bem como evidenciada a quebra dos deveres de cuidado do pai registral, consubstanciado no abandono material e afetivo do filho, verifica-se a possibilidade de rompimento do vínculo de paternidade, ante o descumprimento do princípio constitucional da paternidade responsável.” (STJ, REsp 2.117.287/PR, Rel. Min. Nancy Andrighi, Terceira Turma, julgado em 18/02/2025, DJEN 25/02/2025)",
-abP:"Não se desconhece que a Quarta Turma decidiu em sentido contrário no REsp 2.266.631/RS (Rel. Min. Maria Isabel Gallotti, julgado em 13/10/2026, DJEN 19/10/2026). A questão, porém, não está pacificada entre as Turmas, e o caso dos autos se aproxima do precedente da Terceira Turma, porque [INDICAR OS FATOS SEMELHANTES: POUCOS ENCONTROS EM TODA A VIDA, FALTA DE SUSTENTO E DE AFETO, AUTOR(A) MAIOR DE IDADE]."};
+abP:"Não se desconhece que a Quarta Turma decidiu em sentido contrário no REsp 2.266.631/RS (Rel. Min. Maria Isabel Gallotti, julgado em 13/10/2026, DJEN 19/10/2026). A questão, porém, não está pacificada entre as Turmas, e o caso dos autos se aproxima do precedente da Terceira Turma, porque [INDICAR OS FATOS SEMELHANTES: POUCOS ENCONTROS EM TODA A VIDA, FALTA DE SUSTENTO E DE AFETO, AUTOR(A) MAIOR DE IDADE].",
+peD:"O saldo do FGTS e do PIS também pode ser penhorado para pagar alimentos, conforme decidiu o Superior Tribunal de Justiça em março de 2026:",
+peE:"“Admite-se, em caráter excepcional, a penhora de valores depositados em conta vinculada ao FGTS para satisfação de obrigação alimentar, ante a natureza especial do crédito, conforme jurisprudência consolidada desta Corte Superior.” (STJ, REsp 1.975.352/DF, Rel. Min. Maria Isabel Gallotti, Quarta Turma, julgado em 09/03/2026, DJEN 13/03/2026)",
+peF:"A medida alcança inclusive as parcelas antigas:",
+peG:"“A distinção entre alimentos pretéritos e atuais não afasta a força executiva dos créditos alimentares, sendo descabido condicionar a possibilidade de penhora à atualidade dos alimentos [...]” (STJ, AREsp 2.950.703/SP, Rel. Min. Moura Ribeiro, Terceira Turma, julgado em 02/03/2026, DJEN 06/03/2026)",
+exE:"Desemprego, nova família ou proposta de parcelamento também não afastam a medida. Decidiu o Superior Tribunal de Justiça em março de 2026:",
+exF:"“[...] a situação de desemprego, a constituição de nova família e a existência de outros filhos não são suficientes para justificar o inadimplemento da obrigação alimentar [...]. O pagamento parcial do débito não afasta a prisão civil, conforme a Súmula 309/STJ. A proposta de parcelamento não impõe aceitação pelo credor (CPC, art. 528, § 6º, e CC, art. 314) e não suspende a ordem sem efetivo pagamento das parcelas exigíveis.” (STJ, HC 1.063.104/RJ, Rel. Min. Moura Ribeiro, Terceira Turma, julgado em 23/03/2026, DJEN 26/03/2026)",
+exG:"No mesmo sentido, o Tribunal de Justiça da Paraíba:",
+exH:"“A prisão civil do alimentante é cabível quando configurado o inadimplemento voluntário e inescusável da obrigação alimentar, não sendo suficiente, para afastá-la, a mera alegação de dificuldades financeiras sem comprovação robusta.” (TJPB, Agravo de Instrumento nº 0803076-34.2025.8.15.0000, Rel. Des. José Ricardo Porto, 1ª Câmara Cível, juntado em 26/04/2025)",
+eoE:"A Quarta Turma reafirmou essa regra em outubro de 2026, em ação de exoneração de filho maior:",
+eoF:"“Os efeitos da decisão que reduz, majora ou extingue a obrigação alimentar retroagem à data da citação, ressalvada a irrepetibilidade das prestações já pagas [...]” (STJ, REsp 2.104.617/PR, Rel. Min. Maria Isabel Gallotti, Quarta Turma, julgado em 20/10/2026, DJEN 23/10/2026)",
+reD:"O Tribunal de Justiça da Paraíba já exonerou quem pagava em situação próxima, na qual o lar do genitor passou a ser a referência da criança:",
+reE:"“Havendo alteração em relação à guarda da menor e o genitor passando a responsabilizar-se por ela na maior parte do tempo, tendo seu lar como referência, resta configurada hipótese de exoneração de alimentos.” (TJPB, Apelação Cível nº 0800564-32.2020.8.15.0751, Rel. Des. Abraham Lincoln da Cunha Ramos, 4ª Câmara Cível, juntado em 30/05/2024)",
+alD:"Para o FGTS e o PIS, o Tribunal de Justiça da Paraíba afasta o limite de valor:",
+alE:"“O levantamento do saldo de FGTS deixado por titular falecido pode ser requerido por meio de alvará judicial, sem necessidade de inventário ou arrolamento e sem limitação de valor, desde que o requerente comprove ser sucessor legal ou dependente habilitado.” (TJPB, Apelação Cível nº 0801504-17.2024.8.15.0311, Rel. Juiz Convocado Miguel de Britto Lyra Filho, 2ª Câmara Cível, juntado em 26/11/2024)",
+tdI:"O Tribunal de Justiça da Paraíba segue a mesma orientação, em processo no qual negou a curatela de pessoa que conservava a capacidade de decidir:",
+tdJ:"“Medidas menos gravosas, como a tomada de decisão apoiada, devem ser priorizadas sempre que preservada a autonomia da pessoa com deficiência.” (TJPB, Apelação Cível nº 0832365-43.2024.8.15.0001, Rel. Des. Abraham Lincoln da Cunha Ramos, 4ª Câmara Cível, juntado em 25/02/2026)",
+upN:"A prova testemunhal firme é suficiente, ainda que faltem documentos da moradia em comum. Assim decidiu o Tribunal de Justiça da Paraíba, por unanimidade, em ação proposta após a morte do companheiro:",
+upO:"“O conjunto probatório testemunhal robusto, que demonstra a convivência pública, contínua e duradoura, com o objetivo de constituição de família, mostra-se suficiente para o reconhecimento da união estável, independentemente da comprovação documental da coabitação.” (TJPB, Apelação Cível nº 0839855-72.2020.8.15.2001, Rel. Des. José Ricardo Porto, 1ª Câmara Cível, juntado em 05/06/2025)"};
 const CASAL=["div","ue","pat","ali","ofe","gua"],SOZ=["rev","gra","ppm","cur","exe","avo","soc","tda","uep","alv","tar","nom","aba"];
 const cap=s=>s.replace(/^(\**)(.)/,(_,a,b)=>a+b.toUpperCase());
 const quais=()=>{const c=acts().map(x=>x.id),o=[],g=CASAL.filter(x=>c.includes(x)&&!(x=="ofe"&&c.includes("ali")));if(g.length)o.push({id:"casal",as:g,n:g.map(x=>A.find(a=>a.id==x).n).join(", ")});
@@ -1231,18 +1249,21 @@ function peticao(pc){if(pc.id=="exep")pc={...pc,id:"exe"};
  const Y=(t,id)=>`[${t}${id&&vis.has(id)?"§"+id:""}]`;
  const on=(i,...l)=>vis.has(i)&&(S.r[i]||[]).some(x=>l.includes(x));
  const marc=i=>vis.has(i)?sel(Q[i]).filter(x=>x!=NS):[];
- const dinheiro=t=>{const r=reais(t);return r?r.split(" (")[0].replace("R$ ",""):t};
+ const dinheiro=t=>{const r=reais(t);return(r||t).replace(/^R\$\s*/i,"")};
  /* valor digitado no campo n da opção marcada; em amarelo se estiver vazio */
  const cru=(i,n=0)=>{if(!vis.has(i))return"";const o=chosen(Q[i])[0];return o?limpo(val((campos(Q[i],o)[n]||{}).k)):""};
- const v=(i,n,r)=>cru(i,n)||Y(r,i);
- const extq=t=>{const r=reais(t);return r||("R$ "+t)};
+ const v=(i,n,r)=>porExt(cru(i,n))||Y(r,i);
+ /* campo da opção marcada, achado pela dica */
+ const pela=(i,re)=>{if(!vis.has(i))return"";const o=chosen(Q[i])[0],c=o&&campos(Q[i],o).find(c=>re.test(c.h));return c?juntaE(limpo(val(c.k))):""};
+ const extq=t=>{const r=reais(t);return r||"R$ "+t.replace(/^R\$\s*/i,"")};
  /* quem é quem */
  const pa=marc("qa")[0],MAE=pa=="Mãe",PAI=pa=="Pai",FM=pa=="Filho(a) maior de idade",CUI=pa=="Avó, avô ou outro cuidador",EX=pa=="Ex-cônjuge ou ex-companheiro(a)",OUT=pa=="Outra situação";
  const oferta=is("ofe"),adulto=is("gua")||is("div")||is("ue")||oferta;
  const REP=pc.id=="gra"?"a autora":MAE?"a genitora":PAI?"o genitor":CUI?"a pessoa guardiã":"a parte autora";
  const REU=pc.id=="gra"?"o réu":pc.id=="ppm"?"o falecido":pc.id=="exe"?"a parte executada":"a parte requerida";
  const g=gen(),plural=vis.has("nf")&&g==2,FI=vis.has("nf")&&marc("nf").length?["o filho","a filha","os filhos"][g]:"a criança ou adolescente";
- const NOME=FM&&is("ali")?"[NOME DA PARTE AUTORA]":plural?"[NOME DE CADA FILHO]":"[NOME DA CRIANÇA OU ADOLESCENTE]";
+ const idN=[{exe:"xq",rev:"vn",soc:"zn",aba:"hi"}[pc.id],"nf","pk"].filter(i=>i&&vis.has(i)),dado=idN.map(i=>pela(i,/^nomes?$/)).find(Boolean);
+ const NOME=FM&&is("ali")?!plural&&dado||"[NOME DA PARTE AUTORA]":dado||Y(plural?"NOME DE CADA FILHO":"NOME DA CRIANÇA OU ADOLESCENTE",idN.find(i=>marc(i).length));
  /* de + a genitora = da genitora */
  const art=(p,x)=>{const m=x.match(/^(os|as|o|a) (.*)$/);if(!m)return p+" "+x;const t={de:{o:"do",a:"da",os:"dos",as:"das"},em:{o:"no",a:"na",os:"nos",as:"nas"},por:{o:"pelo",a:"pela",os:"pelos",as:"pelas"},a:{o:"ao",a:"à",os:"aos",as:"às"}};return t[p][m[1]]+" "+m[2]};
  const troca=(s,alvo,novo)=>{const nu=alvo.replace(/^(o|a) /,""),ar=alvo[0];
@@ -1259,11 +1280,11 @@ function peticao(pc){if(pc.id=="exep")pc={...pc,id:"exe"};
  function fr(q,o){let i=0;const c=campos(q,o);
   let s=o.s.replace(/\[([^\]]*)\]/g,(_,t)=>{const c0=i,n=(t.match(/\{!?[^}]+\}/g)||[]).length,cs=c.slice(c0,c0+n);i+=n;
    const ch=cs.some(x=>val(x.k)),ob=cs.some(x=>x.ob);if(!ch&&!ob&&!/^\{/.test(t))return"";
-   let j=0,ant="";return t.replace(/\{!?([^}]+)\}/g,(m,h,pos)=>{const x=limpo(val(cs[j++].k));return x?(/R\$ $/.test(t.slice(0,pos))||(/R\$ $/.test(o.s.slice(0,o.s.indexOf("["+t))))?dinheiro(x):x):`\u0001${h}§${q.id}\u0002`})});
+   let j=0,ant="";return t.replace(/\{!?([^}]+)\}/g,(m,h,pos)=>{const w=cs[j++],x0=limpo(val(w.k)),x=/^(nomes|datas de)/.test(w.h)?juntaE(x0):x0;return x?(/R\$ $/.test(t.slice(0,pos))||(/R\$ $/.test(o.s.slice(0,o.s.indexOf("["+t))))?dinheiro(x):porExt(x)):`\u0001${h.split("|")[0]}§${q.id}\u0002`})});
   s=s.replace(/~([^~]+)~/g,(_,t)=>t.split("/")[g]).replace(/ +/g," ").trim();return s}
  const cam=s=>s.replace(/\u0001/g,"[").replace(/\u0002/g,"]");
  /* fato: a frase da resposta. sem = respostas que não entram na peça */
- const F=(i,...sem)=>{if(!vis.has(i))return"";const q=Q[i],c=chosen(q);if(!c.length)return ess(q)?Y(q.p.replace(/\?$/,""),i)+".":"";
+ const F=(i,...sem)=>{if(!vis.has(i))return"";const q=Q[i],c=chosen(q);if(!c.length)return ess(q)?Y(tx(q.p).replace(/\?$/,""),i)+".":"";
   const u=c.filter(o=>!sem.includes(o.lab));if(!u.length)return"";
   if(!q.stem)return cam(partes(u.map(o=>fr(q,o)).filter(Boolean).join(" ")));
   const it=u.filter(o=>!o.f).map(o=>fr(q,o)),st=u.filter(o=>o.f).map(o=>fr(q,o));return cam(partes([it.length?q.stem.replace("$",()=>lista(it)):"",...st].filter(Boolean).join(" ")))};
@@ -1298,7 +1319,7 @@ function peticao(pc){if(pc.id=="exep")pc={...pc,id:"exe"};
  const fone=oz=="Só telefone ou WhatsApp"&&ende?ende:"[TELEFONE OU “desconhecido”]";
  const qreu=n=>`**[${n}]**, [nacionalidade], [estado civil], [profissão], inscrito(a) no CPF nº [CPF OU “desconhecido”], ${onde}, telefone: ${fone}, endereço eletrônico: [E-MAIL OU “desconhecido”]`;
  const dpe=", através da __DEFENSORIA PÚBLICA DO ESTADO DA PARAÍBA__, neste ato por conduto do(a) Defensor(a) Público(a) ^^in fine^^ assinado(a), constituído(a) nos termos do art. 128, XI, da Lei Complementar Federal nº 80/94, prescindindo da apresentação de procuração e com as prerrogativas de intimação pessoal e prazo em dobro, consoante os arts. 185 e 186 do CPC, vem, respeitosamente, perante Vossa Excelência, com fundamento ";
- const nasc=vis.has("nf")&&marc("nf").length?v("nf",0,"DATA DE NASCIMENTO"):vis.has("pk")&&marc("pk").length?v("pk",0,"DATA DE NASCIMENTO"):Y("DATA DE NASCIMENTO",vis.has("nf")?"nf":vis.has("pk")?"pk":"");
+ const nasc=vis.has("nf")&&marc("nf").length?pela("nf",/^data/)||Y("DATA DE NASCIMENTO","nf"):vis.has("pk")&&marc("pk").length?pela("pk",/^data/)||Y("DATA DE NASCIMENTO","pk"):Y("DATA DE NASCIMENTO",vis.has("nf")?"nf":vis.has("pk")?"pk":"");
  const nas=plural?"nascidos":"nascido(a)";
  const por=MAE?"sua genitora":PAI?"seu genitor":CUI?"quem detém sua guarda":Y("sua genitora/seu genitor","qa");
  const crianca=`**${NOME}**, menor${plural?"es":""} de idade, ${nas} em ${nasc}, neste ato [representado(a)${plural?"s":""}, se menor de 16 anos/assistido(a)${plural?"s":""}, se tiver 16 ou 17 anos] por ${por}, **[NOME DE QUEM REPRESENTA]**, ${quali}`;
@@ -1338,7 +1359,7 @@ function peticao(pc){if(pc.id=="exep")pc={...pc,id:"exe"};
  /* fatos que se repetem */
  const violencia=()=>P(viol?J(F("vi","Não houve","A pessoa atendida é acusada"),F("vq"),F("vmp","Não há")):"");
  const urg=()=>P(F("ug","Não"));
- const extra=()=>{if(S.x.trim())P(`[INFORMAÇÕES ADICIONAIS DO ATENDIMENTO, para adaptar ao texto da peça ou apagar: ${limpo(S.x)}§extra]`)};
+ const extra=()=>{if(S.x.trim())P(`[INFORMAÇÕES ADICIONAIS DO ATENDIMENTO, para adaptar ao texto da peça ou apagar: ${porExt(limpo(S.x))}§extra]`)};
  const somaGastos=()=>{const o=chosen(Q.gst).filter(x=>!x.f),n=o.map(x=>{const m=reais(limpo(val(campos(Q.gst,x)[0].k))).match(/^R\$ ([\d.]+),(\d\d)/);return m?+m[1].replace(/\./g,"")*100+ +m[2]:null});return o.length&&n.every(x=>x!=null)?n.reduce((a,b)=>a+b,0):0};
  const gastos=()=>{const t=itens("gst"),s=vis.has("gst")?somaGastos():0;P(t.length?`As despesas mensais compreendem ${lista(t)}${s&&t.length>1?", que somam "+reais((s/100).toFixed(2).replace(".",",")):""}, conforme comprovantes em anexo.`:vis.has("gst")?`As despesas mensais somam aproximadamente R$ ${Y("VALOR E DESCRIÇÃO DAS DESPESAS","gst")}, conforme comprovantes em anexo.`:"",F("gaj"))};
  const rendas=()=>P(J(F("rt"),F("rv"),F("rs"),F("ro","Não")));
@@ -1495,7 +1516,7 @@ function peticao(pc){if(pc.id=="exep")pc={...pc,id:"exe"};
   if(on("vm","Novo filho")&&chosen(Q.vm).length==1)al.push("Novo filho, sozinho, não autoriza a redução (STJ, REsp 2.219.213/SP). Junte prova da queda de renda.");
   if(cru("vp",0)&&!numPct(cru("vp",0)))al.push("O Núcleo pede a pensão sempre em percentual do salário mínimo. Converta o novo valor.");
   const nm={Aumentar:"MAJORAÇÃO",Diminuir:"REDUÇÃO",Encerrar:"EXONERAÇÃO"}[op];tipo=op=="Encerrar"?"AÇÃO DE EXONERAÇÃO DE ALIMENTOS":`AÇÃO REVISIONAL DE ALIMENTOS (${nm||Y("MAJORAÇÃO/REDUÇÃO","vp")})`;nomeP="INICIAL - "+(op=="Encerrar"?"EXONERACAO":"REVISIONAL "+(nm||""));
-  const dn=v("vn",0,"DATA DE NASCIMENTO"),crianc=`**[NOME DA CRIANÇA OU ADOLESCENTE]**, nascido(a) em ${marc("vn").length?dn:Y("DATA DE NASCIMENTO","vn")}, neste ato [representado(a)/assistido(a)] por `;
+  const dn=pela("vn",/^data/)||Y("DATA DE NASCIMENTO","vn"),crianc=`**${NOME}**, nascido(a) em ${marc("vn").length?dn:Y("DATA DE NASCIMENTO","vn")}, neste ato [representado(a)/assistido(a)] por `;
   cabeca(men);P((!pg&&men?crianc+`${por}, **[NOME DE QUEM REPRESENTA]**, ${quali}`:`**[NOME DA PARTE AUTORA]**, ${quali}`)+dpe+"na Lei nº 5.478/68 e no art. 1.699 do Código Civil, propor a presente","T|"+tipo,"Q|Em face de "+(pg&&men?crianc+qreu("NOME DE QUEM REPRESENTA"):qreu("NOME DA PARTE REQUERIDA"))+", pelos fundamentos fáticos e nas razões de direito adiante delineados.");
   P("S|PREFACIALMENTE");gratuidade(!pg&&men,true);if(men)prioridade();conc();
   P("S|DA RESENHA FÁTICA",F("va"),F("vn"),F("vm"),F("ve"));if(marc("vm").length)P("[Detalhar cada mudança, com a renda e as despesas de antes e de agora, e indicar os documentos.§vm]");
@@ -1588,7 +1609,7 @@ function peticao(pc){if(pc.id=="exep")pc={...pc,id:"exe"};
    if(!men&&qx)al.push("Confira a prescrição: cada prestação prescreve em 2 anos (art. 206, § 2º, do Código Civil). Cobre só o que não prescreveu.");
    if(ex&&pris)al.push("Se forem alimentos compensatórios, a prisão não cabe. Nesse caso, marque “Penhora”.");
    const tt=xt=="Acordo homologado"?"ACORDO":prov?"DECISÃO":xt=="Sentença"?"SENTENÇA":Y("SENTENÇA/DECISÃO/ACORDO","xt"),rito=r?"RITO DA "+(pris?"PRISÃO":"PENHORA"):Y("RITO DA PRISÃO/RITO DA PENHORA","xr");
-   abre(`CUMPRIMENTO DE ${tt} DE ALIMENTOS – ${rito}`,pris?"nos arts. 528, §§ 1º a 7º, e 531 do CPC":"nos arts. 523, 528, § 8º, e 531 do CPC","Em face de "+qreu("NOME DA PARTE EXECUTADA")+RET,men,men?crianca.replace(nasc,v("xq",0,"DATA DE NASCIMENTO")):ME.replace("AUTORA","EXEQUENTE"),"promover o presente");
+   abre(`CUMPRIMENTO DE ${tt} DE ALIMENTOS – ${rito}`,pris?"nos arts. 528, §§ 1º a 7º, e 531 do CPC":"nos arts. 523, 528, § 8º, e 531 do CPC","Em face de "+qreu("NOME DA PARTE EXECUTADA")+RET,men,men?crianca.replace(nasc,pela("xq",/^data/)||Y("DATA DE NASCIMENTO","xq")):ME.replace("AUTORA","EXEQUENTE"),"promover o presente");
    nomeP=`INICIAL - CUMPRIMENTO DE ALIMENTOS${r?" - "+r.toUpperCase():""}`;
    L.splice(1,0,"N|Processo de origem nº: "+proc);
    P("S|PREFACIALMENTE");gratuidade(men,true);if(men)prioridade();P("U|DA AUDIÊNCIA DE CONCILIAÇÃO OU MEDIAÇÃO","Tratando-se de cumprimento de título judicial, em que a obrigação já está definida, a parte exequente não requer a audiência do art. 334 do CPC, sem prejuízo de eventual acordo a qualquer tempo.");
@@ -1623,10 +1644,10 @@ function peticao(pc){if(pc.id=="exep")pc={...pc,id:"exe"};
    ped(`A procedência do pedido, com a condenação da parte requerida ao pagamento de __ALIMENTOS DEFINITIVOS__ complementares no percentual de ${VP.p} do salário mínimo vigente, na proporção dos recursos de cada um, com efeitos desde a citação (art. 13, § 2º, da Lei nº 5.478/68);`);pMP();pFim();pedidos();RODAPE();
    P(`Dá-se à causa o valor de ${VP.n?reais((VP.n*12).toFixed(2).replace(".",",")):"R$ "+Y("12 VEZES O VALOR MENSAL PEDIDO, POR EXTENSO",idV)}, nos termos do art. 292, inciso III, do CPC.`);FIM()}
   else if(pc.id=="soc"){
-   const mai=on("zq","Maior de idade"),av=/\bav([óôo]s?)(?![\p{L}])/iu.test(cru("zn",0)),sub=on("zm","Substituir"),FS=mai?"a pessoa a ser reconhecida como filho(a)":"[NOME DA CRIANÇA OU ADOLESCENTE]";
+   const mai=on("zq","Maior de idade"),av=/\bav([óôo]s?)(?![\p{L}])/iu.test(cru("zn",0)),sub=on("zm","Substituir"),FS=mai?"a pessoa a ser reconhecida como filho(a)":NOME;
    if(sub){parc.push("o modelo corrigido trata de somar o vínculo socioafetivo ao biológico, e não de substituir");al.push("Substituir a filiação do registro é mais difícil do que manter os dois vínculos. Converse com a Defensora.")}
    if(!mai&&av)al.push("Os modelos corrigidos de avós e netos tratam de neto maior de idade. Avalie com a Defensora se o caminho é a guarda.");
-   abre("AÇÃO DE RECONHECIMENTO DE FILIAÇÃO SOCIOAFETIVA","nos arts. 1.593, 1.596 e 1.606 do Código Civil e no art. 27 da Lei nº 8.069/90",(mai?"Em face de ":`Em favor de **[NOME DA CRIANÇA OU ADOLESCENTE]**, nascido(a) em ${v("zn",1,"DATA")}, e em face de `)+qreu("NOME DE CADA PAI OU MÃE DO REGISTRO")+(mai?", [se o pedido for do(a) filho(a), incluir também quem será reconhecido como pai ou mãe ou, se já falecido(a), os herdeiros]":"")+RET,!mai);
+   abre("AÇÃO DE RECONHECIMENTO DE FILIAÇÃO SOCIOAFETIVA","nos arts. 1.593, 1.596 e 1.606 do Código Civil e no art. 27 da Lei nº 8.069/90",(mai?"Em face de ":`Em favor de **${NOME}**, nascido(a) em ${v("zn",1,"DATA")}, e em face de `)+qreu("NOME DE CADA PAI OU MÃE DO REGISTRO")+(mai?", [se o pedido for do(a) filho(a), incluir também quem será reconhecido como pai ou mãe ou, se já falecido(a), os herdeiros]":"")+RET,!mai);
    P("S|PREFACIALMENTE");gratuidade(false,false);if(!mai)prioridade();conc();P("S|DA RESENHA FÁTICA");fatos("soc");P("[Dar exemplos concretos: como se chamam, reuniões escolares, consultas, festas, fotografias, declarações.§zp]");violencia();urg();extra();
    P("S|DA FUNDAMENTAÇÃO JURÍDICA","U|DO PARENTESCO SOCIOAFETIVO",T.soA,"C|"+T.so1593,"O que caracteriza a filiação socioafetiva é a **posse do estado de filho**: o tratamento como filho, o reconhecimento público dessa condição e a vontade clara de exercer a parentalidade. No caso, esses elementos decorrem dos fatos narrados e dos documentos em anexo.","Não se trata de adoção, e o pedido não depende da destituição do poder familiar:","C|"+T.soC);
    if(av&&mai)P("O Superior Tribunal de Justiça admite o pedido também entre avós e neto:","C|"+T.avoA,"C|"+T.avoB,T.avoC.replace(/:$/,"."));
@@ -2111,7 +2132,7 @@ function docPoe(){mudo=true;$("doc").hidden=$("verd").hidden=!S.a.length;DOC??=D
 function docAcs(){const n=codDocs();if(DOC.estado().acs.join()==n.join())return;mudo=true;DOC.acoes(n);mudo=false;S.doc=DOC.estado()}
 /* a lista se redesenha ao clicar: o clique para aqui, senão o botão antigo seria lido como assunto */
 $("doc").addEventListener("click",e=>{e.stopPropagation();docGuarda()});
-const EX={v3:1,doc:{st:{id:"j",resid:"j",renda:"j",hipo:"j",ncri:"j",devedor:"j",gastos:"f"}},a:["ali","gua"],x:"A parte assistida disse que o genitor pretende mudar de cidade em fevereiro (caso fictício).",ed:null,f:{"nf·1 filha·0":"10/03/2020","fmora·Com a pessoa atendida·0":"o nascimento","rp·União estável·0":"2018","rp·União estável·1":"setembro de 2026","ra·Informar·0":"1.621","ra·Informar·1":"trabalho como diarista","ra·Informar·2":"2","vq·Informar·0":"o genitor","vq·Informar·1":"houve ameaças por mensagem em outubro de 2026","oz·Só telefone ou WhatsApp·0":"(83) 90000-0000","gst·Alimentação·0":"500","gst·Escola·0":"280","gaj·Ajuda às vezes·0":"150","pv·Percentual do salário mínimo·0":"30%","rt·Autônomo ou informal·0":"motorista de aplicativo","gc·Não existe·0":"outubro de 2026"},r:{pz:["Não"],po:["Não"],vi:["Ameaça","Psicológica"],qa:["Mãe"],rp:["União estável"],fr:["Sim"],ra:["Informar"],vq:["Informar"],oz:["Só telefone ou WhatsApp"],oc:["Só por vídeo"],gm:["Violência"],nf:["1 filha"],fmora:["Com a pessoa atendida"],fsau:["Nada a relatar"],gp:["Unilateral para si"],gc:["Não existe"],gd:["Não"],gst:["Alimentação","Escola"],gaj:["Ajuda às vezes"],pv:["Percentual do salário mínimo"],pe:["Alimentos provisórios","Metade dos gastos extras"],rt:["Autônomo ou informal"],rv:[NS],en:["Aguardar documentos"]}};
+const EX={v3:1,v4:1,doc:{st:{id:"j",resid:"j",renda:"j",hipo:"j",ncri:"j",devedor:"j",gastos:"f"}},a:["ali","gua"],x:"A parte assistida disse que o genitor pretende mudar de cidade em fevereiro (caso fictício).",ed:null,f:{"nf·1 filha·0":"Ana Exemplo","nf·1 filha·1":"10/03/2020","fmora·Com a pessoa atendida·0":"o nascimento","rp·União estável·0":"2018","rp·União estável·1":"setembro de 2026","ra·Informar·0":"R$ 1.621,00","ra·Informar·1":"trabalho como diarista","ra·Informar·2":"2","vq·Informar·0":"o genitor","vq·Informar·1":"houve ameaças por mensagem em outubro de 2026","oz·Só telefone ou WhatsApp·0":"(83) 90000-0000","gst·Alimentação·0":"R$ 500,00","gst·Escola·0":"R$ 280,00","gaj·Ajuda às vezes·0":"R$ 150,00","pv·Percentual do salário mínimo·0":"30%","rt·Autônomo ou informal·0":"motorista de aplicativo","gc·Não existe·0":"outubro de 2026"},r:{pz:["Não"],po:["Não"],vi:["Ameaça","Psicológica"],qa:["Mãe"],rp:["União estável"],fr:["Sim"],ra:["Informar"],vq:["Informar"],oz:["Só telefone ou WhatsApp"],oc:["Só por vídeo"],gm:["Violência"],nf:["1 filha"],fmora:["Com a pessoa atendida"],fsau:["Nada a relatar"],gp:["Unilateral para si"],gc:["Não existe"],gd:["Não"],gst:["Alimentação","Escola"],gaj:["Ajuda às vezes"],pv:["Percentual do salário mínimo"],pe:["Alimentos provisórios","Metade dos gastos extras"],rt:["Autônomo ou informal"],rv:[NS],en:["Aguardar documentos"]}};
 document.addEventListener("click",e=>{const m=e.target.closest("mark[data-ir]");if(m)return irPara(m.dataset.ir);const b=e.target.closest("button");if(!b)return;const d=b.dataset;
  if(d.a){S.a=S.a.includes(d.a)?S.a.filter(x=>x!=d.a):[...S.a,d.a];all();$("a-"+d.a).focus()}
  else if(d.q){const q=Q[d.q],l=d.l;let r=sel(q);const solo=x=>x==NS||!q.multi||ops(q).some(o=>o.lab==x&&o.f=="!");
@@ -2127,10 +2148,19 @@ document.addEventListener("click",e=>{const m=e.target.closest("mark[data-ir]");
  else if(b.id=="copia")copy($("txt").value);
  else if(b.id=="refaz"){S.ed=null;side();save()}
  else if(b.id=="barb")$("side").scrollIntoView()});
+/* apagar sempre refaz os pontos; ao digitar, ponto no fim fica à espera ("1.000" ou "1000.50") */
+function digita(t,tipo){const a=t.value,dir=(a.slice(t.selectionStart).match(/[\d,]/g)||[]).length;let n=mascara(/^delete/.test(tipo)?a.replace(/\./g,""):a,!tipo||/Paste|Drop/i.test(tipo));
+ if(n!=a){t.value=n;let i=n.length,k=dir;while(k&&i>3)if(/[\d,]/.test(n[--i]))k--;try{t.setSelectionRange(i,i)}catch(e){}}
+ const x=t.parentNode.querySelector(".ext");if(x)x.textContent=ext(t.value)}
+document.addEventListener("change",e=>{const t=e.target,k=t.dataset.f;if(!k)return;const c=campo(k),n=c&&arruma(c,t.value);if(c&&n!=t.value){t.value=n;S.f[k]=n;const x=t.parentNode.querySelector(".ext");if(x)x.textContent=ext(n);side();save()}});
 document.addEventListener("keydown",e=>{const m=e.target.closest?.("mark[data-ir]");if(m&&(e.key=="Enter"||e.key==" ")){e.preventDefault();irPara(m.dataset.ir)}});
-document.addEventListener("input",e=>{const t=e.target;if(t.closest("#doc"))return;if(t.dataset.f){S.f[t.dataset.f]=t.value;const q=Q[t.dataset.f.split("·")[0]];pq(q)}else if(t.id=="extra")poeExtra(t.value);else if(t.id=="txt"){S.ed=t.value;$("ed").hidden=false;save();return}side();save()});
+document.addEventListener("input",e=>{const t=e.target;if(t.closest("#doc"))return;if(t.dataset.f){if("rs"in t.dataset)digita(t,e.inputType||"");S.f[t.dataset.f]=t.value;const q=Q[t.dataset.f.split("·")[0]];pq(q)}else if(t.id=="extra")poeExtra(t.value);else if(t.id=="txt"){S.ed=t.value;$("ed").hidden=false;save();return}side();save()});
 const ok=x=>x&&Array.isArray(x.a)&&x.r&&x.f&&typeof x.x=="string";
-const mig=x=>{if(!x.v3){["nf","xq"].forEach(q=>Object.keys(x.f).forEach(k=>{if(k.startsWith(q+"·"))delete x.f[k]}));x.v3=1}return x};
+const mig=x=>{if(!x.v3){["nf","xq"].forEach(q=>Object.keys(x.f).forEach(k=>{if(k.startsWith(q+"·"))delete x.f[k]}));x.v3=1}
+ /* v4: o nome entrou antes da data de nascimento; valores ganharam máscara */
+ if(!x.v4){[["nf","1 filho"],["nf","1 filha"],["nf","2 ou mais"],["fc","Menores de idade"],["xq","Filho menor"],["vn","Filho menor"],["pk","Filho menor"],["pk","Filha menor"]].forEach(([i,l])=>{const a=i+"·"+l+"·";if(x.f[a+0]){x.f[a+1]=x.f[a+0];delete x.f[a+0]}});
+  if(x.r.en)x.r.en=x.r.en.filter(l=>l!="Fazer a defesa ou manifestação");
+  Object.keys(x.f).forEach(k=>{const c=campo(k);if(c&&x.f[k]&&(c.rs?reais(x.f[k]):1))x.f[k]=arruma(c,x.f[k])});x.v4=1}return x};
 const start=d=>{if(ok(d))S=mig(d);else try{const x=JSON.parse(sessionStorage.getItem(KEY));if(ok(x))S=mig(x)}catch(e){}all()};
 const hot=window.portal?.hot;hot?.snapshot?.(()=>S);
 if(hot?.ready)hot.ready(start);else start(hot?.data);
