@@ -152,6 +152,7 @@ casa|Em casa, nos seus papéis ou no celular|Procure o original. Foto também se
 conta|Empresa de água, luz, telefone ou internet|Peça a 2ª via no aplicativo ou no site da empresa. Se a conta estiver no nome de outra pessoa, traga assim mesmo e avise no atendimento.
 renda|Aplicativo da Carteira de Trabalho Digital, patrão ou Meu INSS|Quem tem carteira assinada pede o contracheque ao patrão ou mostra a Carteira de Trabalho Digital. Quem recebe do INSS tira o extrato no Meu INSS ou pede pelo telefone 135. Quem recebe Bolsa Família traz o cartão ou o extrato.
 ident|Casa da Cidadania (identidade)|Agende em agendamentorg.pb.gov.br. Leve certidão de nascimento ou casamento, comprovante de residência e CPF. A 1ª via da identidade nova é gratuita. Em João Pessoa, a unidade de Jaguaribe atende de preferência idosos e pessoas com deficiência: (83) 3218-4473.
+itin|Itinerância, no prédio ao lado da Defensoria|Procure a servidora Janaira. Ela faz o pedido da 2ª via atualizada da certidão. Leve seu documento e, se tiver, a certidão antiga ou o nome do cartório.
 civil|Cartório de Registro Civil onde o registro foi feito|Peça a certidão atualizada. Se não puder pagar, diga isso e assine a declaração de pobreza: a certidão sai de graça (Lei 6.015/73, art. 30, § 1º). Se o cartório for de outra cidade ou recusar, avise a Defensoria.
 imovel|Cartório de Registro de Imóveis da região do imóvel|Peça a certidão da matrícula atualizada, com o endereço do imóvel ou o número da matrícula. Costuma ser paga: se não puder pagar, fale antes com a Defensoria.
 pref|Prefeitura da cidade do imóvel|Peça o carnê do IPTU ou a ficha de cadastro do imóvel.
@@ -189,11 +190,11 @@ id|Documento com foto e CPF|ident|Serve RG, CNH, carteira de trabalho ou CIN. Se
 resid|Comprovante de residência atualizado, com CEP|conta|
 renda|Comprovante de renda (contracheque, carteira de trabalho, extrato do INSS ou Bolsa Família)|renda|Trabalhador informal: anotar a atividade e juntar extratos bancários ou o Cadastro Único.
 hipo|Declaração de hipossuficiência assinada|dpe|
-ncri|Certidão de nascimento da criança ou adolescente|civil|Se ainda não foi registrada, usar a Declaração de Nascido Vivo.
+ncri|Certidão de nascimento da criança ou adolescente|itin|Se ainda não foi registrada, usar a Declaração de Nascido Vivo.
 cpfcri|CPF da criança ou adolescente|casa|Nas certidões mais novas o CPF já vem impresso.
-nfil|Certidão de nascimento dos filhos|civil|
-nself|Certidão de nascimento ou casamento de quem pede|civil|
-nout|Certidão de nascimento dos outros filhos|civil|
+nfil|Certidão de nascimento dos filhos|itin|
+nself|Certidão de nascimento ou casamento de quem pede (com a averbação, se for divorciado)|itin|
+nout|Certidão de nascimento dos outros filhos|itin|
 gastos|Comprovantes dos gastos da criança (escola, remédio, comida, roupa, aluguel)|lojas|
 banco|Dados da conta ou chave Pix para receber a pensão|banco|Se não tem conta, a abertura pode ser pedida no processo.
 devedor|Endereço, telefone e local de trabalho da outra parte|outra|Vale endereço de parente, rede social ou empresa. Sem isso não há citação.
@@ -215,7 +216,7 @@ pagos|Comprovantes do que já pagou (Pix, recibos, depósitos)|banco|
 gestante|Cartão da gestante, exame ou laudo que comprove a gravidez|saude|
 relac|Fotos, mensagens e outras provas do relacionamento|casa|
 gastosg|Receitas, exames e gastos da gravidez e do enxoval|lojas|
-obitopai|Certidão de óbito do pai ou da mãe da criança|civil|
+obitopai|Certidão de óbito do pai ou da mãe da criança|itin|
 procpai|Cópia do processo de pensão contra o pai ou a mãe|vara|Os avós respondem de forma complementar: mostrar que os pais não pagam ou não podem pagar o suficiente.
 anugua|Termo de concordância dos pais com a guarda|dpeass|
 antec|Certidão de antecedentes criminais de quem pede|tjpb|O TJPB separa a certidão criminal comum da de antecedentes para processo. Conferir o tipo antes de juntar.
@@ -223,8 +224,8 @@ civeis|Certidões cíveis e criminais de quem pede, da Justiça Estadual|tjpb|
 federal|Certidões cíveis e criminais de quem pede, da Justiça Federal|jfed|
 sanid|Atestado de saúde física e mental de quem pede|saude|
 convfam|Provas de que a criança vive com você (fotos, cartão de vacina, consultas)|casa|
-casam|Certidão de casamento atualizada|civil|
-vincas|Certidão de casamento ou de união estável|civil|União sem registro: juntar fotos, contas no mesmo endereço e testemunhas.
+casam|Certidão de casamento atualizada|itin|
+vincas|Certidão de casamento com a averbação do divórcio, ou de união estável|itin|União sem registro: juntar fotos, contas no mesmo endereço e testemunhas.
 laudosa|Laudo médico, se houver doença ou deficiência|saude|
 pacto|Pacto antenupcial|casa|
 imovel|Escritura, contrato, recibo ou financiamento do imóvel|casa|
@@ -236,16 +237,17 @@ uniao|Provas da união (fotos, contas no mesmo endereço, plano de saúde, filho
 decluniao|Declaração de testemunhas sobre a união|dpeass|
 dna|Exame de DNA já feito|casa|
 dnv|Declaração de Nascido Vivo ou prontuário do parto|matern|
-obito|Certidão de óbito|civil|
-docfal|RG, CPF e certidão de nascimento ou casamento da pessoa falecida|casa|
+obito|Certidão de óbito|itin|
+docfal|RG e CPF da pessoa falecida|casa|
+nfal|Certidão de nascimento ou casamento da pessoa falecida|itin|
 herd|Nome, CPF, endereço e telefone dos herdeiros|pessoas|
 anuher|Termo de concordância dos outros herdeiros, com cópia do documento|dpeass|Dispensado se houver dependente habilitado à pensão por morte: só ele recebe.
-nsoc|Certidão de nascimento ou casamento do pai ou da mãe socioafetivos|civil|
+nsoc|Certidão de nascimento ou casamento do pai ou da mãe socioafetivos|itin|
 docreg|Documento e endereço dos pais que estão no registro|outra|
 vinculo|Provas do vínculo (escola, plano de saúde, fotos de datas importantes)|casa|
 termosoc|Termo de reconhecimento assinado|dpe|A partir de 12 anos o filho também assina.
 doccur|RG e CPF da pessoa a ser curatelada|ident|
-ncur|Certidão de nascimento ou casamento atualizada da pessoa a ser curatelada|civil|
+ncur|Certidão de nascimento ou casamento atualizada da pessoa a ser curatelada (com a averbação, se for divorciada)|itin|
 vinccur|Documento que prova o parentesco ou a união com a pessoa|casa|Obrigatório: art. 747, parágrafo único, do CPC.
 laudo|Laudo médico recente, de preferência dos últimos 3 meses|saude|Precisa dizer a doença, desde quando e o que a pessoa consegue ou não fazer com dinheiro e documentos. Sem laudo, registrar o motivo e a tentativa. Não recusar o atendimento.
 receitas|Receitas dos remédios em uso|saude|
@@ -268,9 +270,9 @@ rescis|Termo de rescisão ou declaração de valores a receber|patrao|
 declbens|Declaração de herdeiros e de que não há bens a inventariar|dpe|
 batism|Certidão de batismo|igreja|
 qualquer|Qualquer documento com o nome da pessoa (vacina, escola, título, posto de saúde)|casa|
-docpais|Certidões dos pais, avós ou irmãos|civil|
+docpais|Certidões dos pais, avós ou irmãos|itin|
 negcart|Certidão de que não existe registro|civil|
-certerr|Certidão que precisa ser corrigida|civil|
+certerr|Certidão que precisa ser corrigida|itin|
 certnome|Documentos que mostram o nome ou a data correta|casa|
 recusa|Recusa do cartório por escrito|civil|Maior de 18 anos pode trocar o prenome no cartório, uma vez, sem motivo e sem juiz (Lei 6.015/73, art. 56). Ver primeiro se cabe a via do cartório.
 motnome|Provas do motivo da mudança de nome|casa|
@@ -286,10 +288,10 @@ msgs|Mensagens e convites sem resposta|casa|
 psico|Relatório psicológico|saude|
 citacao|Papel da citação ou intimação, com todas as folhas|casa|O prazo corre: anotar o dia em que a pessoa recebeu e usar o Roteiro de defesa.
 provdef|Provas do que você afirma (conversas, recibos, fotos)|casa|
-anuado|Concordância dos pais, ou certidão de óbito deles|dpeass|
+anuado|Termo de concordância dos pais com a adoção|dpeass|
 habil|Inscrição no cadastro de adoção|vara|Dispensada em casos do art. 50, § 13, do ECA, como a adoção pelo padrasto ou madrasta.
-nadot|Certidão de nascimento ou casamento dos adotantes|civil|
-obitospais|Certidão de óbito dos dois pais|civil|Se só um dos pais morreu, em regra o caminho é a guarda.
+nadot|Certidão de nascimento ou casamento dos adotantes|itin|
+obitospais|Certidão de óbito dos dois pais|itin|Se só um dos pais morreu, em regra o caminho é a guarda.
 indint|Laudo médico que indica a internação, com o motivo|saude|
 partil|Lista dos móveis e bens do casal, com valor aproximado|fazer|
 `;
@@ -312,12 +314,12 @@ ppm|Paternidade com pai falecido|ncri obito herd relac|dna test
 pad|Pai do registro não é o pai biológico|ncri docreg devedor|dna relac test
 soc|Filiação socioafetiva|ncri nsoc docreg vinculo termosoc|test
 tut|Tutela|ncri obitospais nself civeis federal|escola tutelar cras parentes sanid test
-ado|Adoção|ncri nadot civeis federal sanid|habil anuado convfam test
+ado|Adoção|ncri nadot civeis federal sanid|habil anuado obitopai convfam test
 aba|Abandono afetivo|ncri devedor msgs|psico escola tutelar test
 # Casal
 div|Divórcio|casam|devedor nfil banco gastos partil imovel matricula iptu veiculo dividas pacto bo
 ue|União estável|nself uniao|devedor nfil banco gastos decluniao partil imovel matricula veiculo dividas bo test
-uep|União estável com pessoa falecida|nself obito uniao herd|docfal decluniao imovel benef test
+uep|União estável com pessoa falecida|nself obito uniao herd|docfal nfal decluniao imovel benef test
 alx|Pensão entre ex-cônjuges ou ex-companheiros|vincas despesas devedor|laudosa rendaout banco dividas test
 sep|Afastamento do lar|bo devedor|casam nfil test
 # Pessoa com deficiência
@@ -326,12 +328,12 @@ sub|Troca de curador|senten doccur nself motsub parentes|obito anucur benef bens
 tda|Tomada de decisão apoiada|nself apoiad termotda|laudo benef bens
 int|Internação|indint doccur ncur nself|relcaps tutelar
 # Registro civil e valores
-alv|Alvará de pessoa falecida|obito docfal nself depend herd|fgts saldo negat rescis anuher declbens
+alv|Alvará de pessoa falecida|obito docfal nfal nself depend herd|fgts saldo negat rescis anuher declbens
 tar|Registro tardio de nascimento|qualquer docpais negcart|dnv batism escola test
 err|Erro no registro|certerr certnome|docpais batism recusa dnv test
 nom|Mudança de nome|nself|recusa motnome civeis federal protes nout test
 gen|Nome e gênero|nself titulo civeis execcri federal protes eleit trabal|casam milit recusa
-obi|Registro de óbito fora do prazo|declob docfal|sepult titulo benef decluniao test
+obi|Registro de óbito fora do prazo|declob docfal nfal|sepult titulo benef decluniao test
 # Processo em andamento
 def|Defesa: recebeu citação ou intimação|citacao|pagos despesas nout provdef test
 `;
@@ -359,7 +361,7 @@ function lista(ids){const as=ids.map(i=>A.find(a=>a.id==i)).filter(Boolean),nec=
  return as.length?{com:COMUNS,nec:nec.filter(x=>!COMUNS.includes(x)),opc:[...new Set(as.flatMap(a=>a.o))].filter(x=>!nec.includes(x)&&!COMUNS.includes(x))}:{com:[],nec:[],opc:[]}}
 const tudo=ids=>{const l=lista(ids);return[...l.com,...l.nec,...l.opc]};
 /* ---------- folha da pessoa: documentos agrupados por lugar ---------- */
-const ORDEM=["casa","conta","renda","banco","lojas","fazer","outra","pessoas","dpeass"],FIM=["vara","dpe"];
+const ORDEM=["itin","casa","conta","renda","banco","lojas","fazer","outra","pessoas","dpeass"],FIM=["vara","dpe"];
 function local(id,s){const l=L[id];if(id=="tutelar"&&s.bairro){const t=T.find(t=>t.b.includes(s.bairro));if(t)return{n:`Conselho Tutelar, Região ${t.n}`,c:`${t.e}. Telefone (83) ${t.t}: ligue antes de ir. ${l.c}`}}return l}
 function grupos(s){const m=new Map(),fal=tudo(s.acs).filter(d=>s.st[d]=="f");
  for(const d of fal){const l=D[d].l;m.has(l)||m.set(l,[]);m.get(l).push(D[d].n)}
@@ -377,6 +379,7 @@ const jun=a=>a.length<2?a.join(""):a.slice(0,-1).join("; ")+"; e "+a.at(-1),mi=t
 function solar(s){const f=[...tudo(s.acs).filter(d=>s.st[d]=="f").map(d=>D[d].n),...s.ex.map(x=>x.n)],t=tudo(s.acs).filter(d=>s.st[d]=="j").map(d=>D[d].n),o=[];
  if(t.length)o.push(`Foram apresentados: ${jun(t.map(mi))}.`);
  if(f.length)o.push(`Ficaram pendentes: ${jun(f.map(mi))}.`,...(s.ent?[`A parte assistida recebeu a lista dos documentos com os locais onde buscar cada um${quando(s)?" e deve retornar em "+quando(s):""}.`]:quando(s)?[`Retorno em ${quando(s)}.`]:[]));
+ if(s.ent&&tudo(s.acs).some(d=>s.st[d]=="f"&&D[d].l=="itin"))o.push("Foi orientada a procurar a Itinerância, no prédio ao lado, para pedir a 2ª via atualizada das certidões.");
  if(s.obs)o.push(s.obs);return o.join(" ")}
 function word(s){const f=(x,o={})=>`<w:r><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman"/>${o.n?"<w:b/>":""}<w:sz w:val="${o.t||24}"/><w:szCs w:val="${o.t||24}"/></w:rPr><w:t xml:space="preserve">${pXml(x)}</w:t></w:r>`;
  const p=(x,o={})=>`<w:p><w:pPr>${o.k?"<w:keepNext/>":""}<w:keepLines/><w:spacing w:before="${o.an||0}" w:after="${o.de??60}" w:line="264" w:lineRule="auto"/><w:ind w:left="${o.re||0}" w:right="0"${o.pe?` w:hanging="${o.pe}"`:""}/><w:jc w:val="${o.jc||"left"}"/></w:pPr>${f(x,o)}</w:p>`;
