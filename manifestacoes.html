@@ -884,7 +884,7 @@ function campo(c){const[k0,l,t,o]=c,k=nomeCampo(c),v=S.f[k]??"",op=k0.endsWith("
  if(t=="a")return`<label class="larga">${esc(l)}${op}<textarea rows="3" id="f-${k}" data-k="${k}"${typeof o=="string"&&o?` placeholder="Ex.: ${esc(o)}"`:""}>${esc(v)}</textarea></label>`;
  if(t=="tab")return`<div class="larga" id="f-rows" tabindex="-1"><div class="tb"><span>Mês (09/2026)</span><span>Devido (R$)</span><span>Pago (R$)</span><span></span></div>${S.r.map((r,i)=>`<div class="tb">${[["p","mês"],["d","valor devido"],["v","valor pago"]].map(([z,n])=>`<input id="r-${i}-${z}" data-r="${i}" data-z="${z}" aria-label="Linha ${i+1}, ${n}" inputmode="${z=="p"?"text":"decimal"}" autocomplete="off" value="${esc(r[z])}">`).join("")}<button data-del="${i}" aria-label="Apagar linha ${i+1}">×</button></div>`).join("")}<div class="row"><button id="mais">Próximo mês, mesmo valor</button><button id="branca">Linha em branco</button></div></div>`;
  const ls=Array.isArray(o),larga=/^(endereco|fend|wped|vara)$/.test(k);
- return`<label${larga?' class="larga"':""}>${esc(l)}${op}<input id="f-${k}" data-k="${k}" autocomplete="off"${t=="d"?' inputmode="decimal"':""}${ls?` list="l-${k}"`:o?` placeholder="Ex.: ${esc(o)}"`:""} value="${esc(v)}"></label>${ls?`<datalist id="l-${k}">${o.map(x=>`<option value="${esc(x)}">`).join("")}</datalist>`:""}`}
+ return`<label${larga?' class="larga"':""}>${esc(l)}${op}<input id="f-${k}" data-k="${k}" autocomplete="off"${t=="d"?' inputmode="decimal" placeholder="R$ 0,00"':""}${ls?` list="l-${k}"`:o?` placeholder="Ex.: ${esc(o)}"`:""} value="${esc(v)}"></label>${ls?`<datalist id="l-${k}">${o.map(x=>`<option value="${esc(x)}">`).join("")}</datalist>`:""}`}
 function form(){const foco=document.activeElement?.id;
  const g={};Object.entries(ASSUNTOS).forEach(([k,a])=>(g[a[1]]??=[]).push(`<button data-m="${k}" id="m-${k}" aria-pressed="${S.m.includes(k)}">${esc(a[0])}</button>`));
  const T={Localizar:"Localizar e dar andamento",Débito:"Cobrar ou negociar o débito",Pagamento:"Pagamento e conta",Outros:"Outros"};
@@ -899,6 +899,16 @@ function folha(b){switch(b.t){case"end":return`<p class="c"><b>${sp(b.x)}</b></p
 const img=(n,a)=>`<img alt="${a}" src="data:image/png;base64,${TIMBRE["word/media/"+n]}">`;
 const CAB=`<div class="cab">${img("image4.png","Defensoria Pública do Estado da Paraíba")}${img("image1.png","NECIV, Núcleo Especial Cível")}</div>`;
 const ROD=`<div class="rod"><b>Defensoria Pública do Estado da Paraíba</b><br>Rua Deputado Barreto Sobrinho, nº 149, Tambiá, João Pessoa - PB, 58020-680</div>`;
+/* valor em reais: máscara ao digitar (mesma do Roteiro de atendimento). Na tabela, sem o "R$", que já está no título */
+function mascara(s,fim){s=s.replace(/^\s*R\$?/i,"").replace(/[^\d.,]/g,"");
+ if(!s.includes(",")){const m=s.match(/^(.*\d)\.(\d{0,2})$/);if(m){if(!fim)return"R$ "+s;s=m[1]+(m[2]?","+m[2]:"")}}
+ const v=s.indexOf(","),i=(v<0?s:s.slice(0,v)).replace(/\D/g,"").replace(/^0+(?=\d)/,"").slice(0,9),c=v<0?null:s.slice(v+1).replace(/\D/g,"").slice(0,2);
+ if(!i&&!c)return fim||v<0?"":"R$ 0,";
+ return"R$ "+(i||"0").replace(/\B(?=(\d{3})+$)/g,".")+(fim?","+(c||"").padEnd(2,"0"):c==null?"":","+c)}
+function digita(t,tipo){const a=t.value,dir=(a.slice(t.selectionStart).match(/[\d,]/g)||[]).length;let n=mascara(/^delete/.test(tipo)?a.replace(/\./g,""):a,!tipo||/Paste|Drop/i.test(tipo));
+ if(n!=a){t.value=n;let i=n.length,k=dir;while(k&&i>3)if(/[\d,]/.test(n[--i]))k--;try{t.setSelectionRange(i,i)}catch(e){}}}
+const ehDin=t=>t.inputMode=="decimal",emTab=t=>!!t.dataset.r;
+function mascTab(t,tipo){digita(t,tipo);if(emTab(t)){const f=t.selectionStart,n=t.value.replace(/^R\$ ?/,"");if(n!=t.value){t.value=n;const i=Math.max(0,f-3);try{t.setSelectionRange(i,i)}catch(e){}}}}
 function ver(){const on=S.m.length;R=on?montar(S):null;const n=on?R.faltam.length:0;
  $("n").textContent=on?n:"";$("nt").textContent=!on?"Marque um assunto para começar.":n==1?"campo ainda em branco":n?"campos ainda em branco":"Tudo preenchido. Leia a peça antes de baixar.";$("prox").hidden=!n;
  $("al").innerHTML=on?R.alertas.map(x=>`<div class="al">${esc(x)}</div>`).join(""):"";
@@ -923,8 +933,8 @@ document.addEventListener("click",e=>{const mk=e.target.closest("[data-ir]");if(
  else if(b.id=="baixa")baixar();
  else if(b.id=="copia")navigator.clipboard.writeText(emTexto(R.blocos)).then(()=>toast("Texto copiado"),()=>toast("Não consegui copiar. Selecione o texto da peça e copie."));
  else if(b.id=="barb")$("lado").scrollIntoView()});
-const muda=e=>{const t=e.target,k=t.dataset.k;if(k){S.f[k]=t.type=="checkbox"?t.checked:t.value;if(t.tagName=="SELECT"){if(e.type=="change")form()}else ver()}else if(t.dataset.r){S.r[+t.dataset.r][t.dataset.z]=t.value;ver()}};
-document.addEventListener("input",muda);document.addEventListener("change",e=>{if(e.target.tagName=="SELECT")muda(e)});
+const muda=e=>{const t=e.target,k=t.dataset.k;if(ehDin(t)&&(k||t.dataset.r))mascTab(t,e.inputType||"");if(k){S.f[k]=t.type=="checkbox"?t.checked:t.value;if(t.tagName=="SELECT"){if(e.type=="change")form()}else ver()}else if(t.dataset.r){S.r[+t.dataset.r][t.dataset.z]=t.value;ver()}};
+document.addEventListener("input",muda);document.addEventListener("change",e=>{if(e.target.tagName=="SELECT"||ehDin(e.target))muda(e)});
 /*LP>*//* ---------- cópia do processo ---------- */
 const lpGrupo=["pros","end","nloc","cien","desi"];
 const lpc=LeitorProcesso.criar($("lp"),{titulo:"Cópia do processo (opcional)",texto:"Sem o PDF, siga e preencha à mão. Se tiver, anexe a cópia integral baixada do PJe para preencher número, vara, nomes e IDs, e para ver o que o juiz mandou responder.",

@@ -37,6 +37,8 @@ fieldset{border:0;margin:0 0 20px;padding:0}legend{font-weight:700;padding:0;mar
 @media print{@page{size:A4;margin:11mm 14mm}body{background:#fff}body::before,.wrap,#toast{display:none!important}#papel{display:block}
 #papel .on-f{padding:0;border:0;font:11.5pt/1.32 Arial,sans-serif}#papel .on-f+.on-f{break-before:page}#papel h3{font-size:15pt;margin-bottom:6pt}#papel h4{font-size:12.5pt;margin:8pt 0 2pt;color:#111;break-after:avoid}#papel li{margin:1.5pt 0;break-inside:avoid}#papel p{margin-bottom:4pt}#papel .on-v{font-size:14pt}#papel .on-e{font-size:10.5pt;margin-top:8pt;padding-top:6pt}
 #papel .ap{font-size:10.8pt;line-height:1.24}}
+#segue{position:fixed;inset:auto 0 0 0;background:#2f497c;color:#fff;padding:8px max(16px,3vw);display:flex;justify-content:space-between;align-items:center;gap:12px;z-index:5;font-weight:600}#segue button{background:#fff;color:#2f497c;border:0;flex:none}
+@media print{#segue{display:none!important}}
 </style><style>body::before{display:none!important}</style>
 <script>
 /* Ponte com o site: baixar arquivos, copiar texto e seguir o tema claro ou escuro */
@@ -71,7 +73,8 @@ try{Object.defineProperty(navigator,"clipboard",{value:{writeText:copia},configu
 </div>
 <div id="pe"><button id="novo">Novo atendimento</button><p class="mut" style="margin-top:12px">Ferramenta de apoio, em teste. Os textos aguardam revisão do Núcleo. Leia a folha com a pessoa antes de entregar.</p></div>
 </div>
-<div id="papel"></div><div id="toast" role="status" hidden></div>
+<div id="papel"></div><div id="segue" hidden><span id="segt"></span><button type="button" id="segb">Ver a folha</button></div>
+<div id="toast" role="status" hidden></div>
 <script>
 /* BASE COMUM DAS PEÇAS (Roteiro de atendimento e Roteiro de defesa)
  A peça é um texto com uma linha por parágrafo. O começo da linha diz o tipo:
@@ -406,6 +409,10 @@ function prepara(){$("papel").innerHTML=O.falta(s)?"":O.html(s);document.querySe
 addEventListener("beforeprint",prepara);
 document.addEventListener("input",e=>{const k=e.target.dataset.k;if(k){s[k]=e.target.value;folha()}});
 let ant=null;$("novo").onclick=()=>{if(!ant){ant=setTimeout(()=>{ant=null;$("novo").textContent="Novo atendimento"},4000);$("novo").textContent="Apagar tudo e começar?";return}clearTimeout(ant);ant=null;$("novo").textContent="Novo atendimento";s=O.novo();pinta();scrollTo(0,0);toast("Pronto para o próximo.")};
+/* depois de escolher a ação, avisa onde continuar enquanto essa parte não aparece na tela */
+{const alvo=$("corpo"),seg=$("segue");let vis=false;const at=()=>{const n=document.querySelectorAll("#acs [aria-pressed=true]").length;$("segt").textContent=n==1?"1 ação escolhida":n+" ações escolhidas";seg.hidden=!n||vis};
+new IntersectionObserver(e=>{const r=e[e.length-1];vis=r.isIntersecting||r.boundingClientRect.top<0;at()},{rootMargin:"0px 0px -160px 0px"}).observe(alvo);new MutationObserver(at).observe($("acs"),{childList:true});
+$("segb").onclick=()=>alvo.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})}
 pinta();
 }
 </script></body></html>

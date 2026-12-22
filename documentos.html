@@ -23,6 +23,8 @@ input{width:100%;min-height:44px;padding:9px 12px;border:1px solid var(--line);b
 #lista{margin-top:34px}#pe{margin-top:34px;border-top:1px solid var(--line);padding-top:14px}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:6px;z-index:9;max-width:92vw;width:max-content}
 @media(max-width:700px){.gr{grid-template-columns:minmax(0,1fr)}.gr>b{padding:0}}
+#segue{position:fixed;inset:auto 0 0 0;background:#2f497c;color:#fff;padding:8px max(16px,3vw);display:flex;justify-content:space-between;align-items:center;gap:12px;z-index:5;font-weight:600}#segue button{background:#fff;color:#2f497c;border:0;flex:none}
+@media print{#segue{display:none!important}}
 </style><style>body::before{display:none!important}</style>
 <script>
 /* Ponte com o site: baixar arquivos, copiar texto e seguir o tema claro ou escuro */
@@ -48,6 +50,7 @@ try{Object.defineProperty(navigator,"clipboard",{value:{writeText:copia},configu
 <div id="lista"></div>
 <div id="pe"><button id="novo">Novo atendimento</button><p class="mut" style="margin-top:12px">Ferramenta de apoio, em teste. Conselhos Tutelares, identidade, INSS, Caixa, delegacia e gratuidade das certidões foram conferidos nos sites oficiais em 22/12/2026. Endereços e telefones mudam: oriente a pessoa a ligar antes de ir.</p></div>
 </div>
+<div id="segue" hidden><span id="segt"></span><button type="button" id="segb">Marcar os documentos</button></div>
 <div id="toast" role="status" hidden></div>
 <script>
 /* BASE COMUM DAS PEÇAS (Roteiro de atendimento e Roteiro de defesa)
@@ -464,6 +467,10 @@ const d=DocsNucleo.monta($("lista"),{aviso:toast,baixa});let sel=[];
 const pinta=()=>{const g=[...new Set(DocsNucleo.A.map(a=>a.g))];$("acs").innerHTML=g.map(x=>`<div class="gr"><b>${x}</b><div class="row">${DocsNucleo.A.filter(a=>a.g==x).map(a=>`<button data-ac="${a.id}" aria-pressed="${sel.includes(a.id)}">${a.n}</button>`).join("")}</div></div>`).join("")};
 $("acs").addEventListener("click",e=>{const b=e.target.closest("[data-ac]");if(!b)return;const i=b.dataset.ac;sel=sel.includes(i)?sel.filter(x=>x!=i):[...sel,i];pinta();d.acoes(sel);$("acs").querySelector(`[data-ac=${i}]`).focus({preventScroll:true})});
 let ant=null;$("novo").onclick=()=>{if(!ant){ant=setTimeout(()=>{ant=null;$("novo").textContent="Novo atendimento"},4000);$("novo").textContent="Apagar tudo e começar?";return}clearTimeout(ant);ant=null;$("novo").textContent="Novo atendimento";sel=[];d.limpa();d.acoes([]);pinta();scrollTo(0,0);toast("Pronto para o próximo.")};
+/* depois de escolher a ação, avisa onde continuar enquanto essa parte não aparece na tela */
+{const alvo=$("lista"),seg=$("segue");let vis=false;const at=()=>{const n=document.querySelectorAll("#acs [aria-pressed=true]").length;$("segt").textContent=n==1?"1 ação escolhida":n+" ações escolhidas";seg.hidden=!n||vis};
+new IntersectionObserver(e=>{const r=e[e.length-1];vis=r.isIntersecting||r.boundingClientRect.top<0;at()},{rootMargin:"0px 0px -160px 0px"}).observe(alvo);new MutationObserver(at).observe($("acs"),{childList:true});
+$("segb").onclick=()=>alvo.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})}
 pinta();
 }
 </script></body></html>

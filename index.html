@@ -152,12 +152,12 @@ const BASE="";  // no zip, os arquivos ficam na pasta "arquivos/"
 const MODELOS=window.TEM_MODELOS||[],$=i=>document.getElementById(i),raiz=document.documentElement;
 /* Para trocar ou incluir uma ferramenta: nome da aba (#...), arquivo, título e palavras que a busca reconhece */
 const FERRAMENTAS={
-documentos:["documentos.html?v=985f500c","Documentos por ação","lista documento falta certidao cadastro"],
-atendimento:["atendimento.html?v=178a9065","Roteiro de atendimento","inicial acao solar perguntas alimentos pensao gravidicos avos guarda convivencia visitas divorcio uniao estavel paternidade filiacao socioafetiva curatela interdicao decisao apoiada alvara registro nome abandono afetivo"],
-defesa:["defesa.html?v=0e7367d4","Roteiro de defesa","contestacao prazo citacao citado reu audiencia"],
-orientacoes:["orientacoes.html?v=cdb16178","Orientações para o assistido","folha explicar voltar assistido"],
-manifestacoes:["manifestacoes.html?v=bf82ffba","Manifestações rápidas","andamento endereco telefone debito quitacao parcelamento dna desistencia habilitacao dados bancarios laudo desconto folha"],
-calculadora:["calculadora.html?v=7bbeb669","Calculadora do débito de alimentos","calculo pensao atraso juros correcao selic ipca execucao prisao penhora"],
+documentos:["documentos.html?v=0246b715","Documentos por ação","lista documento falta faltando certidao cadastro rg cpf identidade comprovante residencia renda hipossuficiencia declaracao luz agua segunda via tutela adocao internacao alimentos guarda divorcio uniao estavel paternidade curatela alvara registro nome"],
+atendimento:["atendimento.html?v=178a9065","Roteiro de atendimento","inicial peticao acao caso novo entrevista autismo deficiencia bpc violencia solar perguntas alimentos pensao gravidicos avos guarda convivencia visitas divorcio uniao estavel paternidade filiacao socioafetiva curatela interdicao decisao apoiada alvara registro nome abandono afetivo"],
+defesa:["defesa.html?v=d69f7dd3","Roteiro de defesa","contestacao defender prazo citacao citado intimacao intimado mandado oficial justica reu audiencia processado resposta"],
+orientacoes:["orientacoes.html?v=05b05a68","Orientações para o assistido","folha explicar voltar assistido proximo passo retorno alimentos guarda divorcio curatela"],
+manifestacoes:["manifestacoes.html?v=043446eb","Manifestações rápidas","andamento peticao intimacao mandado prisao preso desempregado mudou endereco telefone testemunha audiencia debito quitacao parcelamento dna desistencia habilitacao dados bancarios laudo desconto folha"],
+calculadora:["calculadora.html?v=7bbeb669","Calculadora do débito de alimentos","calculo calcular conta quanto deve divida valor debito planilha 13 pensao alimentos atraso juros correcao selic ipca execucao prisao penhora"],
 jurisprudencia:["jurisprudencia.html?v=7c537011","Pesquisa de jurisprudência","julgado precedente citacao stj tjpb stf tribunal sumula tese ementa acordao"],
 correcao:["correcao.html?v=488ada43","Correção de peças","corrigir revisar conferir peca protocolo pje"]};
 const quadros={};
@@ -198,12 +198,30 @@ addEventListener("message",e=>{
 });
 
 /* ---------- modelos ---------- */
-const sem=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase(),termos=s=>sem(s).split(/\s+/).filter(Boolean);
-const filtra=t=>MODELOS.filter(m=>{const x=sem(m.grupo+" "+m.nome);return t.every(p=>x.includes(p))});
+const sem=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+/* a busca entende as palavras do balcão: ignora "de", "minha", "quero"..., troca por sinônimos e aceita uma letra errada */
+const VAZIAS=new Set("a o as os um uma e ou de do da dos das em no na nos nas para pra por pelo pela com sem que se ao aos me meu minha meus minhas seu sua ele ela eu foi fui esta ta tem ter ver quero quer preciso precisa fazer faco como nao recebi recebeu entrar".split(" "));
+const SINONIMOS=[["pensao","alimentos","alimentar","alimenticia"],["visita","convivencia"],["interdicao","curatela","curador","interditar"],["separacao","divorcio","divorciar","separar"],["avo","avoengo","avoenga","neto"],["atrasada","atrasado","atraso","debito","divida","devendo","execucao","cumprimento"],["paternidade","dna","filiacao"],["obito","falecido","falecida","falecimento","morte","morreu"],["casa","imovel","bens","partilha"],["reduzir","reducao","diminuir","revisional"],["desempregado","desemprego","justificativa","revisional"],["aumentar","aumento","majoracao","revisional"],["exoneracao","exonerar","parar","maior"],["socioafetiva","socioafetivo","padrasto","madrasta"],["nome","prenome","sobrenome"],["gravida","gravidez","gestante","gravidicos"],["citado","citacao","intimado","intimacao"],["prisao","preso","prender"],["marido","esposa","conjuge","divorcio"],["companheiro","companheira","uniao"],["conta","bancarios"],["emprego","empresa","folha"],["acordo","parcelamento","proposta"]];
+const base=p=>p.length>3?p.replace(/(oes|aes)$/,"ao").replace(/s$/,""):p;
+const GRUPO=new Map();SINONIMOS.forEach(g=>g.forEach(p=>GRUPO.set(base(p),[...(GRUPO.get(base(p))||[]),...g.map(base)])));
+const palavras=s=>sem(s).split(/[^a-z0-9]+/).filter(Boolean).map(base);
+for(const m of MODELOS)m.p=palavras(m.grupo+" "+m.nome);for(const f of Object.values(FERRAMENTAS))f.p=palavras(f[1]+" "+f[2]);
+const VOC=new Set([...GRUPO.keys(),...MODELOS.flatMap(m=>m.p),...Object.values(FERRAMENTAS).flatMap(f=>f.p)]);
+/* duas palavras com no máximo uma letra trocada, a mais ou a menos */
+const quase=(a,b)=>{if(Math.abs(a.length-b.length)>1)return false;let i=0;while(i<a.length&&a[i]==b[i])i++;const x=a.slice(i),y=b.slice(i);return x.slice(1)==y.slice(1)||x.slice(1)==y||x==y.slice(1)};
+/* cada termo digitado vira [ele mesmo, sinônimos]. A última palavra pode estar pela metade */
+function busca(s){const l=palavras(s),u=l.filter(p=>!VAZIAS.has(p));return(u.length?u:l).map(p=>{
+  let c=p;if(p.length>4&&![...VOC].some(v=>v.startsWith(p)))c=[...VOC].find(v=>quase(p,v))||p;
+  return[c,...(GRUPO.get(c)||[])]})}
+/* 2 pela palavra digitada, 1 pelo sinônimo, 0 se não tem */
+const nota=(t,ps)=>t.map(a=>ps.some(p=>p.startsWith(a[0]))?2:a.slice(1).some(x=>ps.includes(x))?1:0);
+/* primeiro o que traz todas as palavras; se nada traz todas, o que traz mais delas */
+function acham(t,l){const r=l.map(x=>{const n=nota(t,x.p);return{x,q:n.filter(Boolean).length,s:n.reduce((a,b)=>a+b,0)}}),m=Math.max(0,...r.map(y=>y.q));return m?r.filter(y=>y.q==m).sort((a,b)=>b.s-a.s).map(y=>y.x):[]}
+const filtra=t=>t.length?acham(t,MODELOS):MODELOS;
 const link=m=>{const a=document.createElement("a");a.href=BASE+m.arquivo+"?v=d094f6f9";a.download=m.nome+".docx";a.textContent=m.nome;return a};
 $("qt").textContent=MODELOS.length;
 function lista(){
-  const t=termos($("busca").value),ac=filtra(t),gs=[...[...new Set(ac.map(m=>m.grupo))].map(g=>[g,ac.filter(m=>m.grupo==g)])];
+  const t=busca($("busca").value),ac=filtra(t),gs=[...[...new Set(ac.map(m=>m.grupo))].map(g=>[g,ac.filter(m=>m.grupo==g)])];
   $("indice").replaceChildren();
   $("grupos").replaceChildren(...gs.map(([g,itens])=>{
     const s=document.createElement("section"),h=document.createElement("h2"),l=document.createElement("div"),b=document.createElement("button"),n=document.createElement("span");
@@ -216,11 +234,12 @@ $("busca").addEventListener("input",lista);
 /* ---------- busca da página inicial: ferramentas e modelos ---------- */
 const fecha=()=>{$("acha").hidden=true};
 function acha(){
-  const t=termos($("ir").value),c=$("acha");if(!t.length)return fecha();
+  const t=busca($("ir").value),c=$("acha");if(!t.length)return fecha();
   const linha=(a,d)=>{const s=document.createElement("small");s.textContent=d;a.append(s);return a};
-  const fs=Object.entries(FERRAMENTAS).filter(([,f])=>{const x=" "+sem(f[1]+" "+f[2]);return t.every(p=>x.includes(" "+p))}).slice(0,3).map(([k,f])=>{const a=document.createElement("a");a.href="#"+k;a.textContent=f[1];return linha(a,"Abrir")});
+  const fs=acham(t,["atendimento",...Object.keys(FERRAMENTAS).filter(k=>k!="atendimento")].map(k=>({k,f:FERRAMENTAS[k],p:FERRAMENTAS[k].p}))).slice(0,3).map(({k,f})=>{const a=document.createElement("a");a.href="#"+k;a.textContent=f[1];return linha(a,"Abrir")});
   const ms=filtra(t),L=[...fs,...ms.slice(0,5).map(m=>linha(link(m),"Baixar"))];
   if(ms.length>5){const a=document.createElement("a");a.href="#modelos";a.textContent="Ver os "+ms.length+" modelos";a.onclick=()=>{$("busca").value=$("ir").value;lista()};L.push(a)}
+  if(!L.length){const p=document.createElement("p");p.textContent="Nenhuma ferramenta ou modelo com esse assunto. Tente outra palavra.";L.push(p)}
   const j=document.createElement("a");j.href="#jurisprudencia";j.textContent="Pesquisar na jurisprudência";j.onclick=()=>{termo=$("ir").value.trim();leva()};L.push(j);
   c.replaceChildren(...L);c.scrollTop=0;c.hidden=false;
 }
