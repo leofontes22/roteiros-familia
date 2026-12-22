@@ -43,9 +43,19 @@ summary{cursor:pointer;font-weight:600;min-height:44px;padding:10px 0;color:var(
 #papel{display:none}
 @media(max-width:760px){.total{grid-template-columns:minmax(0,1fr)}.dupla{grid-column:auto}
  .tv thead{display:none}.tv,.tv tbody{display:block}.tv tr{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;border-bottom:1px solid var(--line);padding:10px 0}.tv td{display:block;border:0;text-align:left!important;padding:2px 0;white-space:normal}.tv td::before{content:attr(data-t);display:block;font-size:13px;color:var(--mut);font-weight:400}.tv td:first-child,.tv td.lar{grid-column:1/-1;font-weight:700}.tv td input,.tv td input[inputmode],.tv td input[type=date]{width:100%;text-align:left}.tv tr.gr{display:block;padding:6px 0}.tv tr.gr td{padding:8px}}
-@media print{@page{size:A4;margin:14mm 14mm 16mm}body{background:#fff;color:#000}body::before,.wrap,#toast{display:none!important}
- #papel{display:block;font:11pt/1.4 "Times New Roman",Tinos,serif;color:#000}#papel .cab{display:flex;justify-content:center;align-items:center;gap:8px;margin:0 0 16pt}#papel .cab img:first-child{width:46%}#papel .cab img:last-child{width:31%}
- #papel h1{font:bold 13pt "Times New Roman",Tinos,serif;color:#000;text-align:center;letter-spacing:0;margin:0 0 10pt}#papel p{max-width:none;margin:0 0 6pt;text-align:justify}#papel table{font-size:9.5pt;margin:8pt 0 10pt}#papel th,#papel td{border:1px solid #000;color:#000;text-align:center!important;padding:3pt 4pt;white-space:normal}#papel th{background:#d9e2ec;-webkit-print-color-adjust:exact;print-color-adjust:exact}#papel tr{break-inside:avoid}#papel .rod{text-align:center;font:8.5pt Calibri,Carlito,sans-serif;margin-top:14pt}}
+/* folha impressa: mesmas medidas do timbrado do Word. Margem zero tira a data e o endereço que o navegador põe nas bordas; cabeçalho e rodapé se repetem em cada página */
+@media print{@page{size:A4;margin:0}html,body{background:#fff;color:#000;margin:0;padding:0}body::before,.wrap,#toast{display:none!important}
+ #papel{display:block;font:12pt/1.38 "Times New Roman",Tinos,serif;color:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ #papel table{border-collapse:collapse;width:100%;margin:0;table-layout:fixed;font-size:inherit}
+ #papel .fl>*>tr>td{border:0;padding:0 2cm 0 3cm;text-align:left;white-space:normal;vertical-align:top}
+ #papel .fl>thead{display:table-header-group;break-inside:avoid}#papel .fl>tfoot{display:table-footer-group;break-inside:avoid}
+ #papel .cab{padding-top:.63cm;box-sizing:border-box;display:flex;justify-content:center;align-items:flex-end;gap:.3cm;height:2.9cm;margin-bottom:.7cm}
+ #papel .cab img{display:block;max-width:none}#papel .cab img:first-child{width:8.31cm;height:1.97cm}#papel .cab img:last-child{width:5.64cm;height:2.17cm}
+ #papel .vao{height:2.4cm}
+ #papel .rod{position:fixed;left:0;right:0;bottom:0;height:1.95cm;overflow:hidden;box-sizing:border-box;padding:0 2cm 0 3cm;text-align:center;font:9pt/1.25 Calibri,Carlito,Arial,sans-serif}#papel .rod b{font-size:10.5pt}
+ #papel .faixa{position:absolute;left:0;right:0;bottom:0;height:.75cm;overflow:hidden}#papel .faixa img{position:absolute;left:0;bottom:0;width:100%;max-width:none;height:29.6cm}
+ #papel h1{font:bold 12pt "Times New Roman",Tinos,serif;color:#000;text-align:center;letter-spacing:0;margin:0 0 12pt}#papel p{max-width:none;margin:0 0 3pt;text-align:justify;orphans:2;widows:2}#papel .jt{break-after:avoid}
+ #papel .dt{font-size:9pt;line-height:1.15;margin:4pt 0 10pt}#papel .dt th,#papel .dt td{border:1px solid #000;color:#000;text-align:center;padding:2.5pt 3pt;white-space:normal}#papel .dt th{background:#d9e2ec;font-size:8pt}#papel .dt tr{break-inside:avoid}}
 </style><style>body::before{display:none!important}</style>
 <script>
 /* Ponte com o site: baixar arquivos, copiar texto e seguir o tema claro ou escuro */
@@ -352,9 +362,14 @@ async function baixar(){const nome=nomeArq()+".docx",dado=new Blob([gerarWord(do
  if(window.portal?.use){try{const d=await portal.use("downloads");if(d){await d.save({filename:nome,data:dado});toast("Baixado");return}}catch(e){toast("O arquivo não foi salvo. Tente de novo.");return}toast("Este navegador não deixa baixar por aqui.");return}
  const a=document.createElement("a");a.href=URL.createObjectURL(dado);a.download=nome;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),9e3);toast("Baixado")}
 const sp=s=>pedacos(s).map(p=>p.n?`<b>${esc(p.x)}</b>`:esc(p.x)).join("");
-function imprimir(){const img=n=>`<img alt="" src="data:image/png;base64,${TIMBRE["word/media/"+n]}">`;
- $("papel").innerHTML=`<div class="cab">${img("image4.png")}${img("image1.png")}</div>`+documento().map(b=>b.t=="tit"?`<h1>${sp(b.x)}</h1>`:b.t=="tab"?`<table><thead><tr>${b.cab.map(c=>`<th>${c}</th>`).join("")}</tr></thead><tbody>${b.r.map((r,i)=>`<tr>${r.map(c=>i==b.r.length-1?`<td><b>${esc(c)}</b></td>`:`<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table>`:`<p>${b.t=="h"?`<b>${sp(b.x)}</b>`:sp(b.x)}</p>`).join("")+`<div class="rod"><b>Defensoria Pública do Estado da Paraíba</b><br>Rua Deputado Barreto Sobrinho, nº 149, Tambiá, João Pessoa - PB, 58020-680</div>`;
- const t=document.title;document.title=nomeArq();print();document.title=t}
+async function imprimir(){const img=n=>`<img alt="" src="data:image/png;base64,${TIMBRE["word/media/"+n]}">`,
+  bloco=b=>b.t=="tit"?`<h1>${sp(b.x)}</h1>`:b.t=="tab"?`<table class="dt"><thead><tr>${b.cab.map(c=>`<th>${c}</th>`).join("")}</tr></thead><tbody>${b.r.map((r,i)=>`<tr>${r.map(c=>i==b.r.length-1?`<td><b>${esc(c)}</b></td>`:`<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table>`:b.t=="h"?`<p class="jt"><b>${sp(b.x)}</b></p>`:`<p>${sp(b.x)}</p>`;
+ $("papel").innerHTML=`<table class="fl"><thead><tr><td><div class="cab">${img("image4.png")}${img("image1.png")}</div></td></tr></thead><tbody><tr><td>${documento().map(bloco).join("")}</td></tr></tbody><tfoot><tr><td><div class="vao"></div></td></tr></tfoot></table><div class="rod"><b>Defensoria Pública do Estado da Paraíba</b><br>Rua Deputado Barreto Sobrinho, nº 149, Tambiá, João Pessoa - PB, 58020-680<div class="faixa">${img("image2.png")}</div></div>`;
+ /* sem esta espera o navegador imprime antes de abrir os logos, e a folha sai sem o timbrado */
+ await Promise.all([...$("papel").querySelectorAll("img")].map(x=>x.decode().catch(()=>{})));
+ /* dentro do site, o nome do PDF vem do título da página de fora; aberto como arquivo, o navegador não deixa mudar */
+ const ds=[document];try{if(top!=self&&top.document)ds.push(top.document)}catch(e){}
+ const ts=ds.map(d=>d.title);ds.forEach(d=>d.title=nomeArq());print();ds.forEach((d,i)=>d.title=ts[i])}
 /* o que segue para as Manifestações rápidas: valores prontos, sem refazer a conta lá */
 function pacoteManif(){const o=S.pen,g=R.usa.slice(0,1),ini=Math.min(...g[0].L.map(x=>x.venc)),fim=Math.max(...g[0].L.map(x=>x.venc)),per=mDia(ini)==mDia(fim)?brMes(mDia(ini)):brMes(mDia(ini))+" a "+brMes(mDia(fim));
  return{v:1,rito:o.rito=="pen"||g[0].k=="pen"?"pen":"pri",fora:R.g.filter(x=>x!=g[0]).reduce((s,x)=>s+x.tot,0),aju:R.aj!=null&&o.aju?brMes(mDia(R.aj)):"",fixado:o.base=="fix"?reais(centavos(o.fix)):String(o.pct).replace("%","").trim()+"% "+(o.base=="sm"?"do salário mínimo":"dos rendimentos"),

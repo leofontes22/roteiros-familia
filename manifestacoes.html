@@ -420,7 +420,7 @@ const GERAL=[
  ["onome","Nome da outra parte","t"],
  ["osx","Tratamento da outra parte","s",{f:"a (feminino)",m:"o (masculino)"}],
  ["idint?","ID da intimação que esta peça responde","t","168000000"],
- ["def?","Nome da defensora, para constar na assinatura","t"]];
+ ["def?","Nome do(a) defensor(a), para constar na assinatura","t"]];
 const eh=(k,...v)=>f=>v.includes(f[k]);
 const ASSUNTOS={
  end:["Endereço ou telefone","Localizar",[
@@ -448,6 +448,9 @@ const ASSUNTOS={
   ["rows","Meses em aberto","tab",null,eh("dcal","tab")],
   ["dtot","Total da planilha","d","",eh("dcal","pla")],["dper","Período da planilha","t","agosto a novembro de 2026",eh("dcal","pla")],
   ["dep","Em que ponto está","s",{a:"ainda não foi intimado para pagar",b:"foi intimado e não pagou",c:"a prisão já foi decretada"},eh("rito","pri")],
+  ["dcom","Como foi intimado para pagar","s",{o:"por oficial de justiça",w:"só por WhatsApp ou outro meio"},f=>f.rito=="pri"&&f.dep=="b"],
+  ["dint","Data em que foi intimado","t","10/11/2026",f=>f.rito=="pri"&&f.dep=="b"],
+  ["dcer","ID da certidão do oficial de justiça","t","",f=>f.rito=="pri"&&f.dep=="b"&&f.dcom!="w"],
   ["den","Em que ponto está","s",{a:"ainda não foi intimado para pagar",b:"o prazo passou sem pagamento"},eh("rito","pen")],
   ["dsis?","Pedir SISBAJUD e RENAJUD","c",null,f=>f.rito=="pen"&&f.den=="b"],
   ["dinf?","Pedir INFOJUD e SNIPER","c",null,f=>f.rito=="pen"&&f.den=="b"],
@@ -474,6 +477,8 @@ const ASSUNTOS={
  quit:["Quitação","Pagamento",[
   ["qper","Período quitado","t","agosto a outubro de 2026"],
   ["qpri","Há ordem de prisão?","s",{n:"não",m:"mandado expedido",p:"a pessoa está presa"}],
+  ["qblo?","Há valor bloqueado ou bem penhorado para liberar","c",null,f=>f.papel!="dev"],
+  ["qpro?","Há protesto ou nome em cadastro de inadimplentes para baixar","c",null,f=>f.papel!="dev"],
   ["rows","Meses cobrados e pagos","tab",null,eh("papel","dev")]]],
  folha:["Desconto em folha","Pagamento",[
   ["ffix","Quanto foi fixado de pensão","t","25%"],
@@ -560,11 +565,12 @@ function montar(S,modelo){
   if(!doA){const ho=op("ehor",x=>Bm+" costuma ser "+gb("encontrado","encontrada","encontrado(a)")+" no local em "+x+".","dias e horários");if(ho)p(ho)}
   if(doA){pd("a "+N("ATUALIZAÇÃO DO ENDEREÇO")+" e do telefone "+dA+" nos autos, para que as próximas intimações pessoais sejam dirigidas a eles");docs.push("Comprovante de residência atual");al.push("Enquanto o novo endereço não estiver no processo, as intimações enviadas ao antigo valem (art. 274, parágrafo único, do CPC). Protocole logo.")}
   else{pd("a "+N("ATUALIZAÇÃO DO ENDEREÇO "+MAI(dB))+" nos autos");
-   const man=f.eti=="pris"?"a "+at+" "+dB+" na unidade prisional indicada":"a expedição de novo mandado de "+at+" para o endereço indicado"+(f.epre?", por carta precatória":"");
+   const man=f.eti=="pris"?"a "+at+" "+dB+" na unidade prisional indicada":(f.efim=="cit"?"a expedição de "+N("MANDADO DE CITAÇÃO")+", a ser cumprido por oficial de justiça no endereço indicado":"a expedição de novo mandado de "+at+" para o endereço indicado")+(f.epre?", por carta precatória":"");
    const pri=(f.efim=="int"&&f.erit)||(S.m.includes("deb")&&f.rito=="pri");
    if(pri){p("Como a cobrança segue o rito da prisão, a intimação precisa ser pessoal, por oficial de justiça (art. 528 do CPC):");cit(TEXTO.wpp);
     pd("a expedição de mandado de "+N("INTIMAÇÃO PESSOAL")+" "+dB+", a ser cumprido por oficial de justiça "+(f.eti=="pris"?"na unidade prisional indicada":"no endereço indicado")+(f.epre?", por carta precatória":"")+(tem("etel")||modelo?", com o uso do telefone informado apenas para contato prévio e localização":""));
     if(f.ewpp)al.push("No rito da prisão, a peça não pede intimação por WhatsApp: a 4ª Turma do STJ anulou prisões decretadas depois de intimação feita só pelo aplicativo. O número vai apenas para ajudar o oficial de justiça.")}
+   else if(f.efim=="cit"){pd(man);if(f.ewpp)al.push("Para citação, a peça pede o oficial de justiça. O WhatsApp fica para as intimações fora do rito da prisão, e o número informado ajuda na localização.")}
    else if(f.ewpp&&(tem("etel")||modelo)){pd("a "+N((f.efim?MAI(at):at)+" POR WHATSAPP")+", no número informado, com a confirmação da identidade "+dB+" e a certificação nos autos");pd("se não for possível o cumprimento por WhatsApp, "+man)}else pd(man);
    if(f.ewpp&&!tem("etel")&&!modelo)al.push("Você marcou WhatsApp, mas falta o telefone.")}},
  nloc(){const at=f.nfim=="int"?"intimação":f.nfim=="cit"?"citação":lac("nfim","citação ou intimação");
@@ -640,11 +646,13 @@ function montar(S,modelo){
    if(!f.dep)pd(lac("dep","pedido conforme o ponto em que está o processo"));
    const jaMand=S.m.includes("end")&&f.ede=="o"&&f.efim=="int";
    if(jaMand&&(f.dep=="b"||f.dep=="c"))al.push("Você marcou que o devedor já foi intimado e também pediu nova intimação no endereço. Confira se os dois pedidos fazem sentido juntos.");
-   if(f.dep=="a")pd((jaMand?"que o mandado traga a ordem":"a "+N("INTIMAÇÃO PESSOAL "+MAI(dB))+", por oficial de justiça,")+" para, em 3 (três) dias, pagar o débito e as parcelas que vencerem, provar que pagou ou justificar a impossibilidade absoluta de fazê-lo (art. 528, *caput* e § 2º, do CPC), sob pena de protesto e de prisão civil");
-   if(f.dep=="b"){p(Bm," foi ",gb("intimado","intimada","intimado(a)")," para pagar, provar o pagamento ou justificar a impossibilidade absoluta de fazê-lo, e o débito continua em aberto. Nessa hipótese, a lei determina a prisão civil:");cit(TEXTO.p3);
+   const wpp=f.dep=="b"&&f.dcom=="w";
+   if(wpp){p("A intimação anterior não foi feita por oficial de justiça. Para que o cumprimento siga pelo rito da prisão sem nulidade, a intimação precisa ser pessoal (art. 528 do CPC):");cit(TEXTO.wpp);al.push("Intimação só por WhatsApp não autoriza a prisão. Por isso a peça pede a intimação por oficial de justiça, e não a prisão.")}
+   if(f.dep=="a"||wpp)pd((jaMand?"que o mandado traga a ordem":"a "+N("INTIMAÇÃO PESSOAL "+MAI(dB))+", por oficial de justiça,")+" para, em 3 (três) dias, pagar o débito e as parcelas que vencerem, provar que pagou ou justificar a impossibilidade absoluta de fazê-lo (art. 528, *caput* e § 2º, do CPC), sob pena de protesto e de prisão civil");
+   if(f.dep=="b"&&!wpp){p(Bm," foi ",gb("intimado","intimada","intimado(a)")," ",f.dcom=="o"||modelo?"pessoalmente, por oficial de justiça,":lac("dcom","como foi intimado")," em ",v("dint","data")," (ID. ",v("dcer","ID da certidão"),"), para pagar, provar o pagamento ou justificar a impossibilidade absoluta de fazê-lo, e o débito continua em aberto. Nessa hipótese, a lei determina a prisão civil:");cit(TEXTO.p3);
     pd("a "+N("DECRETAÇÃO DA PRISÃO CIVIL "+MAI(dB))+", em regime fechado, com a expedição do "+N("MANDADO DE PRISÃO")+" (art. 528, §§ 3º e 4º, do CPC)");pd("o protesto do pronunciamento judicial (art. 528, §§ 1º e 3º, do CPC)");
-    al.push("Confira nos autos se a intimação para pagar foi feita por oficial de justiça (só por WhatsApp não basta para a prisão) e se não há justificativa pendente de decisão. Se houver, a resposta a ela vem antes do pedido de prisão.")}
-   if(parcial&&(f.dep=="b"||f.dep=="c")){p("O pagamento de apenas uma parte do débito não afasta a prisão, conforme decidiu a Terceira Turma do Superior Tribunal de Justiça:");cit(TEXTO.parc)}
+    al.push("Confira nos autos se não há justificativa pendente de decisão. Se houver, a resposta a ela vem antes do pedido de prisão.")}
+   if(parcial&&!wpp&&(f.dep=="b"||f.dep=="c")){p("O pagamento de apenas uma parte do débito não afasta a prisão, conforme decidiu a Terceira Turma do Superior Tribunal de Justiça:");cit(TEXTO.parc)}
    if(f.dep=="c"){p("A prisão civil já foi decretada e o débito continua em aberto. Apenas o pagamento das parcelas suspende o cumprimento da ordem (art. 528, § 6º, do CPC).");
     pd("a expedição ou a renovação do "+N("MANDADO DE PRISÃO")+", com o valor atualizado do débito")}
   }else{
@@ -698,7 +706,9 @@ function montar(S,modelo){
   if(!f.qpri)lac("qpri");
   if(f.qpri=="m")pd("a suspensão imediata da ordem de prisão, com a expedição de "+N("CONTRAMANDADO DE PRISÃO")+" (art. 528, § 6º, do CPC)");
   if(f.qpri=="p"){pd("a suspensão imediata da ordem de prisão, com a expedição urgente de "+N("ALVARÁ DE SOLTURA")+" (art. 528, § 6º, do CPC)");al.push("Pessoa presa: avise a defensora agora e protocole como urgente.")}
-  pd("a "+N("EXTINÇÃO DO PROCESSO")+" pela satisfação da obrigação (art. 924, II, do CPC)")},
+  pd("a "+N("EXTINÇÃO DO PROCESSO")+" pela satisfação da obrigação (art. 924, II, do CPC)");
+  if(f.papel!="dev"&&f.qblo)pd("a "+N("LIBERAÇÃO DOS VALORES E BENS")+" bloqueados ou penhorados nestes autos");
+  if(f.papel!="dev"&&f.qpro)pd("o "+N("CANCELAMENTO DO PROTESTO E DA INSCRIÇÃO")+" em cadastro de inadimplentes (arts. 517, § 4º, e 782, § 4º, do CPC)")},
  folha(){h("DO DESCONTO EM FOLHA DE PAGAMENTO");const b={sm:"do salário mínimo vigente",ren:"dos rendimentos "+(f.papel=="dev"||f.papel=="reu"?dA:dB),val:""};
   const devA=f.papel=="dev"||f.papel=="reu",D=devA?A:B,dD=devA?dA:dB;
   const fx=f.fbas=="val"?din("ffix","valor da pensão"):tem("ffix")?pctExt(f.ffix):lac("ffix","percentual");
@@ -741,7 +751,7 @@ function montar(S,modelo){
   ped.forEach((x,i)=>fim.push({t:"ped",x:String.fromCharCode(97+i)+") "+x+(i==ped.length-1?".":i==ped.length-2?"; e":";")}))}
  fim.push({t:"f",x:"Termos em que, respeitosamente,",a:1},{t:"f",x:"Pede deferimento."},{t:"f",x:"João Pessoa/PB, na data do protocolo.",a:1});
  if(S.m.includes("desi")||(S.m.includes("quit")&&f.papel!="dev"))fim.push({t:"f",x:"________________________________________",a:2},{t:"f",x:N(V("nome"))},{t:"f",x:PA});
- if(tem("def"))fim.push({t:"f",x:N(V("def")),a:1},{t:"f",x:N("DEFENSORA PÚBLICA")});else fim.push({t:"f",x:N("DEFENSORA PÚBLICA"),a:1});
+ if(tem("def"))fim.push({t:"f",x:N(V("def")),a:1},{t:"f",x:N("DEFENSOR(A) PÚBLICO(A)")});else fim.push({t:"f",x:N("DEFENSOR(A) PÚBLICO(A)"),a:1});
  fim.push({t:"f",x:"Assinatura Eletrônica"});
  const nd=limpa(f.proc).replace(/\D/g,"");if(nd&&nd.length!=20)al.unshift("O número do processo tem "+nd.length+" dígitos; o padrão atual tem 20. Confira.");
  else if(nd&&!cnjOk(nd))al.unshift("O número do processo não confere com o dígito verificador. Confira se algum número foi trocado.");
