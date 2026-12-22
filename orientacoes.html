@@ -63,7 +63,7 @@ try{Object.defineProperty(navigator,"clipboard",{value:{writeText:copia},configu
 <div><h2>Ajuste ao caso</h2><div id="ops"></div>
 <div class="cs"><label id="lval">Valor da pensão hoje (opcional)<input data-k="valor" placeholder="30% do salário mínimo" autocomplete="off"></label><label>Voltar no dia<input type="date" data-k="data"></label><label>Horário<input type="time" data-k="hora"></label>
 <label>Voltar se ficar sem notícia por<select data-k="sem"><option value="30">30 dias</option><option value="60">60 dias</option><option value="90">90 dias</option><option value="">Não incluir</option></select></label>
-<label>Telefone do Núcleo (opcional)<input data-k="fone" inputmode="tel" autocomplete="off"></label><label>Número do processo (opcional)<input data-k="proc" autocomplete="off"></label><label>Nome (opcional)<input data-k="nome" autocomplete="off"></label></div>
+<label>Número do processo (opcional)<input data-k="proc" autocomplete="off"></label><label>Nome (opcional)<input data-k="nome" autocomplete="off"></label></div>
 <label class="lg">Observação para a pessoa (opcional)<input data-k="obs" autocomplete="off"></label></div>
 <div class="lado"><h2>Folha para a pessoa levar</h2><p class="av" id="av" role="status"></p>
 <div class="row"><button class="pri" data-a="imp">Imprimir</button><button data-a="word">Baixar em Word</button><button data-a="zap">Copiar para WhatsApp</button><button data-a="sol">Copiar para o SOLAR</button></div>
@@ -160,14 +160,14 @@ const TIMBRE={
  Precisa de peca-base.js antes (pacote, TIMBRE e pXml).
 
  COMO EDITAR
-  CONTATO  telefone do Núcleo, endereço e horário que saem em todas as folhas
+  CONTATO  endereço e horário que saem em todas as folhas (sem telefone: decisão de Leonardo, 22/12/2026)
   FLUXOS   passos do processo. {agora} e {prova} recebem as frases da ação escolhida
   ACOES    id | nome | fluxo | pensão que já vem marcada
   FRASES   por ação: agora (o que o juiz pode decidir logo), prova, vale (enquanto espera), volte (quando voltar)
   PENSAO   o que vale para a pensão, conforme a pessoa recebe ou paga e se já há decisão
  Escreva como quem fala com a pessoa: frase curta, sem palavra de processo sem explicação. */
 const OrientaNucleo=(()=>{
-const CONTATO={fone:"",end:"Defensoria Pública, Rua Deputado Barreto Sobrinho, 149, Tambiá, João Pessoa.",hora:"Atendimento de segunda a quinta, das 7h às 13h."};
+const CONTATO={end:"Defensoria Pública, Rua Deputado Barreto Sobrinho, 149, Tambiá, João Pessoa.",hora:"Atendimento presencial, de segunda a quinta, das 7h às 13h."};
 
 const ACOES=`
 # Pensão
@@ -319,7 +319,7 @@ const A=[];let gr="";for(const p of lin(ACOES)){if(p[0][0]=="#"){gr=p[0].slice(2
 const ac=id=>A.find(a=>a.id==id),uni=a=>[...new Set(a.filter(Boolean))];
 const erros=A.filter(a=>!FLUXOS[a.f]||!FRASES[a.id]).map(a=>a.id);if(erros.length)console.error("Orientações, corrigir:",erros.join(", "));
 const ACORDO=["ali","alm","ofe","rev","exo","gua","gut","div","ue","alx"];
-const novo=()=>({acs:[],p:null,etapa:"pet",acordo:false,exe:"pri",def:"out",disc:null,valor:"",data:"",hora:"",sem:"60",proc:"",nome:"",obs:"",fone:CONTATO.fone});
+const novo=()=>({acs:[],p:null,etapa:"pet",acordo:false,exe:"pri",def:"out",disc:null,valor:"",data:"",hora:"",sem:"60",proc:"",nome:"",obs:""});
 
 /* ---------- escolhas que dependem das ações ---------- */
 const pede=s=>s.acs.map(ac).filter(Boolean);
@@ -356,7 +356,7 @@ function folhas(s){if(falta(s))return[];
 
 const TIT="Orientações do seu atendimento",RISCO="____/____/______, às ______";
 const secoes=x=>[["O que acontece agora",x.passos,1],["A pensão enquanto isso",x.pens||[]],["Enquanto você espera",x.vale],["Volte à Defensoria se",x.volte]].filter(y=>y[1].length);
-const contato=s=>[CONTATO.end,CONTATO.hora,...(s.fone.trim()?["Telefone: "+s.fone.trim()]:[])].join(" ");
+const contato=()=>CONTATO.end+" "+CONTATO.hora;
 const cab=s=>[...(s.nome.trim()?["Nome: "+s.nome.trim()]:[]),...(s.proc.trim()?["Número do processo: "+s.proc.trim()]:[])];
 const zap=s=>folhas(s).map(x=>["*"+TIT+"*",...cab(s),...(s.data?["*Volte em "+quando(s)+"*"]:[]),"",...secoes(x).flatMap(([t,l,n])=>["*"+t+"*",...l.map((y,i)=>(n?i+1+". ":"• ")+y),""]),...(s.obs.trim()?["*Observação:* "+s.obs.trim(),""]:[]),...x.fim.flatMap(y=>[y,""]),contato(s)].join("\n")).join("\n\n");
 function solar(s){if(falta(s))return"";const p=pensao(s),o=["A parte assistida recebeu orientação escrita, em linguagem simples, sobre as próximas etapas e sobre quando voltar à Defensoria."];
@@ -402,7 +402,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
 function prepara(){$("papel").innerHTML=O.falta(s)?"":O.html(s);document.querySelectorAll("#papel .on-f").forEach(f=>{if(f.textContent.length>2500)f.classList.add("ap")})}
 addEventListener("beforeprint",prepara);
 document.addEventListener("input",e=>{const k=e.target.dataset.k;if(k){s[k]=e.target.value;folha()}});
-let ant=null;$("novo").onclick=()=>{if(!ant){ant=setTimeout(()=>{ant=null;$("novo").textContent="Novo atendimento"},4000);$("novo").textContent="Apagar tudo e começar?";return}clearTimeout(ant);ant=null;$("novo").textContent="Novo atendimento";s={...O.novo(),fone:s.fone};pinta();scrollTo(0,0);toast("Pronto para o próximo.")};
+let ant=null;$("novo").onclick=()=>{if(!ant){ant=setTimeout(()=>{ant=null;$("novo").textContent="Novo atendimento"},4000);$("novo").textContent="Apagar tudo e começar?";return}clearTimeout(ant);ant=null;$("novo").textContent="Novo atendimento";s=O.novo();pinta();scrollTo(0,0);toast("Pronto para o próximo.")};
 pinta();
 }
 </script></body></html>
