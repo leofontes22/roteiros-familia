@@ -311,8 +311,10 @@ const CONSEQ={pri:"Se não pagar e o juiz não aceitar a explicação, ele pode 
 
 const SEMPRE=["Receber qualquer papel ou mensagem da Justiça: traga no mesmo dia, se puder.","Mudar de telefone ou de endereço. Se não acharem você, o processo pode parar."];
 const GOLPE="Cuidado com golpe: a Defensoria não cobra nada. Se pedirem Pix ou dinheiro para liberar processo, pensão ou alvará, não pague. Confirme aqui ou na Ouvidoria: (83) 98647-7712 (WhatsApp).";
-const SEGREDO="Processo de família corre em segredo e não aparece na consulta da internet. Para saber como está, procure a Defensoria com o número do processo ou o seu CPF.";
-const DISCRETA={passos:["A Defensoria cuida do seu pedido e avisa quando precisar de você.","Se for marcado um dia para você comparecer, vá e leve documento com foto. Se não puder ir, avise antes.","Se faltar algum documento, traga assim que conseguir."],vale:["Guarde este papel e os seus documentos em lugar seguro.","Não assine nada sobre o seu caso sem falar com a Defensoria."]};
+/* Regra de Leonardo (22/12/2026): a Defensoria não avisa sobre andamento. Nenhum texto pode prometer isso. */
+const AVISO="A Defensoria não entra em contato para falar do andamento do processo. Espere a intimação do oficial de justiça ou volte à Defensoria para fazer uma consulta, com o número do processo ou o seu CPF.";
+const SEGREDO="Processo de família corre em segredo e não aparece na consulta da internet.";
+const DISCRETA={passos:["A Defensoria cuida do seu pedido. Espere a intimação do oficial de justiça ou volte aqui para fazer uma consulta.","Se for marcado um dia para você comparecer, vá e leve documento com foto. Se não puder ir, avise antes.","Se faltar algum documento, traga assim que conseguir."],vale:["Guarde este papel e os seus documentos em lugar seguro.","Não assine nada sobre o seu caso sem falar com a Defensoria."]};
 
 const lin=s=>s.trim().split("\n").map(l=>l.split("|"));
 const A=[];let gr="";for(const p of lin(ACOES)){if(p[0][0]=="#"){gr=p[0].slice(2);continue}A.push({id:p[0],n:p[1],g:gr,f:p[2],p:p[3]})}
@@ -333,7 +335,7 @@ const br=d=>d?d.split("-").reverse().join("/"):"";
 const quando=s=>s.data?br(s.data)+(s.hora?", às "+s.hora:""):"";
 function folhas(s){if(falta(s))return[];
  const ultimo=[...(s.sem?[`Passarem ${s.sem} dias sem nenhuma notícia.`]:[])];
- if(discreta(s))return[{passos:DISCRETA.passos,vale:DISCRETA.vale,volte:[...SEMPRE,...ultimo],fim:[GOLPE],disc:true}];
+ if(discreta(s))return[{passos:DISCRETA.passos,vale:DISCRETA.vale,volte:[...SEMPRE,...ultimo],fim:[AVISO,GOLPE],disc:true}];
  const p=pensao(s),acordo=s.acordo&&podeAcordo(s),gs=new Map();
  for(const a of pede(s)){const f=acordo?"aco":a.f;gs.has(f)||gs.set(f,[]);gs.get(f).push(a.id)}
  let usouP=false;
@@ -345,14 +347,14 @@ function folhas(s){if(falta(s))return[];
    prazo:PRAZO[s.exe],consequencia:CONSEQ[s.exe],pais:uni(fr.map(x=>x.pais)).join(" "),depois:uni(fr.map(x=>x.depois)).join(" ")};
   let passos=FLUXOS[f].map(t=>t.replace(/\{(\w+)\}/g,(_,k)=>v[k]||"").replace(/ +/g," ").trim());
   if(s.etapa=="doc"&&f!="def")passos=["Traga os documentos que faltam. O pedido só é feito depois disso.",...passos];
-  if(s.etapa=="and"&&f!="def"&&passos[0])passos=passos.slice(1),passos.unshift("O processo já foi aberto. A Defensoria acompanha e avisa quando precisar de você.");
+  if(s.etapa=="and"&&f!="def"&&passos[0])passos=passos.slice(1),passos.unshift("O processo já foi aberto. Espere a intimação do oficial de justiça ou volte à Defensoria para fazer uma consulta.");
   const val=s.valor.trim()?`, hoje de ${s.valor.trim()},`:"";
   const pens=p!="x"&&p!="?"&&!usouP&&["fam","aco","exe","def"].includes(f)?(usouP=true,(f=="aco"&&!dec?PACO:PENSAO[p]).map(t=>t.replace("{valor}",val))):[];
   if(pens.length&&dec&&/sal[aá]rio|^$/i.test(s.valor))pens.push(SOBE);
   if(f=="def"&&s.def=="exe")pens.unshift("Traga logo todos os comprovantes de pagamento: Pix, depósitos e recibos. Se não puder pagar tudo, diga por quê e quanto consegue pagar.");
   let vale=uni(fr.flatMap(x=>x.vale)),volte=uni(fr.flatMap(x=>x.volte));
   if(f=="aco"){vale=vale.filter(t=>!/recibos dos gastos/.test(t));volte=["Mudar de ideia antes de o juiz confirmar o acordo.","O acordo não for cumprido.",...volte.filter(t=>!/trabalha: a pens/.test(t))]}
-  return{ids,passos,pens,vale,volte:[...volte.map(t=>t),...SEMPRE,...ultimo],fim:[...(["fam","aco","exe","def"].includes(f)?[SEGREDO]:[]),GOLPE]}})}
+  return{ids,passos,pens,vale,volte:[...volte.map(t=>t),...SEMPRE,...ultimo],fim:[...(["fam","aco","exe","def"].includes(f)?[AVISO+" "+SEGREDO]:[AVISO]),GOLPE]}})}
 
 const TIT="Orientações do seu atendimento",RISCO="____/____/______, às ______";
 const secoes=x=>[["O que acontece agora",x.passos,1],["A pensão enquanto isso",x.pens||[]],["Enquanto você espera",x.vale],["Volte à Defensoria se",x.volte]].filter(y=>y[1].length);
@@ -360,6 +362,7 @@ const contato=()=>CONTATO.end+" "+CONTATO.hora;
 const cab=s=>[...(s.nome.trim()?["Nome: "+s.nome.trim()]:[]),...(s.proc.trim()?["Número do processo: "+s.proc.trim()]:[])];
 const zap=s=>folhas(s).map(x=>["*"+TIT+"*",...cab(s),...(s.data?["*Volte em "+quando(s)+"*"]:[]),"",...secoes(x).flatMap(([t,l,n])=>["*"+t+"*",...l.map((y,i)=>(n?i+1+". ":"• ")+y),""]),...(s.obs.trim()?["*Observação:* "+s.obs.trim(),""]:[]),...x.fim.flatMap(y=>[y,""]),contato(s)].join("\n")).join("\n\n");
 function solar(s){if(falta(s))return"";const p=pensao(s),o=["A parte assistida recebeu orientação escrita, em linguagem simples, sobre as próximas etapas e sobre quando voltar à Defensoria."];
+ o.push("Foi informada de que a Defensoria não entra em contato sobre o andamento e de que deve aguardar a intimação do oficial de justiça ou comparecer para consulta.");
  if(!discreta(s)){if(p=="ps")o.push("Foi orientada a manter o pagamento integral da pensão até nova decisão judicial.");if(p=="rs")o.push("Foi informada de que a pensão fixada continua valendo até nova decisão judicial e de que deve comunicar logo qualquer atraso.");
   if(s.acs.includes("def"))o.push("Foi alertada de que o prazo de defesa já está em curso.")}
  if(s.data)o.push("Retorno em "+quando(s)+".");if(s.sem)o.push(`Sem notícia em ${s.sem} dias, deve procurar a Defensoria.`);if(s.obs.trim())o.push("Observação entregue: "+s.obs.trim().replace(/\.?$/,"."));return o.join(" ")}
