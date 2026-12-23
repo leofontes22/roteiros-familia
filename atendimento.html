@@ -139,12 +139,12 @@ pag:["Recebimento da pensão",`
 - Pix => Pede que a pensão seja paga por Pix[, chave {!chave e titular|Chave Pix e nome do titular}][, com vencimento no dia {!dia|Dia do depósito}].
 - Precisa abrir conta => A parte assistida ainda precisa abrir conta para receber a pensão[, com vencimento no dia {dia|Dia do depósito}].`],
 out:["A outra parte",`
-? oz|1|!|Onde a outra parte pode ser encontrada?|Sem isso não há citação.
-- Tem endereço => O endereço da outra parte é conhecido[: {!endereço, ou “está no cadastro”}].
-- Só telefone ou WhatsApp => Da outra parte, só se conhece o telefone[: {!número|Número do telefone}].
-- Só o local de trabalho => Da outra parte, só se conhece o local de trabalho[: {!onde|Nome e endereço do trabalho}].
+? oz|*|!|Onde a outra parte pode ser encontrada?|Marque tudo o que a pessoa souber. Sem isso não há citação.
+- Tem endereço => O endereço da outra parte é conhecido[: {!endereço, ou “está no cadastro”|Endereço, ou “está no cadastro”}].
+- Telefone ou WhatsApp => O telefone da outra parte é conhecido[: {!número|Número do telefone ou WhatsApp}].
+- Local de trabalho => O local de trabalho da outra parte é conhecido[: {!onde|Nome e endereço do trabalho}].
 - Presa => A outra parte está presa[ em {!unidade|Em qual presídio}].
-- Lugar desconhecido => A outra parte está em lugar desconhecido[; a última notícia é {!onde e quando foi vista|Onde e quando foi vista pela última vez}].
+-! Lugar desconhecido => A outra parte está em lugar desconhecido[; a última notícia é {!onde e quando foi vista|Onde e quando foi vista pela última vez}].
 ? oc|1|!|Aceita audiência de conciliação?
 - Sim => A parte assistida aceita audiência de conciliação.
 - Só por vídeo => A parte assistida aceita audiência de conciliação apenas por videoconferência[, porque {motivo|Por qual motivo}].
@@ -618,7 +618,7 @@ int:["Internação",`
 - Filho(a) => A parte assistida é filho ou filha da pessoa a ser internada.
 - Irmão(ã) => A parte assistida é irmão ou irmã da pessoa a ser internada.
 - Cônjuge ou companheiro(a) => A parte assistida é cônjuge ou companheiro(a) da pessoa a ser internada.
-- Outro => A parte assistida tem com a pessoa a ser internada o seguinte vínculo: {!qual|Qual vínculo}.
+- Outro => A parte assistida tem com a pessoa a ser internada o seguinte vínculo: [{!qual|Qual vínculo}].
 ? jd|1|!|A pessoa a ser internada é maior de idade?
 - Sim => A pessoa a ser internada é maior de idade.
 - Não => A pessoa a ser internada é menor de 18 anos.
@@ -1034,13 +1034,19 @@ const sel=q=>{const r=S.r[q.id]||[];return livre(q)&&!r.length?["Informar"]:r},c
 /* campos {dica|rótulo de tela} de uma opção; chave = pergunta + rótulo da opção + posição.
    A dica aparece dentro da frase e da peça; o rótulo é o que se lê acima do campo. "R$ {valor}" vira campo de dinheiro. */
 const campos=(q,o)=>[...o.s.matchAll(/\{(!?)([^}]+)\}/g)].map((m,i)=>{const[h,r]=m[2].split("|");return{k:q.id+"·"+o.lab+"·"+i,h,r,ob:!!m[1],rs:/R\$ \[?$/.test(o.s.slice(0,m.index)),pc:h=="quantos %"}});
+/* o campo mostra o nome da opção antes do rótulo quando várias podem ser marcadas; em "oz" o rótulo já basta */
+const comOpcao=q=>q.multi&&q.id!="oz";
+/* opções que mudaram de nome: vale para o que ficou na aba, no código para continuar e nos casos do Cadastro */
+const NOVO={oz:{"Só telefone ou WhatsApp":"Telefone ou WhatsApp","Só o local de trabalho":"Local de trabalho"}};
+function renomeia(x){for(const i in NOVO)for(const a in NOVO[i]){const b=NOVO[i][a];if(Array.isArray(x.r?.[i]))x.r[i]=[...new Set(x.r[i].map(l=>l==a?b:l))];
+ for(const k of Object.keys(x.f||{}))if(k.startsWith(i+"·"+a+"·")){const n=i+"·"+b+k.slice((i+"·"+a).length);x.f[n]??=x.f[k];delete x.f[k]}}return x}
 const val=k=>(S.f[k]||"").trim().replace(/[.;,\s]+$/,"");
 function gen(){const n=(S.r.nf||[])[0];return blocks().includes("nf")?(n=="1 filho"?0:n=="1 filha"?1:2):2}
 function frase(q,o){let i=0;const c=campos(q,o),g=gen();
  let s=o.s.replace(/\[([^\]]*)\]/g,(_,t)=>{const vs=[];const r=t.replace(/\{!?[^}]+\}/g,()=>{const x=c[i++],w=val(x.k),v=x.rs?w&&emReais(w):/^(nomes|datas de)/.test(x.h)?juntaE(w):porExt(w);vs.push(v);return v});return vs.every(Boolean)?r:/^\{/.test(t)?"(a informar)":""});
  return s.replace(/~([^~]+)~/g,(_,t)=>{const p=t.split("/");return p[g]}).replace(/ +/g," ").trim()}
 const lista=a=>a.length<2?a.join(""):a.length==2&&/, no valor de/.test(a[0])?a.join(", e "):a.slice(0,-1).join(a.some(x=>/,|\be\b/.test(x))&&a.length>2?"; ":", ")+(a.length>2&&a.some(x=>/,|\be\b/.test(x))?"; e ":" e ")+a[a.length-1];
-function prosa(q){const t=prosaSo(q);if(q.id=="kf"&&t)return nepSolar();return q.id=="gst"&&t?t+fraseGastos():t}
+function prosa(q){const t=prosaSo(q);if(q.id=="kf"&&t)return nepSolar();if(q.id=="oz"&&tem("oz","Telefone ou WhatsApp","Local de trabalho")&&!tem("oz","Tem endereço","Presa"))return t+" O endereço residencial da outra parte não foi informado.";return q.id=="gst"&&t?t+fraseGastos():t}
 function prosaSo(q){const c=chosen(q);if(!q.stem)return c.map(o=>frase(q,o)).filter(Boolean).join(" ");
  const it=c.filter(o=>!o.f).map(o=>frase(q,o)),st=c.filter(o=>o.f).map(o=>frase(q,o));return[it.length?q.stem.replace("$",lista(it)):"",...st].filter(Boolean).join(" ")}
 /* valor em reais: máscara ao digitar e por extenso no texto */
@@ -1073,7 +1079,7 @@ const extra=x=>x.trim()?"Informações adicionais: "+porExt(x.trim()).replace(/(
 function poeExtra(v){const a=extra(S.x),n=extra(v);S.x=v;if(S.ed==null)return;
  S.ed=(a&&S.ed.includes(a)?S.ed.replace(a,()=>n):n?S.ed.trimEnd()+"\n\n"+n:S.ed).replace(/\n{3,}/g,"\n\n").trim()}
 /* o que ainda falta esclarecer, para o fim do texto */
-function pend(){const p=falta().filter(q=>q.id!="pp").map(q=>{const c=chosen(q).flatMap(o=>campos(q,o).filter(c=>c.ob&&!val(c.k)).map(c=>(q.multi?o.lab.toLowerCase()+": ":"")+(c.r?c.r[0].toLowerCase()+c.r.slice(1):c.h)));return tx(q.p).replace(/\?$/,"").toLowerCase()+(c.length?" (falta informar: "+c.join("; ")+")":"")});if(semDocs())p.push("documentos apresentados e pendentes");return p}
+function pend(){const p=falta().filter(q=>q.id!="pp").map(q=>{const c=chosen(q).flatMap(o=>campos(q,o).filter(c=>c.ob&&!val(c.k)).map(c=>(comOpcao(q)?o.lab.toLowerCase()+": ":"")+(c.r?c.r[0].toLowerCase()+c.r.slice(1):c.h)));return tx(q.p).replace(/\?$/,"").toLowerCase()+(c.length?" (falta informar: "+c.join("; ")+")":"")});if(semDocs())p.push("documentos apresentados e pendentes");return p}
 const texto=()=>S.ant&&S.modo=="obs"?textoObs():textoTudo();
 function textoTudo(){if(!S.a.length)return extra(S.x);const ps=[...(S.ant?[`Retorno da pessoa atendida em ${dia(S.ant.d)}. Este registro reúne o que já foi informado e o que mudou.`]:[]),"Trata-se de atendimento jurídico sobre "+lista(acts().map(x=>x.x))+"."];
  let ult=null;blocks().forEach(b=>{const t=B[b].q.filter(ve).map(prosa).filter(Boolean).join(" ");if(!t)return;if(b=="fim")ult=t;else ps.push(t)});
@@ -1102,7 +1108,7 @@ function alertas(){const o=[];if(maltrato())o.push(tem("ptv","Quem veio pedir é
 function save(){try{sessionStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function fq(q){const o=ops(q);return `<div class="q" id="q-${q.id}"><div class="lb" id="l-${q.id}"><span class="qp">${esc(tx(q.p))}</span>${q.w?`<span class="why">${esc(q.w)}</span>`:""}</div><div class="row" role="group" aria-labelledby="l-${q.id}">${livre(q)?"":o.map((x,i)=>`<button id="o-${q.id}-${i}" data-q="${q.id}" data-l="${esc(x.lab)}">${esc(x.lab)}</button>`).join("")}${q.id=="pp"||q.id=="en"?"":`<button class="ns" id="o-${q.id}-ns" data-q="${q.id}" data-l="${NS}">${NS}</button>`}</div><div class="det" id="det-${q.id}"></div></div>`}
 /* pergunta de uma resposta só: o campo dispensa o nome da opção, que já está marcada */
-const rot=(q,x)=>{const t=x.r||x.h;return q.multi?x.l+": "+t:t[0].toUpperCase()+t.slice(1)},ext=s=>(reais(s||"").match(/\((.*)\)$/)||[])[1]||"";
+const rot=(q,x)=>{const t=x.r||x.h;return comOpcao(q)?x.l+": "+t:t[0].toUpperCase()+t.slice(1)},ext=s=>(reais(s||"").match(/\((.*)\)$/)||[])[1]||"";
 function dets(q){const c=chosen(q).flatMap(o=>campos(q,o).map(x=>({...x,l:o.lab})));$("det-"+q.id).innerHTML=c.map(x=>`<label>${esc(rot(q,x))}<input data-f="${esc(x.k)}"${x.rs?` data-rs inputmode="decimal" placeholder="R$ 0,00"`:""} id="i-${esc(x.k.replace(/\s/g,"_"))}" autocomplete="off" value="${esc(S.f[x.k]||"")}">${x.rs?`<small class="ext">${esc(ext(S.f[x.k]))}</small>`:""}</label>`).join("");$("det-"+q.id).hidden=!c.length}
 function pq(q){const e=$("q-"+q.id);if(!e)return;e.hidden=!ve(q);e.classList.toggle("miss",st(q)!="ok");e.querySelector(".qp").textContent=tx(q.p);e.querySelectorAll("[data-l]").forEach(b=>b.setAttribute("aria-pressed",sel(q).includes(b.dataset.l)))}
 function side(){document.querySelectorAll("h2[data-b]").forEach(h=>h.textContent=tx(B[h.dataset.b].t));const n=falta().length+semDocs(),on=S.a.length;$("n").textContent=on?n:"";$("nt").textContent=!on?"Marque o assunto do atendimento para começar.":n==1?"pergunta ainda falta":n?"perguntas ainda faltam":"Tudo o que é essencial foi perguntado.";$("prox").hidden=!n;
@@ -1535,9 +1541,13 @@ function peticao(pc){if(pc.id=="exep")pc={...pc,id:"exe"};
 
  /* qualificação */
  const quali="[nacionalidade], [estado civil], [profissão], inscrito(a) no CPF nº [CPF], residente e domiciliado(a) na "+(viol?"[ENDEREÇO COMPLETO, CEP, OU “endereço em sigilo, informado em documento à parte”]":"[ENDEREÇO COMPLETO, CEP]")+", telefone: [TELEFONE], endereço eletrônico: [E-MAIL OU “não possui”]";
- const oz=marc("oz")[0],ende=cru("oz",0);
- const onde=oz=="Presa"?`recolhido(a) em ${v("oz",0,"ESTABELECIMENTO PRISIONAL")}`:oz=="Lugar desconhecido"?"em local incerto e não sabido":oz=="Só o local de trabalho"?`com endereço laboral em ${v("oz",0,"LOCAL DE TRABALHO")}`:oz=="Só telefone ou WhatsApp"?"com endereço desconhecido":"com endereço na "+(ende&&!/cadastro/i.test(ende)?ende:Y("ENDEREÇO COMPLETO, CEP",vis.has("oz")?"oz":""));
- const fone=oz=="Só telefone ou WhatsApp"&&ende?ende:"[TELEFONE OU “desconhecido”]";
+ /* onde está a outra parte: endereço, telefone e trabalho podem vir juntos */
+ const noOz=l=>on("oz",l)?limpo(val("oz·"+l+"·0")):"",presa=on("oz","Presa"),sumiu=on("oz","Lugar desconhecido"),comEnd=on("oz","Tem endereço"),comFone=on("oz","Telefone ou WhatsApp"),comTrab=on("oz","Local de trabalho");
+ const ende=noOz("Tem endereço"),noCad=/cadastro/i.test(ende),trab=comTrab?noOz("Local de trabalho")||Y("LOCAL DE TRABALHO","oz"):"";
+ const onde=[presa&&`recolhido(a) em ${noOz("Presa")||Y("ESTABELECIMENTO PRISIONAL","oz")}`,sumiu&&"em local incerto e não sabido",(comEnd||!presa&&!sumiu&&!comTrab&&!comFone)&&"com endereço na "+(ende&&!noCad?ende:Y("ENDEREÇO COMPLETO, CEP",vis.has("oz")?"oz":"")),comTrab&&(presa||comEnd?"endereço laboral em ":"com endereço laboral em ")+trab].filter(Boolean).join(", ").replace(/, (?=endereço laboral)/," e ")||"com endereço desconhecido";
+ const fone=noOz("Telefone ou WhatsApp")||(comFone?Y("TELEFONE","oz"):"[TELEFONE OU “desconhecido”]");
+ /* só telefone: o endereço ainda precisa ser pesquisado */
+ const soFone=comFone&&!comEnd&&!comTrab&&!presa,citaEm=soFone?"após pesquisa de endereço nos sistemas disponíveis ao Juízo":comEnd&&comTrab?"no endereço declinado na qualificação desta peça ou no endereço de trabalho informado":comTrab?"no endereço de trabalho informado":"no endereço declinado na qualificação desta peça";
  const qreu=n=>`**[${n}]**, [nacionalidade], [estado civil], [profissão], inscrito(a) no CPF nº [CPF OU “desconhecido”], ${onde}, telefone: ${fone}, endereço eletrônico: [E-MAIL OU “desconhecido”]`;
  const dpe=", através da __DEFENSORIA PÚBLICA DO ESTADO DA PARAÍBA__, neste ato por conduto do(a) Defensor(a) Público(a) ^^in fine^^ assinado(a), constituído(a) nos termos do art. 128, XI, da Lei Complementar Federal nº 80/94, prescindindo da apresentação de procuração e com as prerrogativas de intimação pessoal e prazo em dobro, consoante os arts. 185 e 186 do CPC, vem, respeitosamente, perante Vossa Excelência, com fundamento ";
  const nasc=vis.has("nf")&&marc("nf").length?pela("nf",/^data/)||Y("DATA DE NASCIMENTO","nf"):vis.has("pk")&&marc("pk").length?pela("pk",/^data/)||Y("DATA DE NASCIMENTO","pk"):Y("DATA DE NASCIMENTO",vis.has("nf")?"nf":vis.has("pk")?"pk":"");
@@ -1569,9 +1579,9 @@ function peticao(pc){if(pc.id=="exep")pc={...pc,id:"exe"};
  const pGrat=(alim)=>ped(`A concessão da gratuidade da justiça, nos termos do art. 5º, inciso LXXIV, da Constituição Federal${ADC||alim?",":" e"} dos arts. 98 e 99 do CPC${alim?(ADC?",":" e")+" do art. 1º, §§ 2º e 3º, da Lei nº 5.478/68":""}${ADC?" e dos critérios fixados pelo STF na ADC 80":ADC===0?"":" "+Y("e dos critérios fixados pelo STF na ADC 80, se o processo de origem for de 16/09/2026 em diante","xd")}, conforme declaração de hipossuficiência e comprovantes de renda em anexo;`);
  const pPrio=()=>ped("A prioridade de tramitação do feito, com a identificação própria dos autos, nos moldes do art. 1.048, inciso II e § 2º, do CPC, c/c o art. 4º, parágrafo único, alínea “b”, da Lei nº 8.069/90;");
  const pConc=()=>{const o=marc("oc")[0];ped(o=="Não"?"O registro do desinteresse da parte autora na audiência de conciliação ou mediação, nos termos do art. 334, § 5º, do CPC;":o?`A realização da audiência de conciliação ou mediação, nos termos do art. 319, inciso VII, do CPC${o=="Só por vídeo"||viol?", por videoconferência":""};`:Y("A realização da audiência de conciliação/O registro do desinteresse na audiência","oc")+";")};
- const pCit=()=>{if(oz=="Presa")ped("A citação pessoal da parte requerida no estabelecimento prisional, com ofício à administração penitenciária para confirmar o local de recolhimento, e a nomeação de curador especial em caso de revelia (art. 72, inciso II, do CPC);");
-  else if(oz=="Lugar desconhecido"){ped("A colaboração do Juízo para localizar a parte requerida, com a consulta aos sistemas disponíveis e a requisição de informações aos cadastros de órgãos públicos e de concessionárias de serviços públicos, nos termos do art. 256, § 3º, do CPC;");ped("Restando infrutíferas as tentativas de localização, a citação por edital, nos termos do art. 256, inciso II, do CPC, com a nomeação de curador especial em caso de revelia (art. 72, inciso II, do CPC);")}
-  else ped(`A citação da parte requerida, preferencialmente pelos meios eletrônicos disponíveis, inclusive via WhatsApp, conforme o art. 246 do CPC e as orientações do CNJ, e, caso inexitosa, ${oz=="Só telefone ou WhatsApp"?"após pesquisa de endereço nos sistemas disponíveis ao Juízo":oz=="Só o local de trabalho"?"no endereço de trabalho informado":"no endereço declinado na qualificação desta peça"}, para que, querendo, conteste o feito no prazo legal, sob pena de revelia (art. 344 do CPC);`)};
+ const pCit=()=>{if(presa)ped("A citação pessoal da parte requerida no estabelecimento prisional, com ofício à administração penitenciária para confirmar o local de recolhimento, e a nomeação de curador especial em caso de revelia (art. 72, inciso II, do CPC);");
+  else if(sumiu){ped("A colaboração do Juízo para localizar a parte requerida, com a consulta aos sistemas disponíveis e a requisição de informações aos cadastros de órgãos públicos e de concessionárias de serviços públicos, nos termos do art. 256, § 3º, do CPC;");ped("Restando infrutíferas as tentativas de localização, a citação por edital, nos termos do art. 256, inciso II, do CPC, com a nomeação de curador especial em caso de revelia (art. 72, inciso II, do CPC);")}
+  else ped(`A citação da parte requerida, preferencialmente pelos meios eletrônicos disponíveis, inclusive via WhatsApp${comFone?", no número informado na qualificação":""}, conforme o art. 246 do CPC e as orientações do CNJ, e, caso inexitosa, ${citaEm}, para que, querendo, conteste o feito no prazo legal, sob pena de revelia (art. 344 do CPC);`)};
  const pMP=()=>ped("A intimação do Ministério Público para atuar no feito, conforme determinam os arts. 178, inciso II, e 698 do CPC;");
  const pFim=()=>{ped("A intimação pessoal da parte autora quando o ato depender de providência ou informação que somente ela possa realizar ou prestar, nos termos do art. 186, § 2º, do CPC;");ped("A intimação do(a) Defensor(a) Público(a) da Vara para acompanhar os demais atos processuais;");
   ped("Por fim, a condenação da parte requerida aos ônus da sucumbência, arbitrando-se honorários a serem revertidos ao Fundo Especial da Defensoria Pública do Estado da Paraíba, com respaldo no art. 5º, inciso XVIII, da Lei Complementar Estadual nº 104/2012 ([conferir CNPJ e dados bancários do Fundo antes de protocolar]).")};
@@ -1592,7 +1602,7 @@ function peticao(pc){if(pc.id=="exep")pc={...pc,id:"exe"};
   P(T.prov,T.nec,"C|"+T.tjNec,"No mesmo sentido, consignou a Terceira Turma do Superior Tribunal de Justiça:","C|"+T.stjNec);
   if(!formal)P(T.infA,"C|"+T.infB);
   if(marc("rs").length)P("Os sinais exteriores de riqueza descritos nos fatos servem de prova da capacidade da parte requerida, pela teoria da aparência:","C|"+T.apar);
-  if(on("rt","Preso")||oz=="Presa")P("A prisão não extingue o dever de sustento. A própria Lei de Execução Penal destina parte da remuneração do trabalho do preso à assistência à família (art. 29, § 1º, alínea “b”, da Lei nº 7.210/84).");
+  if(on("rt","Preso")||presa)P("A prisão não extingue o dever de sustento. A própria Lei de Execução Penal destina parte da remuneração do trabalho do preso à assistência à família (art. 29, § 1º, alínea “b”, da Lei nº 7.210/84).");
   if(on("fsau","Deficiência ou autismo","Doença ou tratamento"))P("A condição de saúde amplia a necessidade alimentar. Em caso de criança com transtorno do espectro autista, o Superior Tribunal de Justiça manteve a majoração da pensão de 20,9% para 40% do salário mínimo (STJ, AgInt no REsp 2.189.938/TO, Rel. Min. Daniela Teixeira, Terceira Turma, julgado em 25/05/2026, DJEN 28/05/2026).");
   if(on("fsau","Recebe BPC"))P("O benefício assistencial não substitui a pensão, conforme decidiu o Tribunal de Justiça da Paraíba:","C|"+T.bpc);
   P(T.sm);if(dec)P("Requer-se, ainda, a incidência dos alimentos sobre o décimo terceiro salário e o terço constitucional de férias, na linha da tese repetitiva do Superior Tribunal de Justiça:","C|"+T.t192);if(formal)P("[Opcional, se a parte preferir percentual da renda enquanto houver vínculo formal:] Enquanto houver vínculo formal, requer-se a fixação em [PERCENTUAL, POR EXTENSO] dos rendimentos brutos da parte requerida, excluídos o imposto de renda retido na fonte, a contribuição previdenciária oficial e as verbas indenizatórias, valendo o percentual do salário mínimo para o caso de desemprego ou trabalho informal. Foi o critério adotado pelo Tribunal de Justiça da Paraíba:","C|“Havendo vínculo formal e rendimentos conhecidos do alimentante, a pensão deve ser fixada em percentual sobre os rendimentos, e não em valor atrelado ao salário mínimo.” (TJPB, Agravo de Instrumento nº 0818003-05.2025.8.15.0000, 3ª Câmara Cível, acórdão juntado em 24/03/2026)");
@@ -1771,7 +1781,7 @@ function peticao(pc){if(pc.id=="exep")pc={...pc,id:"exe"};
   ped(`A prioridade de tramitação, nos termos do art. 1.048, inciso II, do CPC, c/c os arts. 4º, parágrafo único, “b”, e 8º da Lei nº 8.069/90${viol?" e do art. 1.048, inciso III, do CPC":""};`);pGrat(true);
   ped(`A fixação imediata de __ALIMENTOS GRAVÍDICOS PROVISÓRIOS__ em favor da autora, no valor de ${perc}, devidos desde a citação e pagos até o dia ${dia} de cada mês, na conta indicada (${conta});`);
   if(formal)ped(`A expedição de ofício a ${v("rt",0,"EMPREGADOR E ENDEREÇO")}, para desconto dos alimentos em folha de pagamento;`);
-  if(oz=="Presa"||oz=="Lugar desconhecido")pCit();else ped("A citação do réu para apresentar resposta em 5 (cinco) dias, nos termos do art. 7º da Lei nº 11.804/2008, preferencialmente por meio eletrônico (art. 246 do CPC), inclusive pelo WhatsApp indicado na qualificação, e, se infrutífera, no endereço informado, sob pena de revelia;");
+  if(presa||sumiu)pCit();else ped("A citação do réu para apresentar resposta em 5 (cinco) dias, nos termos do art. 7º da Lei nº 11.804/2008, preferencialmente por meio eletrônico (art. 246 do CPC), inclusive pelo WhatsApp indicado na qualificação, e, se infrutífera, "+(soFone||comTrab?citaEm:"no endereço informado")+", sob pena de revelia;");
   pConc();ped("A intimação do Ministério Público;");if(!marc("rv").includes("Sei o valor"))ped("A consulta aos sistemas disponíveis ao Juízo para apuração do vínculo e da renda do réu;");
   ped(`A procedência do pedido, com a condenação do réu ao pagamento de alimentos gravídicos no percentual de ${VP.p} do salário mínimo vigente, até o parto, e o reconhecimento de que, com o nascimento com vida, ficam convertidos em pensão alimentícia em favor da criança, até eventual revisão, nos termos do art. 6º, parágrafo único, da Lei nº 11.804/2008;`);
   pFim();pedidos();RODAPE("Protesta provar o alegado por todos os meios de prova admitidos em direito, em especial documentos, depoimento pessoal do réu e oitiva de testemunhas.");
@@ -1850,7 +1860,7 @@ function peticao(pc){if(pc.id=="exep")pc={...pc,id:"exe"};
    if(pris){ped("Não havendo pagamento nem justificativa aceita, a decretação da **PRISÃO CIVIL**, em regime fechado, com expedição do mandado (art. 528, §§ 3º e 4º, do CPC);");ped("O **protesto** do pronunciamento judicial (art. 528, §§ 1º e 3º, do CPC);")}
    if(penh){const b=itens("xb");ped(`Não havendo pagamento, a **PENHORA** de dinheiro pelo SISBAJUD e de veículos pelo RENAJUD, até o valor do débito (arts. 835 e 854 do CPC)${b.length?", bem como dos seguintes bens indicados: "+lista(b):""};`);ped("[Se houver ou puder haver saldo de FGTS ou PIS:] A **PENHORA DO SALDO DE FGTS E DE PIS** da parte executada, até o valor do débito, com ofício à Caixa Econômica Federal para informar e bloquear os valores;");ped("Se não forem encontrados bens suficientes, a **pesquisa** pelos sistemas INFOJUD e SNIPER;");ped(`O **protesto** da decisão (art. 517 do CPC) e a inclusão do nome da parte executada em cadastros de inadimplentes (art. 782, §§ 3º e 5º, do CPC);`);ped("De forma subsidiária, as **medidas atípicas** do art. 139, inciso IV, do CPC, por prazo determinado e depois de ouvida a parte contrária, observado o Tema 1.137 do STJ;")}
    if(formal||on("rt","Aposentado ou recebe benefício"))ped(`O **desconto em folha** das parcelas vincendas, com ofício a ${formal?v("rt",0,"EMPREGADOR E ENDEREÇO"):"[INSS OU FONTE PAGADORA]"}, podendo o débito vencido ser descontado de forma parcelada, desde que a soma não ultrapasse 50% (cinquenta por cento) dos ganhos líquidos (art. 529 do CPC);`);
-   if(oz&&oz!="Tem endereço"&&oz!="Presa")ped("A **pesquisa de endereço** da parte executada nos sistemas disponíveis ao Juízo (art. 256, § 3º, do CPC);");
+   if((comFone||comTrab||sumiu)&&!comEnd&&!presa)ped("A **pesquisa de endereço** da parte executada nos sistemas disponíveis ao Juízo (art. 256, § 3º, do CPC);");
    if(men)pMPs();pPess();ped("A condenação da parte executada aos ônus da sucumbência, com honorários revertidos ao Fundo Especial da Defensoria Pública do Estado da Paraíba, com respaldo no art. 5º, inciso XVIII, da Lei Complementar Estadual nº 104/2012 ([conferir CNPJ e dados bancários do Fundo antes de protocolar]).");
    pedidos();RODAPE("Protesta provar o alegado por todos os meios de prova admitidos em direito, em especial a documental.");P("Dá-se à causa o valor de R$ [VALOR DO DÉBITO, POR EXTENSO].");FIM()}
   else if(pc.id=="avo"){
@@ -1952,7 +1962,7 @@ function peticao(pc){if(pc.id=="exep")pc={...pc,id:"exe"};
    P("S|PREFACIALMENTE");gratuidade(false,false);P("U|DA PRIORIDADE DE TRAMITAÇÃO DO FEITO","[Conferir se o laudo comprova deficiência ou doença grave:] O feito envolve pessoa com deficiência, o que assegura a **prioridade na tramitação**, nos termos do art. 9º, inciso VII, da Lei nº 13.146/2015.");
    P("U|DA AUDIÊNCIA DE CONCILIAÇÃO OU MEDIAÇÃO","A parte autora informa que não tem interesse na audiência de conciliação ou mediação (art. 319, inciso VII, do CPC), porque a causa trata de medida urgente de proteção à saúde.");
    P("U|DA COMPETÊNCIA E DO PROCEDIMENTO",T.inK,"C|"+T.inL,T.inM,T.inN,"C|"+T.inO,T.inP);
-   const sub=s=>s.replace(/A pessoa(?= )/g,N);
+   const sub=s=>s.replace(/(\[?)A pessoa(?= )/g,(m,c)=>c?m:N);
    P("S|DA RESENHA FÁTICA",`A parte autora é ${vinc} de ${N}, conforme documento em anexo.`,sub(F("ju","Ainda sem diagnóstico")),F("jp","Há laudo, mas não indica","Não tem"),lau?"[Transcrever o trecho do laudo que descreve o quadro e explica por que a internação é necessária.§jp]":"[JUNTAR LAUDO MÉDICO CIRCUNSTANCIADO QUE INDIQUE A INTERNAÇÃO E OS SEUS MOTIVOS§jp].",F("jh","Nada ainda"),F("jk","Nenhum risco agora"),F("je"),sub(F("jv")),F("jz","Não"),sub(F("jc")));urg();extra();
    P("S|DA FUNDAMENTAÇÃO JURÍDICA","U|DO CABIMENTO DA INTERNAÇÃO",T.inA,"C|"+T.inB,T.inC);if(dro)P(T.inI);
    P("U|DA NECESSIDADE NO CASO CONCRETO",T.inD,"C|"+T.inE);
@@ -2500,7 +2510,7 @@ async function leCodigo(t){const l=[...String(t).slice(0,4e5).matchAll(/\[\[\s*N
  let m=null;for(const x of l)try{const s=x[1].replace(/[^A-Za-z0-9+\/]/g,""),c=s.slice(0,-7);if(marca(c)!=s.slice(-7))continue;
   let b=Uint8Array.from(atob(c.slice(1)),y=>y.charCodeAt(0));if(c[0]=="1")b=await passa(b,DecompressionStream);const o=JSON.parse(new TextDecoder().decode(b));if(o&&typeof o=="object"&&/^\d{4}-\d\d-\d\d$/.test(o.d)&&Array.isArray(o.a)&&(!m||o.d>=m.d))m=o}catch(e){}
  if(!m)return{erro:"cortado"};
- const fora=[],txt=x=>typeof x=="string"?x:"",o={d:m.d,a:m.a.filter(i=>A.some(x=>x.id==i)),r:{},f:{},x:txt(m.x),doc:docLimpo(m.doc)};
+ renomeia(m);const fora=[],txt=x=>typeof x=="string"?x:"",o={d:m.d,a:m.a.filter(i=>A.some(x=>x.id==i)),r:{},f:{},x:txt(m.x),doc:docLimpo(m.doc)};
  for(const i in m.r||{}){const q=Q[i],a=Array.isArray(m.r[i])?m.r[i]:[];if(!q){fora.push(i);continue}const b=a.filter(l=>l==NS||q.o.some(y=>y.lab==l));if(b.length)o.r[i]=b;if(b.length<a.length)fora.push(tx(q.p))}
  for(const k in m.f||{})if(campo(k))o.f[k]=txt(m.f[k]);else if(Q[k.split("·")[0]])fora.push(tx(Q[k.split("·")[0]].p));
  o.fora=[...new Set(fora)];return o}
@@ -2613,7 +2623,7 @@ document.addEventListener("change",e=>{const t=e.target;if(t.id=="cc"){S.sc=!t.c
  if(t.id=="cok"){S.conf=t.checked?provaConf():"";side();save();$("cok")?.focus({preventScroll:true})}});
 $("rett").addEventListener("input",async e=>{const t=e.target.value;if(!t.trim())return aviso();const o=await volta(t);aviso(o);if(!o.erro){$("rett").value="";$("retp").hidden=true;$("retb").setAttribute("aria-expanded","false");toast("Respostas recuperadas",1)}});
 
-const EX={v3:1,v4:1,doc:{st:{id:"j",resid:"j",renda:"j",hipo:"j",ncri:"j",devedor:"j",gastos:"f"}},a:["ali","gua"],x:"A parte assistida disse que o genitor pretende mudar de cidade em fevereiro (caso fictício).",ed:null,f:{"nf·1 filha·0":"Ana Exemplo","nf·1 filha·1":"10/03/2020","fmora·Com a pessoa atendida·0":"o nascimento","rp·União estável·0":"2018","rp·União estável·1":"setembro de 2026","ra·Informar·0":"R$ 1.621,00","ra·Informar·1":"trabalho como diarista","ra·Informar·2":"2","vq·Informar·0":"o genitor","vq·Informar·1":"houve ameaças por mensagem em outubro de 2026","oz·Só telefone ou WhatsApp·0":"(83) 90000-0000","gst·Alimentação·0":"R$ 500,00","gst·Escola·0":"R$ 280,00","gaj·Ajuda às vezes·0":"R$ 150,00","pv·Percentual do salário mínimo·0":"30%","rt·Autônomo ou informal·0":"motorista de aplicativo","gc·Não existe·0":"outubro de 2026"},r:{pz:["Não"],po:["Não"],vi:["Ameaça","Psicológica"],qa:["Mãe"],rp:["União estável"],fr:["Sim"],ra:["Informar"],vq:["Informar"],oz:["Só telefone ou WhatsApp"],oc:["Só por vídeo"],gm:["Violência"],nf:["1 filha"],fmora:["Com a pessoa atendida"],fsau:["Nada a relatar"],gp:["Unilateral para si"],gc:["Não existe"],gd:["Não"],gst:["Alimentação","Escola"],gaj:["Ajuda às vezes"],pv:["Percentual do salário mínimo"],pe:["Alimentos provisórios","Metade dos gastos extras"],rt:["Autônomo ou informal"],rv:[NS],en:["Aguardar documentos"]}};
+const EX={v3:1,v4:1,doc:{st:{id:"j",resid:"j",renda:"j",hipo:"j",ncri:"j",devedor:"j",gastos:"f"}},a:["ali","gua"],x:"A parte assistida disse que o genitor pretende mudar de cidade em fevereiro (caso fictício).",ed:null,f:{"nf·1 filha·0":"Ana Exemplo","nf·1 filha·1":"10/03/2020","fmora·Com a pessoa atendida·0":"o nascimento","rp·União estável·0":"2018","rp·União estável·1":"setembro de 2026","ra·Informar·0":"R$ 1.621,00","ra·Informar·1":"trabalho como diarista","ra·Informar·2":"2","vq·Informar·0":"o genitor","vq·Informar·1":"houve ameaças por mensagem em outubro de 2026","oz·Telefone ou WhatsApp·0":"(83) 90000-0000","gst·Alimentação·0":"R$ 500,00","gst·Escola·0":"R$ 280,00","gaj·Ajuda às vezes·0":"R$ 150,00","pv·Percentual do salário mínimo·0":"30%","rt·Autônomo ou informal·0":"motorista de aplicativo","gc·Não existe·0":"outubro de 2026"},r:{pz:["Não"],po:["Não"],vi:["Ameaça","Psicológica"],qa:["Mãe"],rp:["União estável"],fr:["Sim"],ra:["Informar"],vq:["Informar"],oz:["Telefone ou WhatsApp"],oc:["Só por vídeo"],gm:["Violência"],nf:["1 filha"],fmora:["Com a pessoa atendida"],fsau:["Nada a relatar"],gp:["Unilateral para si"],gc:["Não existe"],gd:["Não"],gst:["Alimentação","Escola"],gaj:["Ajuda às vezes"],pv:["Percentual do salário mínimo"],pe:["Alimentos provisórios","Metade dos gastos extras"],rt:["Autônomo ou informal"],rv:[NS],en:["Aguardar documentos"]}};
 document.addEventListener("click",e=>{const m=e.target.closest("mark[data-ir]");if(m)return irPara(m.dataset.ir);const b=e.target.closest("button");if(!b)return;const d=b.dataset;
  if(d.a){S.a=S.a.includes(d.a)?S.a.filter(x=>x!=d.a):[...S.a,d.a];all();$("a-"+d.a).focus()}
  else if(d.q){const q=Q[d.q],l=d.l;let r=sel(q);const solo=x=>x==NS||!q.multi||ops(q).some(o=>o.lab==x&&o.f=="!");
@@ -2637,7 +2647,7 @@ document.addEventListener("change",e=>{const t=e.target,k=t.dataset.f;if(!k)retu
 document.addEventListener("keydown",e=>{const m=e.target.closest?.("mark[data-ir]");if(m&&(e.key=="Enter"||e.key==" ")){e.preventDefault();irPara(m.dataset.ir)}});
 document.addEventListener("input",e=>{const t=e.target;if(t.closest("#doc,#ret,#conf")||t.id=="cc")return;if(t.dataset.f){if("rs"in t.dataset)digita(t,e.inputType||"");S.f[t.dataset.f]=t.value;const q=Q[t.dataset.f.split("·")[0]];pq(q)}else if(t.id=="extra")poeExtra(t.value);else if(t.id=="txt"){S.ed=t.value;$("ed").hidden=false;save();return}side();save()});
 const ok=x=>x&&Array.isArray(x.a)&&x.r&&x.f&&typeof x.x=="string";
-const mig=x=>{if(!x.v3){["nf","xq"].forEach(q=>Object.keys(x.f).forEach(k=>{if(k.startsWith(q+"·"))delete x.f[k]}));x.v3=1}
+const mig=x=>{renomeia(x);if(x.ant)renomeia(x.ant);if(!x.v3){["nf","xq"].forEach(q=>Object.keys(x.f).forEach(k=>{if(k.startsWith(q+"·"))delete x.f[k]}));x.v3=1}
  /* v4: o nome entrou antes da data de nascimento; valores ganharam máscara */
  if(!x.v4){[["nf","1 filho"],["nf","1 filha"],["nf","2 ou mais"],["fc","Menores de idade"],["xq","Filho menor"],["vn","Filho menor"],["pk","Filho menor"],["pk","Filha menor"]].forEach(([i,l])=>{const a=i+"·"+l+"·";if(x.f[a+0]){x.f[a+1]=x.f[a+0];delete x.f[a+0]}});
   if(x.r.en)x.r.en=x.r.en.filter(l=>l!="Fazer a defesa ou manifestação");
