@@ -20,7 +20,7 @@ button[aria-pressed=true],.pri{background:var(--p);color:#fff;border-color:var(-
 input{width:100%;min-height:44px;padding:9px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
 .gr{display:grid;grid-template-columns:170px minmax(0,1fr);gap:6px 18px;padding:10px 0;border-bottom:1px solid var(--line);align-items:start}
 .gr>b{padding-top:9px;color:var(--ta)}.row{display:flex;flex-wrap:wrap;gap:8px}.row button{font-size:15px}
-#lista{margin-top:34px}#pb{margin:6px 0 14px}#pbl{border:1px solid var(--line);border-radius:10px;padding:6px 16px 14px;margin-top:10px;background:var(--soft)}#pbl .gr:last-of-type{border-bottom:0}#pbr{border-top:2px solid var(--tv);margin-top:4px;padding-top:12px}#pbr p{margin:0 0 8px}#pbr b{color:var(--ta)}#lev{margin-top:30px}#lev h2{font-size:18px;color:var(--ta);margin:0 0 10px}#pe{margin-top:34px;border-top:1px solid var(--line);padding-top:14px}
+#lista{margin-top:34px}#esp{margin-top:22px}#esp .mut{margin-top:8px}#pb{margin:6px 0 14px}#pbl{border:1px solid var(--line);border-radius:10px;padding:6px 16px 14px;margin-top:10px;background:var(--soft)}#pbl .gr:last-of-type{border-bottom:0}#pbr{border-top:2px solid var(--tv);margin-top:4px;padding-top:12px}#pbr p{margin:0 0 8px}#pbr b{color:var(--ta)}#lev{margin-top:30px}#lev h2{font-size:18px;color:var(--ta);margin:0 0 10px}#pe{margin-top:34px;border-top:1px solid var(--line);padding-top:14px}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:6px;z-index:9;max-width:92vw;width:max-content}
 @media(max-width:700px){.gr{grid-template-columns:minmax(0,1fr)}.gr>b{padding:0}}
 #segue{position:fixed;inset:auto 0 0 0;background:#2f497c;color:#fff;padding:8px max(16px,3vw);display:flex;justify-content:space-between;align-items:center;gap:12px;z-index:5;font-weight:600}#segue button{background:#fff;color:#2f497c;border:0;flex:none}
@@ -48,6 +48,7 @@ try{Object.defineProperty(navigator,"clipboard",{value:{writeText:copia},configu
 <p class="mut">O nome da ação não aparece na folha, para proteger a pessoa. O que você marca fica só nesta aba e some quando ela é fechada.</p></header>
 <div id="pb"><button id="pbb" type="button" aria-expanded="false" aria-controls="pbl">Não sabe qual é a ação? Comece pelo que a pessoa contou</button><div id="pbl" hidden></div></div>
 <div id="acs" role="group" aria-label="Tipo de ação"></div>
+<div id="esp"><button id="espb" type="button">Imprimir perguntas para a espera</button><p class="mut">Folha em branco para a pessoa responder no papel enquanto aguarda. Escolha a ação antes para sair com as perguntas certas. Não entregue se houver sinal de violência e a pessoa estiver acompanhada.</p></div>
 <div id="lista"></div>
 <div id="lev" hidden><h2>Continuar com estas escolhas</h2><div class="row"><button type="button" class="pri" data-lev="atendimento">Ir para o Atendimento</button><button type="button" data-lev="orientacoes">Ir para Orientações</button></div></div>
 <div id="pe"><button id="novo">Novo atendimento</button><p class="mut" style="margin-top:12px">Ferramenta de apoio, em teste. Conselhos Tutelares, identidade, INSS, Caixa, delegacia e gratuidade das certidões foram conferidos nos sites oficiais em 22/12/2026. Endereços e telefones mudam: oriente a pessoa a ligar antes de ir.</p></div>
@@ -514,6 +515,63 @@ const PROBLEMAS=[
 {g:"Processo",f:"Recebi um papel da Justiça",a:["def"],n:"O prazo já pode estar correndo. Veja a data em que a pessoa recebeu e avise a Defensora hoje."}];
 {const v=PROBLEMAS.flatMap(p=>p.o||[p]).flatMap(r=>r.a).filter(a=>!DocsNucleo.A.some(x=>x.id==a));if(v.length)console.error("Problemas, código que não existe:",v.join(", "))}
 
+/* FOLHA DE ESPERA: perguntas simples que a pessoa responde no papel antes de ser chamada. O site só imprime em branco, não recebe nada.
+ B blocos: t título, l linhas ("pergunta" ganha espaço para escrever; "pergunta|a;b" vira opções) ou c colunas e n linhas de tabela.
+ POR: blocos de cada ação (códigos de DocsNucleo.A). Violência não é perguntada no papel, que outra pessoa pode ler: há só "quero contar em particular". */
+const Espera=(()=>{
+const B={
+ini:{t:"Para começar",l:["Seu nome","Você recebeu algum papel da Justiça ou tem audiência marcada?|Não;Sim, no dia ____/____/______","Já existe processo sobre este assunto?|Não;Não sei;Sim, número:","++O que aconteceu e o que você quer resolver?"]},
+fil:{t:"Filhos ou crianças",c:["Nome da criança","Nascimento","Mora com quem"],n:4},
+outra:{t:"A outra pessoa (pai, mãe, marido, esposa ou outro)",l:["Nome completo","Endereço com ponto de referência","Telefone","Onde trabalha e quanto ganha, se souber"]},
+gas:{t:"Quanto a criança gasta por mês",c:["Gasto","Valor em reais","Gasto","Valor em reais"],r:[["Comida","","Roupa e calçado",""],["Remédio e saúde","","Transporte",""],["Escola e material","","Aluguel, água e luz",""],["Fralda e higiene","","Outros",""]]},
+aju:{t:"Ajuda da outra pessoa",l:["A outra pessoa ajuda?|Não;Às vezes;Todo mês","Quanto e como ajuda","Quando foi a última ajuda"]},
+gua:{t:"Com quem a criança fica",l:["Quem cuida no dia a dia e desde quando","Quando a criança vê a outra pessoa","Como você gostaria que ficasse"]},
+fix:{t:"Pensão já decidida",l:["Valor ou percentual decidido","Quando foi decidido","Quem recebe e quem paga"]},
+atr:{t:"Pagamentos",l:["Quais meses não foram pagos ou foram pagos só em parte","Quando foi o último pagamento, e de quanto"]},
+mud:{t:"O que mudou",l:["++O que mudou desde a decisão: emprego, renda, saúde, outros filhos","Quanto você ganha hoje","Que valor você acha possível"]},
+ofe:{t:"O que você já paga",l:["Quanto você paga hoje e de que forma","Quanto você ganha por mês","Que valor você consegue pagar"]},
+alm:{t:"Seus estudos e gastos",l:["O que estuda, onde e em que horário","Quanto gasta por mês com estudo, comida, transporte e moradia","Você trabalha? Quanto ganha?"]},
+gra:{t:"Gravidez",l:["De quantos meses você está e quando o bebê deve nascer","Quando você e o pai do bebê ficaram juntos","Ele sabe da gravidez?|Não;Sim","Quanto você gasta por mês por causa da gravidez"]},
+avo:{t:"Os avós",l:["Por que o pai ou a mãe não paga","Nome e endereço dos avós, dos dois lados","Em que os avós trabalham ou que benefício recebem"]},
+pat:{t:"Sobre o pai",l:["Quando vocês ficaram juntos","Ele sabe da criança? O que ele diz?","Já fizeram exame de DNA?|Não;Sim, deu que é o pai;Sim, deu que não é"]},
+reg:{t:"Sobre quem está na certidão",l:["Quem está como pai ou mãe na certidão","Essa pessoa cria ou criou a criança?|Não;Sim;Por um tempo","Por que você quer mudar"]},
+vin:{t:"A convivência como família",l:["Desde quando vivem como pai ou mãe e filho","Quem reconhece essa relação: escola, vizinhos, parentes"]},
+pais:{t:"Os pais da criança",l:["Onde estão os pais ou, se faleceram, quando","Desde quando você cuida da criança e por quê"]},
+aba:{t:"A ausência",l:["Desde quando a pessoa se afastou","++O que você ou a família fizeram para manter contato"]},
+cas:{t:"O casal",l:["Quando começaram a morar juntos","Quando casaram no papel, se casaram","Quando se separaram","A outra pessoa concorda com a separação?|Não;Sim;Não sei"]},
+ben:{t:"Bens e dívidas do casal",c:["O que é (casa, terreno, carro, móveis, dívida)","Quando foi comprado ou feito","Valor aproximado"],n:3},
+sus:{t:"Seu sustento",l:["Quem pagava as contas durante a relação","Por que você não consegue se sustentar agora","Quanto você precisa por mês"]},
+cui:{t:"A pessoa que precisa de cuidado",l:["Nome e data de nascimento","Doença ou deficiência, e desde quando","++O que ela não consegue fazer sozinha","Ela toma remédio ou faz tratamento? Onde?","Recebe benefício ou aposentadoria? Quem saca o dinheiro?","Tem casa, terreno, veículo ou dinheiro guardado?"]},
+fam:{t:"Família próxima",c:["Nome","Parentesco","Telefone","Concorda com o pedido?"],n:4},
+apo:{t:"As duas pessoas que vão apoiar",c:["Nome","Relação com você","Telefone"],n:2,l:["Em que decisões você quer ajuda"]},
+tro:{t:"O curador atual",l:["Quem é o curador hoje","Por que precisa trocar"]},
+fal:{t:"A pessoa que faleceu",l:["Nome e data da morte","Onde morava e se era casada ou vivia com alguém","O que ela deixou: dinheiro no banco, FGTS, benefício, casa"]},
+her:{t:"Filhos e outros parentes da pessoa que faleceu",c:["Nome","Parentesco","Telefone"],n:4},
+nom:{t:"O registro",l:["Como está escrito hoje","Como deveria ficar","Por que precisa mudar","Já tentou no cartório? O que disseram?"]},
+nas:{t:"O nascimento",l:["Nome da pessoa sem registro","Dia, cidade e lugar em que nasceu","Nome dos pais","Já procurou o cartório? O que disseram?"]},
+def:{t:"Sobre o papel que você recebeu",l:["Em que dia recebeu e quem entregou","++Com o que você não concorda, e por quê","O que você já pagou ou já faz","Você aceitaria um acordo? Qual?"]},
+tes:{t:"Pessoas que sabem do caso",c:["Nome","Telefone","O que sabe"],n:3}};
+const POR={ali:"fil outra gas aju",alm:"alm outra aju",gra:"gra outra",avo:"fil avo gas aju",ofe:"fil outra ofe",exe:"fil outra fix atr",rev:"fil outra fix mud",exo:"fil outra fix mud",
+gua:"fil outra gua",gut:"fil pais outra",pat:"fil outra pat",ppm:"fil fal pat her",pad:"fil reg outra",soc:"fil vin reg",tut:"fil pais",ado:"fil pais",aba:"outra aba",
+div:"cas outra fil ben",ue:"cas outra fil ben",uep:"cas fal her ben",alx:"cas outra sus",sep:"cas outra fil",
+cur:"cui fam",sub:"cui tro fam",tda:"apo",int:"cui fam",
+alv:"fal her",tar:"nas",err:"nom",nom:"nom",gen:"nom",obi:"fal her",def:"def"};
+const e=t=>t.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+const linha=x=>{const g=x.startsWith("++"),[p,o]=x.replace("++","").split("|");
+ return o?`<p><b>${e(p)}</b><br>${o.split(";").map(y=>`<span class="es-o">( &nbsp; ) ${e(y)}</span>`).join("")}</p>`:`<div class="es-p"><b>${e(p)}</b>${'<i></i>'.repeat(g?4:1)}</div>`};
+const tab=b=>`<table><tr>${b.c.map(x=>`<th>${e(x)}</th>`).join("")}</tr>${(b.r||Array(b.n).fill(b.c.map(()=>""))).map(r=>`<tr>${r.map(x=>`<td>${e(x)}</td>`).join("")}</tr>`).join("")}</table>`;
+const blocos=acs=>["ini",...new Set(acs.flatMap(a=>(POR[a]||"").split(" ").filter(Boolean))),...(acs.length==1&&acs[0]=="tda"?[]:["tes"])];
+const html=acs=>`<div class="es"><h3>Enquanto você espera</h3><p>Responda o que souber. Pode deixar em branco o que não souber ou não quiser responder. Se preferir, peça ajuda para escrever ou conte tudo na hora do atendimento.</p>
+<p class="es-c"><b>( &nbsp; ) Quero contar uma parte em particular.</b><br><b>( &nbsp; ) É urgente ou recebi um papel com prazo.</b> Avise já na recepção, sem esperar ser chamado.</p>
+${blocos(acs).map(k=>{const b=B[k];return`<section><h4>${e(b.t)}</h4>${b.c?tab(b):""}${(b.l||[]).map(linha).join("")}</section>`}).join("")}
+<p class="es-f">Entregue esta folha a quem for atender você. Ela não substitui a conversa e não abre processo sozinha.</p></div>`;
+const css=`.es{font:11.5pt/1.35 Arial,sans-serif;color:#000}.es h3{font-size:17pt;margin:0 0 4pt}.es h4{font-size:12.5pt;margin:12pt 0 4pt;border-bottom:1.5pt solid #000;break-after:avoid}.es p{margin:0 0 6pt;max-width:none}.es-c{border:1.5pt solid #000;padding:6pt 8pt;line-height:1.6}.es-o{display:inline-block;margin-right:16pt}.es-p{margin:0 0 5pt;break-inside:avoid}.es-p i{display:block;border-bottom:.8pt solid #555;height:19pt}.es table{width:100%;border-collapse:collapse;table-layout:fixed;margin:3pt 0 7pt;break-inside:avoid}.es th,.es td{border:.8pt solid #555;padding:3pt 5pt;text-align:left;font-size:10.5pt}.es td{height:22pt}.es tr{break-inside:avoid}.es-f{margin-top:10pt!important;font-weight:bold}`;
+/* conferência das bases ao abrir */
+{const f=DocsNucleo.A.filter(a=>!POR[a.id]).map(a=>a.id),x=Object.values(POR).flatMap(v=>v.split(" ")).filter(k=>!B[k]);if(f.length||x.length)console.error("Espera, falta:",f.join(", "),x.join(", "))}
+function imprime(acs){document.getElementById("dn-print")?.remove();const p=document.createElement("div");p.id="dn-print";p.innerHTML=`<style>${css}</style>`+html(acs);document.body.append(p);document.body.classList.add("dn-imp");
+ const fim=()=>{p.remove();document.body.classList.remove("dn-imp")};addEventListener("afterprint",fim,{once:true});try{print();return true}catch(x){fim();return false}}
+return{html,blocos,imprime,B,POR}})();
+
 {
 const $=i=>document.getElementById(i);let tt;const toast=t=>{$("toast").textContent=t;$("toast").hidden=false;clearTimeout(tt);tt=setTimeout(()=>$("toast").hidden=true,4500)};
 async function baixa(bytes,nome){const dado=new Blob([bytes],{type:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"});
@@ -536,6 +594,7 @@ $("pbl").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
  if(D.pb){pb=pb==+D.pb?null:+D.pb;pr=null;mostraP();if(pb!=null)$("pbr").scrollIntoView({block:"nearest"});$("pbl").querySelector(`[data-pb="${D.pb}"]`).focus({preventScroll:true})}
  if(D.pr){pr=+D.pr;mostraP();$("pbr").scrollIntoView({block:"nearest"});$("pbl").querySelector(`[data-pr="${pr}"]`).focus({preventScroll:true})}
  if(D.pm){const p=PROBLEMAS[pb],r=p.o?p.o[pr]:p;sel=[...new Set([...sel,...r.a])];pb=pr=null;$("pbl").hidden=true;$("pbb").setAttribute("aria-expanded","false");pinta();d.acoes(sel);$("acs").scrollIntoView({block:"nearest"});toast("Marcado. Confira os documentos abaixo.")}});
+$("espb").onclick=()=>{if(!Espera.imprime(sel))toast("Este navegador não imprime por aqui.")};
 /* dentro do site, leva as escolhas para a próxima ferramenta */
 new MutationObserver(()=>{$("lev").hidden=!noSite()||!sel.length}).observe($("acs"),{childList:true});
 $("lev").addEventListener("click",e=>{const p=e.target.closest("button")?.dataset.lev;if(!p)return;const x=d.estado(),f=d.falta().length;
