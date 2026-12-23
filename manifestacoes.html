@@ -886,7 +886,7 @@ function campo(c){const[k0,l,t,o]=c,k=nomeCampo(c),v=S.f[k]??"",op=k0.endsWith("
  if(t=="a")return`<label class="larga">${esc(l)}${op}<textarea rows="3" id="f-${k}" data-k="${k}"${typeof o=="string"&&o?` placeholder="Ex.: ${esc(o)}"`:""}>${esc(v)}</textarea></label>`;
  if(t=="tab")return`<div class="larga" id="f-rows" tabindex="-1"><div class="tb"><span>Mês (09/2026)</span><span>Devido (R$)</span><span>Pago (R$)</span><span></span></div>${S.r.map((r,i)=>`<div class="tb">${[["p","mês"],["d","valor devido"],["v","valor pago"]].map(([z,n])=>`<input id="r-${i}-${z}" data-r="${i}" data-z="${z}" aria-label="Linha ${i+1}, ${n}" inputmode="${z=="p"?"text":"decimal"}" autocomplete="off" value="${esc(r[z])}">`).join("")}<button data-del="${i}" aria-label="Apagar linha ${i+1}">×</button></div>`).join("")}<div class="row"><button id="mais">Próximo mês, mesmo valor</button><button id="branca">Linha em branco</button></div></div>`;
  const ls=Array.isArray(o),larga=/^(endereco|fend|wped|vara)$/.test(k);
- return`<label${larga?' class="larga"':""}>${esc(l)}${op}<input id="f-${k}" data-k="${k}" autocomplete="off"${t=="d"?' inputmode="decimal" placeholder="R$ 0,00"':""}${ls?` list="l-${k}"`:o?` placeholder="Ex.: ${esc(o)}"`:""} value="${esc(v)}"></label>${ls?`<datalist id="l-${k}">${o.map(x=>`<option value="${esc(x)}">`).join("")}</datalist>`:""}`}
+ return`<label${larga?' class="larga"':""}>${esc(l)}${op}<input id="f-${k}" data-k="${k}" autocomplete="off"${t=="d"?' inputmode="decimal" placeholder="R$ 0,00"':ehCpf(k)?' inputmode="numeric" placeholder="000.000.000-00"':""}${ls?` list="l-${k}"`:o?` placeholder="Ex.: ${esc(o)}"`:""} value="${esc(v)}"></label>${ls?`<datalist id="l-${k}">${o.map(x=>`<option value="${esc(x)}">`).join("")}</datalist>`:""}`}
 function form(){const foco=document.activeElement?.id;
  const g={};Object.entries(ASSUNTOS).forEach(([k,a])=>(g[a[1]]??=[]).push(`<button data-m="${k}" id="m-${k}" aria-pressed="${S.m.includes(k)}">${esc(a[0])}</button>`));
  const T={Localizar:"Localizar e dar andamento",Débito:"Cobrar ou negociar o débito",Pagamento:"Pagamento e conta",Outros:"Outros"};
@@ -909,6 +909,10 @@ function mascara(s,fim){s=s.replace(/^\s*R\$?/i,"").replace(/[^\d.,]/g,"");
  return"R$ "+(i||"0").replace(/\B(?=(\d{3})+$)/g,".")+(fim?","+(c||"").padEnd(2,"0"):c==null?"":","+c)}
 function digita(t,tipo){const a=t.value,dir=(a.slice(t.selectionStart).match(/[\d,]/g)||[]).length;let n=mascara(/^delete/.test(tipo)?a.replace(/\./g,""):a,!tipo||/Paste|Drop/i.test(tipo));
  if(n!=a){t.value=n;let i=n.length,k=dir;while(k&&i>3)if(/[\d,]/.test(n[--i]))k--;try{t.setSelectionRange(i,i)}catch(e){}}}
+/* CPF sempre como 000.000.000-00 enquanto se digita (Leonardo, 23/12/2026) */
+const ehCpf=k=>/^(ncpf|fcpfa|fcpfb|bcpf)$/.test(k||"");
+function digCpf(t,tipo){const a=t.value,fim=t.selectionStart==a.length,D=/\D/g,n=a.replace(D,"").slice(0,11).replace(/^(\d{3})(?=\d)/,"$1.").replace(/^(\d{3}\.\d{3})(?=\d)/,"$1.").replace(/^(.{11})(?=\d)/,"$1-");
+ if(n==a)return;let k=a.slice(0,t.selectionStart).replace(D,"").length,i=0;t.value=n;while(k&&i<n.length)if(/\d/.test(n[i++]))k--;if(tipo=="deleteContentForward"&&/\D/.test(n[i]||"0"))i++;if(fim)i=n.length;t.setSelectionRange(i,i)}
 const ehDin=t=>t.inputMode=="decimal",emTab=t=>!!t.dataset.r;
 function mascTab(t,tipo){digita(t,tipo);if(emTab(t)){const f=t.selectionStart,n=t.value.replace(/^R\$ ?/,"");if(n!=t.value){t.value=n;const i=Math.max(0,f-3);try{t.setSelectionRange(i,i)}catch(e){}}}}
 function ver(){const on=S.m.length;R=on?montar(S):null;const n=on?R.faltam.length:0;
@@ -939,7 +943,7 @@ document.addEventListener("click",e=>{const mk=e.target.closest("[data-ir]");if(
  else if(b.id=="copia")navigator.clipboard.writeText(emTexto(R.blocos)).then(()=>toast("Texto copiado"),()=>toast("Não consegui copiar. Selecione o texto da peça e copie."));
  else if(b.id=="solar")navigator.clipboard.writeText(registro()).then(()=>toast("Registro copiado. Cole no atendimento do SOLAR."),()=>toast("Não consegui copiar neste navegador."));
  else if(b.id=="barb")$("lado").scrollIntoView()});
-const muda=e=>{const t=e.target,k=t.dataset.k;if(ehDin(t)&&(k||t.dataset.r))mascTab(t,e.inputType||"");if(k){S.f[k]=t.type=="checkbox"?t.checked:t.value;if(t.tagName=="SELECT"){if(e.type=="change")form()}else ver()}else if(t.dataset.r){S.r[+t.dataset.r][t.dataset.z]=t.value;ver()}};
+const muda=e=>{const t=e.target,k=t.dataset.k;if(ehCpf(k))digCpf(t,e.inputType);if(ehDin(t)&&(k||t.dataset.r))mascTab(t,e.inputType||"");if(k){S.f[k]=t.type=="checkbox"?t.checked:t.value;if(t.tagName=="SELECT"){if(e.type=="change")form()}else ver()}else if(t.dataset.r){S.r[+t.dataset.r][t.dataset.z]=t.value;ver()}};
 document.addEventListener("input",muda);document.addEventListener("change",e=>{if(e.target.tagName=="SELECT"||ehDin(e.target))muda(e)});
 /*LP>*//* ---------- cópia do processo ---------- */
 const lpGrupo=["pros","end","nloc","cien","desi"];
