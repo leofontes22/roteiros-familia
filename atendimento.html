@@ -54,6 +54,12 @@ section{border-top:2px solid var(--tv);padding:16px 0 26px}
 .folha.defesa .pE{text-align:left}.folha.defesa .pN{margin-bottom:40px}.folha.defesa .pS{text-decoration:none;text-align:justify}.folha.defesa .pU{text-align:justify}.folha.defesa .pC{font-size:15px;line-height:1.35}.folha.defesa .pF{margin:0}.folha.defesa .pA{margin:0}.folha.defesa .pF+.pA{margin-top:56px}
 #pec{border-top:2px solid var(--tv);margin-top:30px}#pec .folha{max-width:860px;max-height:78vh;overflow:auto;margin-top:14px}#pec .folha:focus-visible{outline-offset:0}
 #ptabs{margin:12px 0}.nota{border:1px solid var(--line);background:var(--soft);border-radius:6px;padding:10px 12px;margin:0 0 10px;font-size:15px;max-width:860px}#ver,#verd{margin:10px 8px 0 0}#doc{border-top:2px solid var(--tv);margin-top:30px}#doc .dn{margin-top:14px}#doc .dn h2{font-size:18px}#doc [data-a=sol]{display:none}
+#nep label{display:block;font-size:14px;color:var(--mut)}#nep .ck{display:flex;font-size:15px;color:inherit}#nep .det{margin-bottom:12px}#nep .nk{margin:14px 0}#nep label input,#nep textarea{color:var(--ink);margin-top:3px}#nepa{color:var(--red);font-weight:600;margin:16px 0 10px;font-size:15px}
+#nepp{margin-top:16px;border:1px solid var(--line);overflow:hidden;background:#fff}
+.nf{background:#fff;color:#111;font:var(--t,15px)/1.2 "Times New Roman",Tinos,serif}.nf p{margin:0;max-width:none;overflow-wrap:anywhere}#nepp .nf{padding:22px clamp(16px,7%,52px) 0}#nepp .nc p{text-indent:0!important}#nepp{--u:.6pt}
+.nl{display:flex;justify-content:center;align-items:center;margin-bottom:26px}.nl img:first-child{width:57%}.nl img:last-child{width:38%}.nr{text-align:center;font:12px/1.35 Carlito,Calibri,Arial,sans-serif;margin-top:40px}#nepp .nr{margin-inline:calc(-1*clamp(16px,7%,52px))}.nr img{display:block;width:100%;aspect-ratio:210/8.6;object-fit:cover;object-position:bottom;margin-top:6px}
+#nep-print{position:absolute;left:-9999px;top:0;width:210mm}#nep-print .nf{position:relative;height:296.5mm;overflow:hidden;padding:12mm 31.75mm 0}#nep-print .nl{width:146mm;margin-bottom:10mm}#nep-print .nr{position:absolute;inset:auto 0 0 0;font-size:9.5pt}
+@media print{body.nep-imp>*:not(#nep-print){display:none!important}body.nep-imp::before{display:none!important}body.nep-imp>#nep-print{display:block;position:static}}
 </style><style>body::before{display:none!important}</style>
 <script>
 /* Ponte com o site: baixar arquivos, copiar texto e seguir o tema claro ou escuro */
@@ -74,12 +80,14 @@ try{Object.defineProperty(navigator,"clipboard",{value:{writeText:copia},configu
 <div class="wrap">
 <header><h1>Roteiro de atendimento</h1>
 <p>Marque o que a pessoa contou. O texto para a aba de atendimento do SOLAR vai se formando ao lado. O que ficar sem resposta aparece no fim dele, para a petição não presumir nada. No final da página, a petição inicial sai pronta, ou começada, para baixar em Word.</p>
-<p class="mut">Os dados do cadastro (CPF, endereço) ficam de fora; só o nome dos filhos menores é pedido aqui. O que você marca e escreve fica só nesta aba do navegador, não é enviado a lugar nenhum e some quando a aba é fechada.</p>
+<p class="mut">Os dados do cadastro (CPF, endereço) ficam de fora; só são pedidos aqui o nome dos filhos menores e, no encaminhamento ao NEPIJ, os nomes que vão na folha. O que você marca e escreve fica só nesta aba do navegador, não é enviado a lugar nenhum e some quando a aba é fechada.</p>
 <div id="ret"><button id="retb" type="button" aria-expanded="false" aria-controls="retp">Continuar um atendimento de outro dia</button>
 <div id="retp" hidden><label for="rett">No SOLAR, abra o atendimento anterior, copie o texto inteiro e cole aqui.</label><textarea id="rett" rows="4" autocomplete="off"></textarea></div><div id="retm" role="status"></div></div></header>
 <h3 id="ha">Sobre o que é o atendimento? Pode marcar mais de um.</h3>
 <div class="row" id="acts" role="group" aria-labelledby="ha"></div>
 <div class="cols"><main><div id="form"></div>
+<section id="nep" hidden><h2>Encaminhamento ao NEPIJ</h2><p class="mut">Preencha, imprima, assine e entregue à pessoa, para ela levar ao setor.</p><p class="nota">Perigo agora: ligue 190. Se quem veio é a pessoa acusada da violência, não entregue o papel e chame a Defensora.</p>
+<div id="nepf"></div><p id="nepa" role="status"></p><div class="row"><button type="button" class="pri" id="nep-imp">Imprimir</button><button type="button" id="nep-word">Baixar em Word</button></div><div id="nepp" tabindex="0" role="region" aria-label="Prévia do encaminhamento"></div></section>
 <section><h2><label for="extra">Informações adicionais e importantes sobre o caso</label></h2><p class="mut">Conte o que aconteceu, em ordem e com datas, e o que as opções não alcançam. Vai para o texto do SOLAR do jeito que você escrever.</p><textarea id="extra" rows="6"></textarea></section></main>
 <aside id="side"><div class="big"><b id="n"></b><span id="nt" aria-live="polite"></span><button id="prox">Ir para a próxima</button></div><div id="al"></div>
 <h2><label for="txt">Texto para o SOLAR</label></h2><p class="mut" id="ed" hidden>Você alterou o texto à mão. Novas marcações só entram se refizer. As informações adicionais entram sempre. <button id="refaz">Refazer pelas marcações</button></p>
@@ -839,6 +847,12 @@ con:["Consulta ou orientação rápida",`
 - Já tem sentença => O processo já tem sentença.
 - Arquivado => O processo está arquivado.
 - Outra situação => O processo está em outra situação[: {!qual|Como está}].
+? km|1|!|O caso envolve criança ou adolescente?
+- Não => 
+- Sim => O caso envolve criança ou adolescente.
+? kf|1|!|Encaminhar ao NEPIJ?|Para escuta especializada, quando há relato de violência, ameaça ou negligência. O papel para imprimir aparece mais abaixo.
+- Não => 
+- Sim => Encaminha-se ao NEPIJ, para escuta especializada.
 ? ko|*|!|O que foi orientado?||Foi orientado que a pessoa $.
 - Volte com documentos => volte com os documentos pedidos[ ({!quais|Quais documentos})]
 - Vá à audiência => compareça à audiência
@@ -912,7 +926,7 @@ function blocks(){if(rapida())return["con"];const s=new Set(["proc","fim"]);acts
  if(s.has("nf"))s.delete("fil");if(["sep","ue","pat","gra"].some(b=>s.has(b)))s.delete("rel");return S.a.length?ORD.filter(b=>s.has(b)):[]}
 /* perguntas que só aparecem, ou só viram essenciais, conforme outra resposta */
 const tem=(i,...l)=>(S.r[i]||[]).some(x=>l.includes(x)),semBens=()=>tem("bb","Não há bens");
-const VER={ks:()=>tem("kp","Sim"),bf:()=>!semBens(),bx:()=>!semBens(),bu:()=>!semBens(),bp:()=>!semBens(),
+const VER={ks:()=>tem("kp","Sim"),kf:()=>tem("km","Sim"),bf:()=>!semBens(),bx:()=>!semBens(),bu:()=>!semBens(),bp:()=>!semBens(),
  ve:()=>tem("vn","Filho maior")||tem("vm","Filho fez 18 anos"),
  vq:()=>(S.r.vi||[]).some(x=>x!="Não houve"&&x!=NS),vsp:()=>vitima(),
  ptq:()=>maltrato(),ptd:()=>maltrato(),psp:()=>maltrato()&&!vitima(),
@@ -936,7 +950,7 @@ function frase(q,o){let i=0;const c=campos(q,o),g=gen();
  let s=o.s.replace(/\[([^\]]*)\]/g,(_,t)=>{const vs=[];const r=t.replace(/\{!?[^}]+\}/g,()=>{const x=c[i++],w=val(x.k),v=x.rs?w&&emReais(w):/^(nomes|datas de)/.test(x.h)?juntaE(w):porExt(w);vs.push(v);return v});return vs.every(Boolean)?r:/^\{/.test(t)?"(a informar)":""});
  return s.replace(/~([^~]+)~/g,(_,t)=>{const p=t.split("/");return p[g]}).replace(/ +/g," ").trim()}
 const lista=a=>a.length<2?a.join(""):a.length==2&&/, no valor de/.test(a[0])?a.join(", e "):a.slice(0,-1).join(a.some(x=>/,|\be\b/.test(x))&&a.length>2?"; ":", ")+(a.length>2&&a.some(x=>/,|\be\b/.test(x))?"; e ":" e ")+a[a.length-1];
-function prosa(q){const t=prosaSo(q);return q.id=="gst"&&t?t+fraseGastos():t}
+function prosa(q){const t=prosaSo(q);if(q.id=="kf"&&t)return nepSolar();return q.id=="gst"&&t?t+fraseGastos():t}
 function prosaSo(q){const c=chosen(q);if(!q.stem)return c.map(o=>frase(q,o)).filter(Boolean).join(" ");
  const it=c.filter(o=>!o.f).map(o=>frase(q,o)),st=c.filter(o=>o.f).map(o=>frase(q,o));return[it.length?q.stem.replace("$",lista(it)):"",...st].filter(Boolean).join(" ")}
 /* valor em reais: máscara ao digitar e por extenso no texto */
@@ -2331,8 +2345,69 @@ addEventListener("message",e=>{const m=e.data;if(e.source!==parent||parent===win
  if(l.join()=="con"){if(S.a.length&&S.a.join()!="con")return toast("Há um atendimento aberto. Para começar outro, use Próxima pessoa, no alto.",0,9000);S.a=["con"];all();return $("form").scrollIntoView({block:"start"})}
  S.a=[...new Set([...S.a,...l])];const o=S.doc||{};S.doc={...o,...d,st:{...o.st,...d.st},ex:[...(o.ex||[]),...d.ex.filter(x=>!(o.ex||[]).some(y=>y.n==x.n))],data:d.data||o.data||"",hora:d.hora||o.hora||"",obs:d.obs||o.obs||""};all();toast("Ações e documentos recebidos",0,4500)});
 
+/* ---------- encaminhamento ao NEPIJ ----------
+   Aparece na consulta quando o caso envolve criança ou adolescente e a resposta de "Encaminhar ao NEPIJ?" é Sim.
+   Texto do modelo "ENCAMINHAMENTO - NEPIJ" do Núcleo. No fim vai o nome completo de quem entregou o papel.
+   Os dados ficam em S.nep, só nesta aba; Próxima pessoa apaga. O nome do servidor fica na aba até ela ser fechada. */
+const NEP_LOCAL="Rua Monsenhor Walfredo Leal, 503, Tambiá, João Pessoa, de segunda a sexta, das 8h às 14h",NEP_SERV="nucleo-servidor";
+const nepOn=()=>blocks().includes("con")&&tem("km","Sim")&&tem("kf","Sim"),nepCr=()=>({n:"",d:"",g:""});
+const nepServ=v=>{try{if(v==null)return sessionStorage.getItem(NEP_SERV)||"";sessionStorage.setItem(NEP_SERV,v)}catch(e){}return v||""};
+const nepD=()=>S.nep??={c:[nepCr()],r:"",j:"",b:"",s:nepServ(),l:0};
+const nepNome=s=>nomeCerto(s.trim().replace(/\s+/g," ")),nepInteiro=s=>s.trim().split(/\s+/).filter(p=>p.length>1).length>1;
+/* g: 0 só meninos ou misto, 1 só meninas, 2 não marcado */
+const nepG=c=>c.every(x=>x.g=="f")?1:c.every(x=>x.g)?0:2,nepF=(g,m,f,a)=>[m,f,a][g];
+function nepFalta(){const d=nepD(),o=[],v=d.c.length>1;d.c.forEach((x,i)=>{const n=v?` (${i+1}ª criança)`:"";if(!x.n.trim())o.push(["nep-n"+i,"nome da criança ou adolescente"+n]);if(!x.d.trim())o.push(["nep-d"+i,"data de nascimento"+n]);if(!x.g)o.push(["nep-g"+i,"menina ou menino"+n])});
+ if(!d.r.trim())o.push(["nep-r","nome de quem representa"]);if(!d.j.trim())o.push(["nep-j","motivo do encaminhamento"]);if(!nepInteiro(d.s))o.push(["nep-s","nome completo do servidor"]);return o}
+/* parágrafos da folha: t texto (** negrito), jc alinhamento, de espaço depois em pontos, pr recuo da 1ª linha */
+function nepPars(){const d=nepD(),L="______________________________",up=s=>limpo(s).toUpperCase(),c=d.c,g=nepG(c),pl=c.length>1;
+ const jn=a=>a.length<2?a[0]:a.slice(0,-1).join("; ")+"; e "+a.at(-1),nomes=jn(c.map(x=>{const f=x.g=="f"?"nascida":x.g=="m"?"nascido":"nascido(a)";return`**${up(x.n)||L}**, ${f} em ${limpo(x.d)||"____/____/______"}`}));
+ const o=pl?nepF(g,"os","as","os(as)"):nepF(g,"o","a","o(a)"),rep=pl?nepF(g,"representados","representadas","representados(as)"):nepF(g,"representado","representada","representado(a)");
+ const j=limpo(d.j).replace(/([^.!?])$/,"$1."),b=limpo(d.b).replace(/\.$/,"");
+ return[{t:"**À COORDENAÇÃO DO NÚCLEO ESPECIAL DE PROTEÇÃO À INFÂNCIA E DA JUVENTUDE – NEPIJ**",de:d.l?4:44},...(d.l?[{t:NEP_LOCAL+".",de:36,jc:"left"}]:[]),
+ {t:"**ASSUNTO: SOLICITAÇÃO DE REALIZAÇÃO DE ESCUTA ESPECIALIZADA PARA INSTRUÇÃO DE DEMANDA JUDICIAL.**",de:54},
+ {t:`O 1º Núcleo de Família da Capital encaminha ${o} ${pl?"menores":"menor"} ${nomes}, ${rep} por **${up(d.r)||L}**, para que seja realizada escuta especializada, visando subsidiar o ajuizamento de demanda judicial.`,pr:1,de:14},
+ {t:`Justificativa da solicitação: ${j||L+L+L+L}${b?` Foi registrado o Boletim de Ocorrência nº ${b}.`:""}`,pr:1,de:14},
+ {t:"Diante do exposto, solicita-se a realização da escuta especializada pelo NEPIJ, com a posterior elaboração de relatório técnico, a fim de subsidiar a atuação da Defensoria Pública de Família na adoção das medidas judiciais cabíveis.",pr:1,de:14},
+ {t:"João Pessoa/PB, "+dia(hoje()),jc:"center",de:56},
+ {t:up(d.s)||L,jc:"center",de:0},{t:"1º Núcleo de Família da Capital",jc:"center",de:0},{t:"Defensoria Pública do Estado da Paraíba",jc:"center",de:0}]}
+const nepNegr=t=>pXml(t).replace(/\*\*(.*?)\*\*/g,"<b>$1</b>");
+const nepPng=n=>"data:image/png;base64,"+TIMBRE["word/media/"+n+".png"];
+const nepFolha=()=>`<div class="nf"><div class="nl"><img src="${nepPng("image4")}" alt="Defensoria Pública do Estado da Paraíba"><img src="${nepPng("image1")}" alt="NECIV, Núcleo Especial Cível"></div><div class="nc">${nepPars().map(p=>`<p style="text-align:${p.jc||"justify"};margin-bottom:calc(${p.de} * var(--u));${p.pr?"text-indent:30mm":""}">${nepNegr(p.t)}</p>`).join("")}</div><div class="nr"><p><b>Defensoria Pública do Estado da Paraíba</b><br>Rua Deputado Barreto Sobrinho, nº 149, Tambiá, João Pessoa - PB, 58020-680</p><img src="${nepPng("image2")}" alt=""></div></div>`;
+function nepWord(){const te=new TextEncoder(),c=nepPars().map(p=>pPar(p.t,{jc:p.jc||"both",de:p.de*20,li:240,pr:p.pr?1701:0})).join("");
+ return pacote(Object.entries(TIMBRE).map(([n,x])=>[n,n.endsWith(".png")?Uint8Array.from(atob(x),c=>c.charCodeAt(0)):te.encode(x.replace("@@CORPO@@",()=>c).replace("@@TITULO@@",()=>"Encaminhamento ao NEPIJ").replace(/(<w:pgMar[^>]*w:left=")\d+("[^>]*w:right=")\d+/,"$11800$21800"))]))}
+/* frase do SOLAR, no lugar da resposta */
+function nepSolar(){const d=S.nep,c=(d?.c||[]).filter(x=>x.n.trim()),g=nepG(c.length?c:[{}]);
+ return`Encaminha-se ao NEPIJ, para escuta especializada${c.length?`, ${c.length>1?nepF(g,"os menores","as menores","os(as) menores"):nepF(g,"o menor","a menor","o(a) menor")} ${lista(c.map(x=>nepNome(x.n)))}`:""}. O encaminhamento impresso foi entregue à parte assistida${d&&nepInteiro(d.s)?" por "+nepNome(d.s):""}.`}
+let nepRef=null;
+function nepPinta(){const d=nepD(),v=d.c.length>1,i=(id,k,r,x="",m="")=>`<label for="${id}">${r}<input id="${id}" data-n="${k}" value="${esc(x)}" autocomplete="off"${m}></label>`;nepRef=d;
+ $("nepf").innerHTML=d.c.map((x,n)=>`<div class="nk">${v?`<h3>${n+1}ª criança ou adolescente</h3>`:""}<div class="det">${i("nep-n"+n,"n·"+n,"Nome completo da criança ou adolescente",x.n)}${i("nep-d"+n,"d·"+n,"Data de nascimento",x.d,' inputmode="numeric" placeholder="dd/mm/aaaa"')}</div><div class="row" role="group" aria-label="Menina ou menino">${[["f","Menina"],["m","Menino"]].map(([g,t],k)=>`<button type="button"${k?"":` id="nep-g${n}"`} data-ng="${g}·${n}" aria-pressed="${x.g==g}">${t}</button>`).join("")}${v?`<button type="button" data-nt="${n}">Tirar</button>`:""}</div></div>`).join("")
+ +`<div class="row nk"><button type="button" id="nep-mais">Incluir outra criança</button></div><div class="det">${i("nep-r","r","Nome completo de quem representa (mãe, pai ou responsável)",d.r)}${i("nep-b","b","Número do boletim de ocorrência, se houver",d.b)}</div>
+ <label class="nk" for="nep-j">Motivo do encaminhamento<textarea id="nep-j" data-n="j" rows="4">${esc(d.j)}</textarea></label><p class="mut">Escreva só o que a pessoa responsável contou, com poucas linhas. Não peça que a criança repita a história: a escuta é feita pelo NEPIJ.</p>
+ <div class="det">${i("nep-s","s","Nome completo do servidor que entrega o papel",d.s)}</div><label class="ck"><input type="checkbox" id="nep-l"${d.l?" checked":""}><span>Pôr na folha o endereço e o horário do NEPIJ<span class="why">O modelo não traz. Fica na ${NEP_LOCAL}.</span></span></label>`;nepVe()}
+function nepVe(){const f=nepFalta();$("nepa").textContent=f.length?"Falta: "+f.map(x=>x[1]).join("; ")+".":"";$("nepp").innerHTML=nepFolha()}
+function nepLado(){const on=nepOn();$("nep").hidden=!on;if(on&&nepRef!==nepD())nepPinta()}
+/* sem o nome do servidor a folha não sai; o que mais faltar sai em linha para completar à caneta */
+function nepPode(){const f=nepFalta(),s=f.find(x=>x[0]=="nep-s");if(s){$("nep-s").focus();toast("Escreva o nome e o sobrenome do servidor que entrega o papel.",0,6000);return false}
+ if(f.length)toast("Saiu com linha em branco para: "+f.map(x=>x[1]).join("; ")+".",0,9000);return true}
+async function nepImprime(){document.getElementById("nep-print")?.remove();const p=document.createElement("div"),e=document.createElement("style");p.id="nep-print";p.innerHTML=nepFolha();e.textContent="@media print{@page{size:A4;margin:0}}";document.body.append(p,e);
+ const fim=()=>{p.remove();e.remove();document.body.classList.remove("nep-imp")},c=p.querySelector(".nc"),cabe=()=>c.getBoundingClientRect().bottom<p.querySelector(".nr").getBoundingClientRect().top-8;
+ await Promise.all([...p.querySelectorAll("img")].map(i=>i.decode().catch(()=>{})));
+ for(const[u,t]of[[1,12],[.6,12],[.5,11]]){p.style.setProperty("--u",u+"pt");p.style.setProperty("--t",t+"pt");if(cabe())break}
+ if(!cabe()){fim();$("nep-j").focus();return toast("O motivo está longo e não cabe em uma folha. Encurte, ou use Baixar em Word.",0,9000)}
+ document.body.classList.add("nep-imp");addEventListener("afterprint",fim,{once:true});try{print()}catch(x){fim();toast("Este navegador não imprime por aqui. Use Baixar em Word.",0,9000)}}
+$("nep").addEventListener("click",e=>{e.stopPropagation();const b=e.target.closest("button");if(!b)return;const d=nepD(),t=b.dataset;
+ if(t.ng){const[g,n]=t.ng.split("·");d.c[n].g=d.c[n].g==g?"":g;nepPinta();document.querySelector(`[data-ng="${t.ng}"]`).focus({preventScroll:true})}
+ else if(b.id=="nep-mais"){d.c.push(nepCr());nepPinta();$("nep-n"+(d.c.length-1)).focus()}
+ else if(t.nt){d.c.splice(+t.nt,1);nepPinta();$("nep-n0").focus()}
+ else if(b.id=="nep-imp"){if(nepPode())nepImprime()}
+ else if(b.id=="nep-word"){if(nepPode())salva(nepWord(),"Encaminhamento ao NEPIJ.docx","Não foi possível baixar por aqui. Use Imprimir.",nepFalta().length?"Word baixado, com linhas em branco para completar":"Word baixado")}
+ side();save()});
+/* o texto do SOLAR e a gravação ficam com os ouvintes gerais da página */
+$("nep").addEventListener("input",e=>{const k=e.target.dataset.n,d=nepD();if(e.target.id=="nep-l")d.l=e.target.checked?1:0;else if(k){const[a,n]=k.split("·");n!=null?d.c[n][a]=e.target.value:d[a]=e.target.value;if(a=="s")nepServ(e.target.value)}nepVe()});
+$("nep").addEventListener("change",e=>{const k=e.target.dataset.n;if(!k)return;const[a]=k.split("·"),v=e.target.value,n=a=="d"?datas(v):["n","r","s"].includes(a)?nepNome(v):v;if(n!=v){e.target.value=n;e.target.dispatchEvent(new Event("input",{bubbles:true}))}});
+
 /* chamado a cada mudança */
-function extrasLado(){quadroGastos();$("al").insertAdjacentHTML("beforeend",agora());
+function extrasLado(){quadroGastos();nepLado();$("al").insertAdjacentHTML("beforeend",agora());
  $("modo").hidden=!S.ant;if(S.ant){$("modt").textContent=`Continuação do atendimento de ${dia(S.ant.d)}. O que vai para o SOLAR?`;document.querySelectorAll("[data-modo]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.modo==(S.modo||"novo")))}
  $("cc").checked=!S.sc;$("cc").closest("label").hidden=!S.a.length||rapida();clearTimeout(cdt);cdt=setTimeout(preparaCod,300);
  $("lev").hidden=!noSite()||!S.a.length;if(!$("lev").childElementCount)$("lev").innerHTML='<button type="button" data-lev="orientacoes">Levar para Orientações</button><button type="button" data-lev="correcao">Levar para Correção</button>';
