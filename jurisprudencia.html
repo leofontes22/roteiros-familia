@@ -19,7 +19,7 @@ a{color:var(--ta);text-underline-offset:3px}
 .fora a,.fora button{min-height:44px;display:inline-flex;align-items:center;font-weight:600;font-size:15px}
 .fora button{border:0;padding:0;color:var(--ta);background:none;text-decoration:underline;text-underline-offset:3px}
 .bases{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
-.bases button{display:grid;align-content:start;text-align:left;padding:12px 18px;flex:0 1 370px}.bases small{font-weight:400;font-size:14px;color:var(--mut)}
+.bases button{display:grid;align-content:start;text-align:left;padding:12px 18px;flex:0 1 330px}.bases small{font-weight:400;font-size:14px;color:var(--mut)}
 .bases button[aria-pressed=true]{background:var(--az);border-color:var(--az);color:#fff}.bases button[aria-pressed=true] small{color:#ffffffe0}
 .wrap .bases button[aria-pressed=true]:not(:disabled):hover{background:var(--az)}
 .duas{display:grid;grid-template-columns:240px minmax(0,1fr);gap:clamp(24px,4vw,64px);margin-top:26px;align-items:start}
@@ -71,19 +71,20 @@ try{Object.defineProperty(navigator,"clipboard",{value:{writeText:copia},configu
 <div class="fora"><span>Pesquisar também em:</span><a id="e-stj" target="_blank" rel="noopener noreferrer">STJ</a><button type="button" id="e-tjpb">TJPB</button><a id="e-stf" target="_blank" rel="noopener noreferrer">STF</a><button type="button" id="e-maria">Maria</button></div>
 <p class="mut">Esses sites recebem o que você escreveu: não use nome nem dado de assistido.</p>
 <div id="aviso" role="status"></div>
-<div class="bases" role="group" aria-label="Onde pesquisar"><button type="button" id="b-conf"><span id="n-conf"></span><small>Lidos no site do tribunal, com a citação pronta</small></button><button type="button" id="b-stj"><span id="n-stj">Acórdãos do STJ</span><small id="d-stj">Base oficial do tribunal, sem seleção por tese</small></button></div>
+<div class="bases" role="group" aria-label="Onde pesquisar"><button type="button" id="b-conf"><span id="n-conf"></span><small>Lidos no site do tribunal, com a citação pronta</small></button><button type="button" id="b-tjpb" hidden><span id="n-tjpb">Acórdãos do TJPB</span><small id="d-tjpb">Base oficial do tribunal, sem seleção por tese</small></button><button type="button" id="b-stj"><span id="n-stj">Acórdãos do STJ</span><small id="d-stj">Base oficial do tribunal, sem seleção por tese</small></button></div>
 <div class="duas"><div id="temas" role="group" aria-label="Tema"></div>
 <div><div class="filtros"><label id="sotema">Tema<select id="f-tema"></select></label>
 <label class="so-conf">Ajuda quem<select id="f-ajuda"></select></label>
 <label class="so-conf">Tribunal<select id="f-trib"><option value="">Todos</option><option>TJPB</option><option>STJ</option><option>STF</option></select></label>
-<label class="so-stj">Resultado do recurso<select id="f-res"><option value="">Todos</option><option value="p">Provido ou ordem concedida</option><option value="n">Negado ou não conhecido</option></select></label>
+<label class="so-tjpb so-stj">Resultado do recurso<select id="f-res"><option value="">Todos</option><option value="p">Provido ou ordem concedida</option><option value="n">Negado ou não conhecido</option></select></label>
 <label>Ordem<select id="f-ord"><option value="r">Mais relevantes</option><option value="d">Mais recentes</option></select></label>
 <label class="ck so-stj"><input type="checkbox" id="f-ob" checked>Esconder os que pararam em questão processual (Súmula 7 e parecidas)</label></div>
-<p class="mut" id="quanto" role="status"></p><div id="lista"></div><button type="button" id="mais" hidden>Mostrar mais</button></div></div>
+<div id="pareco"></div><p class="mut" id="quanto" role="status"></p><div id="lista"></div><button type="button" id="mais" hidden>Mostrar mais</button></div></div>
 <details><summary>De onde vêm estes julgados</summary>
 <p><b>Julgados já conferidos:</b> os dos modelos e outros, lidos no site do STJ, do STF ou do TJPB em dezembro de 2026. O trecho entre aspas é o da ementa. Os resumos e a indicação de quem cada um ajuda são desta ferramenta e aguardam a revisão do Núcleo. Os que ajudam o outro lado também estão aqui, para ninguém ser surpreendido.</p>
 <p><b>Acórdãos do STJ:</b> espelhos publicados no <a href="https://dadosabertos.web.stj.jus.br" target="_blank" rel="noopener noreferrer">Portal de Dados Abertos do STJ</a> (licença Creative Commons Atribuição), só da 3ª e 4ª Turmas, 2ª Seção e Corte Especial, separados por palavras de Família. Ficam de fora embargos de declaração e decisões de um só ministro. A separação é automática e pode errar.</p>
-<p>O TJPB não oferece uma base aberta. Por isso, a pesquisa completa dele é feita no site do tribunal.</p></details>
+<p id="sobre-tjpb" hidden><b>Acórdãos do TJPB:</b> ementas do <a href="https://pje-jurisprudencia.tjpb.jus.br" target="_blank" rel="noopener noreferrer">Banco de Jurisprudência do PJe</a>, só das câmaras cíveis e separadas por palavras de Família. A data é a da juntada do acórdão, que é a que o tribunal informa. O resultado do recurso é lido automaticamente e pode errar. O cabeçalho com o nome das partes é retirado, e ficam de fora os embargos de declaração e as ementas em que um nome ainda aparece. Por isso, a pesquisa no site do tribunal pode trazer mais.</p>
+<p>No site com login, as bases se atualizam sozinhas três vezes por mês.</p></details>
 </div><div id="toast" role="status" hidden></div>
 <script src="modelos.js"></script>
 <script>
@@ -117,21 +118,34 @@ const bate=(r,ns)=>ns.some(n=>{const a=r._k??=chave(r.n),b=chave(n);return a&&(a
 
 /* ---------- bases ---------- */
 const CF=CONF.l;for(const r of CF){r._t=plano(r.s+" "+r.t.join(" "));r._x=plano(r.s+" "+r.t.join(" ")+" "+r.q.join(" ")+" "+r.c)}
-let STJ=[],estado="",indice=null;
-async function carrega(){
-  if(estado)return;estado="lendo";
-  try{const l=async u=>{const r=await fetch(u);if(!r.ok)throw Error(u);return r.json()};
-    indice=await l("jurisprudencia/stj-indice.json");
-    for(const a of Object.keys(indice.anos).sort().reverse()){STJ=STJ.concat(await l("jurisprudencia/stj-"+a+".json?v="+indice.ate+indice.anos[a]));pinta(true)}
-    estado="ok"}catch(e){estado="erro"}pinta(true)}
+const BA={tjpb:{n:"TJPB",l:[],i:null,e:""},stj:{n:"STJ",l:[],i:null,e:""}},ACS=Object.keys(BA),TODAS=()=>ACS.flatMap(k=>BA[k].l);
+const le=async u=>{const r=await fetch(u);if(!r.ok)throw Error(u);return r.json()};
+/* a base do TJPB só existe no site com login: quem entrega é a página principal, depois de conferir a conta */
+const pede=a=>new Promise((ok,no)=>{const f=e=>{if(e.source!==parent||e.data?.portal!="tjpb"||e.data.a!=a)return;fim();e.data.valor?ok(e.data.valor):no()},fim=()=>{removeEventListener("message",f);clearTimeout(t)},t=setTimeout(()=>{fim();no()},45000);
+  if(parent===window)return fim(),no();addEventListener("message",f);parent.postMessage({portal:"tjpb",a},"*")});
+const pega=(k,a,v)=>k=="tjpb"?pede(a):le("jurisprudencia/stj-"+a+".json"+(v?"?v="+v:""));
+/* ao abrir vem só o resumo de cada base; os acórdãos vêm quando a pessoa começa a pesquisar */
+for(const k of ACS)BA[k].p=pega(k,"indice").then(i=>{BA[k].i=i;if(k=="tjpb")$("b-tjpb").hidden=$("sobre-tjpb").hidden=false;pinta(true)},()=>{BA[k].e="erro"});
+const abreBase=async k=>{const b=BA[k];if(b.e)return;b.e="lendo";await b.p;if(!b.i)return;
+  try{for(const a of Object.keys(b.i.anos).sort().reverse()){b.l=b.l.concat(await pega(k,a,b.i.ate+b.i.anos[a]));PESO=null;pinta(true)}b.e="ok"}catch(e){b.e="erro"}pinta(true)};
+const carrega=()=>ACS.forEach(abreBase);
 const titulo=r=>r._h??=(()=>{const c=r.e.split("\n")[0];let t=c.length>330?c.slice(0,330).replace(/\s\S*$/,"")+"…":c;
-  if(t.replace(/[^A-ZÀ-Ú]/g,"").length>t.replace(/[^a-zà-ú]/g,"").length)t=t.toLowerCase().replace(/(^|[.!?] )([a-zà-ú])/g,(m,a,b)=>a+b.toUpperCase()).replace(/\b(stj|stf|cpc|cc|eca|dna|fgts|inss|cnh|bpc|cnj|clt|cdc|itcmd|pis)\b/gi,x=>x.toUpperCase()).replace(/\b(súmula)/g,"Súmula");return t})();
+  if(t.replace(/[^A-ZÀ-Ú]/g,"").length>t.replace(/[^a-zà-ú]/g,"").length)t=t.toLowerCase().replace(/(^|[.!?] )([a-zà-ú])/g,(m,a,b)=>a+b.toUpperCase()).replace(/\b(stj|stf|cpc|cc|eca|dna|fgts|inss|cnh|bpc|cnj|clt|cdc|itcmd|pis|tjpb|pje|cadúnico)\b/gi,x=>x.toUpperCase()).replace(/\b(súmula)/g,"Súmula");return t})();
 const ORG={"3ª Turma":"Terceira Turma","4ª Turma":"Quarta Turma","2ª Seção":"Segunda Seção","Corte Especial":"Corte Especial"};
 const nome=n=>n.replace(/\s+/g," ").replace(/ (De|Da|Do|Dos|Das|E)(?= )/g,x=>x.toLowerCase()).replace(/\(Desembargador(a?) Convocad(o|a) do (\w+)/i,(m,a,o,t)=>"(Desembargador"+a+" convocad"+o+" do "+t.toUpperCase());
-const cita=r=>r.b?r.b+", "+r.c:`STJ, ${r.c} ${r.n}/[UF], Rel. Min. ${nome(r.r)}${r.m?" [CONFERIR SE HÁ RELATOR PARA O ACÓRDÃO]":""}, ${ORG[r.o]}${r.m?", por maioria":""}, julgado em ${dia(r.d)}${r.p?", "+r.p:""}`;
-const oficial=r=>r.b=="STF"?"https://jurisprudencia.stf.jus.br/pages/search?base=acordaos&sinonimo=true&plural=true&page=1&pageSize=10&queryString="+encodeURIComponent((r.c.match(/RE ([\d.]+)/)||r.n.match(/(\d+)/)||[,r.n])[1].replace(/\./g,""))+"&sort=_score&sortBy=desc":r.b=="TJPB"?null:"https://scon.stj.jus.br/SCON/pesquisar.jsp?b=ACOR&O=JT&livre="+((r.c.match(/([\d.]{6,})\//)||[,r.n])[1]).replace(/\D/g,"");
+const cita=r=>r.b&&r.e?`TJPB, ${r.c} ${r.n}, Rel. ${r.r||"[RELATOR]"}${r.m?" [CONFERIR SE HÁ RELATOR PARA O ACÓRDÃO]":""}, ${r.o}${r.m?", por maioria":""}, juntado em ${dia(r.d)}`:r.b?r.b+", "+r.c:`STJ, ${r.c} ${r.n}/[UF], Rel. Min. ${nome(r.r)}${r.m?" [CONFERIR SE HÁ RELATOR PARA O ACÓRDÃO]":""}, ${ORG[r.o]}${r.m?", por maioria":""}, julgado em ${dia(r.d)}${r.p?", "+r.p:""}`;
+const oficial=r=>r.b=="TJPB"&&r.e?TJPB+"jurisprudencia/view/"+r.i:r.b=="STF"?"https://jurisprudencia.stf.jus.br/pages/search?base=acordaos&sinonimo=true&plural=true&page=1&pageSize=10&queryString="+encodeURIComponent((r.c.match(/RE ([\d.]+)/)||r.n.match(/(\d+)/)||[,r.n])[1].replace(/\./g,""))+"&sort=_score&sortBy=desc":r.b=="TJPB"?null:"https://scon.stj.jus.br/SCON/pesquisar.jsp?b=ACOR&O=JT&livre="+((r.c.match(/([\d.]{6,})\//)||[,r.n])[1]).replace(/\D/g,"");
 const TJPB="https://pje-jurisprudencia.tjpb.jus.br/",abre=u=>window.open(u,"_blank","noopener,noreferrer");
+/* ---------- semelhantes: compara as palavras mais raras do título da ementa ---------- */
 const bot=(t,f,c="")=>{const b=el("button",{type:"button",className:c},t);b.onclick=f;return b};
+let PESO=null;
+const raizes=r=>r._w??=new Set(plano(r.e?r.e.split("\n")[0].slice(0,900):r.s+" "+r.q.join(" ")).trim().split(" ").filter(p=>p.length>3&&!/^\d+$/.test(p)).map(raizDe));
+function semelhantes(r,L){
+  if(!PESO){PESO=new Map();let n=0;for(const x of TODAS()){n++;for(const w of raizes(x))PESO.set(w,(PESO.get(w)||0)+1)}for(const [w,c] of PESO)PESO.set(w,Math.log(n/c))}
+  const a=raizes(r),peso=c=>{let q=0;for(const w of c)q+=(PESO.get(w)||0)**2;return Math.sqrt(q)||1},pa=peso(a),v=[];
+  for(const x of L){if(x===r||x.n==r.n)continue;const b=raizes(x);let q=0;for(const w of a)if(b.has(w))q+=(PESO.get(w)||0)**2;if(!q)continue;q/=pa*(x._p?.[0]===PESO?x._p[1]:(x._p=[PESO,peso(b)])[1]);if(x.t.some(t=>r.t.includes(t)))q*=1.15;v.push([x,q])}
+  return v.sort((x,y)=>y[1]-x[1]).slice(0,30).filter(x=>x[1]>.08).map(x=>x[0])}
+let modelo=null;const verParecidos=r=>bot("Ver semelhantes",async()=>{modelo=r;tema="";if(base=="conf")base=BA.tjpb.i?"tjpb":"stj";carrega();pinta();$("pareco").scrollIntoView({block:"start"});$("pareco").querySelector("button")?.focus({preventScroll:true})});
 
 /* ---------- mostrar ---------- */
 let base="conf",tema="",limite=15,T=[];
@@ -153,56 +167,61 @@ function cartaoConf(r){
     ...r.q.map(q=>el("blockquote",{},...marca(q))),el("p",{className:"c"},cita(r)));
   if(!r.q.length)j.append(el("p",{className:"mut"},"Só o resumo, sem trecho literal. Leia a ementa antes de citar."));
   const b=el("div",{className:"barra"},bot(r.q.length?"Copiar trecho e citação":"Copiar citação",()=>copia((r.q[0]?r.q[0]+" ":"")+"("+cita(r)+")","Copiado. Leia a ementa no site antes de usar."),"pri"),
-    of?el("a",{href:of,target:"_blank",rel:"noopener noreferrer"},"Conferir no "+r.b):r.b=="TJPB"?bot("Conferir no TJPB",()=>{copia(r.n,"Número copiado. Cole em “Número do processo” no site do TJPB.");abre(TJPB)}):null);
+    of?el("a",{href:of,target:"_blank",rel:"noopener noreferrer"},"Conferir no "+r.b):r.b=="TJPB"?bot("Conferir no TJPB",()=>{const x=BA.tjpb.l.find(x=>x.n==r.n);if(x)return abre(oficial(x));copia(r.n,"Número copiado. Cole em “Número do processo” no site do TJPB.");abre(TJPB)}):null,verParecidos(r));
   j.append(b);const ms=r.m.map(m=>NOMES[m]).filter(Boolean);
   if(ms.length)j.append(el("details",{},el("summary",{},ms.length==1?"Está em 1 modelo":"Está em "+ms.length+" modelos"),...ms.map(m=>el("p",{},el("a",{href:m.arquivo,download:m.nome+".docx"},m.nome)))));
   return j}
 /* a base não traz a UF e, em julgamento por maioria, pode trazer o relator vencido */
-const AVISO=r=>r.m?"Copiado. Complete a UF e confira no site quem é o relator para o acórdão: a votação foi por maioria.":"Copiado. Troque [UF] pelo estado, que aparece no site do STJ.";
-function cartaoStj(r){
-  const ps=r.e.split("\n").slice(1),j=el("article",{className:"j"},el("h2",{},...marca(titulo(r))),el("p",{className:"c"},[r.c+" "+r.n,r.o,"Min. "+nome(r.r),"julgado em "+dia(r.d),r.s,r.m?"por maioria":""].filter(Boolean).join(" · ")));
+const AVISO=r=>r.b=="TJPB"?(r.m?"Copiado. A votação foi por maioria: confira no site quem é o relator para o acórdão.":r.r?"Copiado. Leia o acórdão no site antes de usar.":"Copiado. Complete o relator, que aparece no site do TJPB."):r.m?"Copiado. Complete a UF e confira no site quem é o relator para o acórdão: a votação foi por maioria.":"Copiado. Troque [UF] pelo estado, que aparece no site do STJ.";
+function cartaoAc(r){
+  const ps=r.e.split("\n").slice(1),j=el("article",{className:"j"},el("h2",{},...marca(titulo(r))),el("p",{className:"c"},[r.c+" "+r.n,r.o,r.b?r.r:"Min. "+nome(r.r),(r.b?"juntado em ":"julgado em ")+dia(r.d),r.s,r.m?"por maioria":""].filter(Boolean).join(" · ")));
   const nao=Object.entries(CONF.nao).find(([x])=>x==r.n);if(nao)j.append(el("p",{className:"sinal cui"},"Está na lista do que não usar. "+nao[1]));
   if(r.k&&r.k!="null")j.append(el("p",{className:"sinal"},"Precedente qualificado, Tema "+r.k));
   let m=null,n=0;for(const p of ps){const x=plano(p),k=T.reduce((a,t)=>a+(conta(x,t)?1:0),0);if(k>n){n=k;m=p}}
   const cx=el("div",{hidden:true}),pv=m?el("blockquote",{},...marca(m)):null;if(pv)j.append(pv);
   const v=bot("Ver a ementa",()=>{if(!cx.childNodes.length)for(const p of ps.length?ps:[r.e])cx.append(el("div",{className:"p"},el("p",{},...marca(p)),bot("Copiar trecho",()=>copia("“"+p.replace(/^\d+(\.\d+)*\.? /,"")+"” ("+cita(r)+")",AVISO(r)))));
     cx.hidden=!cx.hidden;if(pv)pv.hidden=!cx.hidden;v.textContent=cx.hidden?"Ver a ementa":"Fechar a ementa";v.setAttribute("aria-expanded",!cx.hidden)});v.setAttribute("aria-expanded",false);
-  j.append(cx,el("div",{className:"barra"},v,bot("Copiar citação",()=>copia("("+cita(r)+")",AVISO(r))),el("a",{href:oficial(r),target:"_blank",rel:"noopener noreferrer"},"Conferir no STJ")));return j}
+  j.append(cx,el("div",{className:"barra"},v,bot("Copiar citação",()=>copia("("+cita(r)+")",AVISO(r))),el("a",{href:oficial(r),target:"_blank",rel:"noopener noreferrer"},r.b?"Conferir no TJPB":"Conferir no STJ"),verParecidos(r)));return j}
 const FAV=["Provido","Provido em parte","Ordem concedida"];
 function pinta(manter){
-  if(!manter)limite=15;const q=$("q").value.trim(),ns=numeros(q);T=ns.length?[]:entende(q);
-  const L=base=="conf"?CF:STJ,aj=$("f-ajuda").value,tr=$("f-trib").value,re=$("f-res").value,ob=$("f-ob").checked;
-  const f=base=="conf"?r=>(!aj||r.a.includes(aj))&&(!tr||r.b==tr):r=>ns.length||(!ob||!r.f)&&(!re||!!r.s&&(re=="p")==FAV.includes(r.s));
-  const {ac,parte}=busca(L,ns),pre=ac.filter(f);let v=tema&&!ns.length?pre.filter(r=>r.t.includes(tema)):pre;
-  if($("f-ord").value=="d"||(!T.length&&!ns.length))v=[...v].sort((a,b)=>(b.d||"").localeCompare(a.d||""));
+  if(!manter)limite=15;const q=$("q").value.trim(),ns=numeros(q);T=ns.length||modelo?[]:entende(q);
+  const L=base=="conf"?CF:BA[base].l,aj=$("f-ajuda").value,tr=$("f-trib").value,re=$("f-res").value,ob=$("f-ob").checked;
+  const f=base=="conf"?r=>(!aj||r.a.includes(aj))&&(!tr||r.b==tr):r=>ns.length||modelo||(!ob||!r.f||r.b)&&(!re||!!r.s&&(re=="p")==FAV.includes(r.s));
+  const {ac,parte}=modelo?{ac:semelhantes(modelo,L),parte:-1}:busca(L,ns),pre=ac.filter(f);let v=tema&&!ns.length?pre.filter(r=>r.t.includes(tema)):pre;
+  if($("f-ord").value=="d"||(!T.length&&!ns.length&&!modelo))v=[...v].sort((a,b)=>(b.d||"").localeCompare(a.d||""));
   /* temas */
   const op=[["","Todos os temas",pre.length],...TEMAS.map(t=>[t,t,pre.filter(r=>r.t.includes(t)).length]).filter(x=>x[2]||x[0]==tema)];
   $("temas").replaceChildren(...op.map(([k,n,c])=>{const b=bot(n,()=>{tema=k;pinta()});b.setAttribute("aria-pressed",k==tema);b.append(el("span",{},c.toLocaleString("pt-BR")));return b}));
   $("f-tema").replaceChildren(...op.map(([k,n,c])=>el("option",{value:k,selected:k==tema},n+" ("+c.toLocaleString("pt-BR")+")")));
   /* bases */
-  $("n-conf").textContent="Julgados já conferidos: "+(q?busca(CF,ns).ac.length:CF.length);$("n-stj").textContent="Acórdãos do STJ"+(STJ.length?": "+(q&&base=="stj"?ac.length:q?busca(STJ,ns).ac.length:STJ.length).toLocaleString("pt-BR"):"");
-  if(indice)$("d-stj").textContent="Base oficial, sem seleção por tese. Publicados até "+dia(indice.ate);
-  for(const b of ["conf","stj"]){$("b-"+b).setAttribute("aria-pressed",b==base);for(const e of document.querySelectorAll(".so-"+b))e.hidden=b!=base}
+  const qt=(k,l,tot)=>(modelo?(k==base?ac:semelhantes(modelo,l)).length:q?(k==base?ac:busca(l,ns).ac).length:tot).toLocaleString("pt-BR");
+  $("n-conf").textContent="Julgados já conferidos: "+qt("conf",CF,CF.length);
+  for(const k of ACS){const {l,i,n}=BA[k];{$("n-"+k).textContent="Acórdãos do "+n+((q||modelo)&&l.length?": "+qt(k,l):i?": "+i.total.toLocaleString("pt-BR"):"");if(i)$("d-"+k).textContent="Base oficial, sem seleção por tese. De "+Object.keys(i.anos).sort()[0]+" até "+dia(i.ate)}}
+  for(const e of document.querySelectorAll(".so-conf,.so-tjpb,.so-stj"))e.hidden=!e.classList.contains("so-"+base);
+  for(const b of ["conf",...ACS])$("b-"+b).setAttribute("aria-pressed",b==base);
+  $("pareco").replaceChildren(...(modelo?[el("div",{className:"barra"},bot("Voltar à pesquisa",()=>{modelo=null;pinta()}),el("p",{style:"margin:0"},el("b",{},"Semelhantes a: "),(modelo.e?titulo(modelo):modelo.s).replace(/^(.{0,150})\s.*$/s,(m,a)=>m.length>160?a+"…":m)))]:[]));
   /* aviso sobre citação colada */
   const av=[];for(const n of ns){const k=chave(n),nao=Object.entries(CONF.nao).find(([x])=>chave(x)==k);
     if(nao)av.push(el("div",{className:"alerta"},el("p",{},el("b",{},"Não use o "+nao[0]+". "),nao[1])));
-    else if(!CF.some(r=>bate(r,[n]))){const s=STJ.find(r=>bate(r,[n])),tj=/^\d{13,20}$/.test(k);
-      av.push(el("p",{style:"margin-top:16px"},el("b",{},n+" ainda não está entre os conferidos. "),s?"Ele existe na base do STJ; veja em “Acórdãos do STJ” se trata do assunto.":estado=="lendo"&&!tj?"Procurando na base do STJ…":"Também não está na base desta tela, que só tem acórdãos de Família do STJ desde "+(indice?Object.keys(indice.anos).sort()[0]:"2021")+". Confira no site do tribunal se ele existe antes de citar."))}}
+    else if(!CF.some(r=>bate(r,[n]))){const o=ACS.find(b=>BA[b].l.some(r=>bate(r,[n])));
+      av.push(el("p",{style:"margin-top:16px"},el("b",{},n+" ainda não está entre os conferidos. "),o?"Ele existe na base do "+BA[o].n+"; veja em “Acórdãos do "+BA[o].n+"” se trata do assunto.":ACS.some(k=>BA[k].e=="lendo")?"Procurando nas bases dos tribunais…":"Também não está nas bases desta tela, que só têm acórdãos de Família. Confira no site do tribunal se ele existe antes de citar."))}}
   $("aviso").replaceChildren(...av);
-  $("quanto").textContent=base=="stj"&&!STJ.length?(estado=="erro"?"Não consegui abrir a base do STJ. Confira a internet e atualize a página.":"Abrindo a base do STJ…"):v.length?v.length.toLocaleString("pt-BR")+(v.length==1?" julgado":" julgados")+(base=="stj"&&estado=="lendo"?", ainda abrindo os mais antigos":"")+(parte<0?"":parte?". Os primeiros trazem todas as palavras; os outros, parte delas":". Nenhum traz todas as palavras; estes trazem parte delas"):"Nada encontrado aqui."+(base=="conf"&&!ns.length?" Tente “Acórdãos do STJ” ou uma palavra só.":" Tente uma palavra só ou os sites dos tribunais.");
-  $("lista").replaceChildren(...v.slice(0,limite).map(base=="conf"?cartaoConf:cartaoStj));$("mais").hidden=v.length<=limite;
+  const vazia=base!="conf"&&!BA[base].l.length,lendo=base!="conf"&&BA[base].e=="lendo",nr=x=>v.filter(r=>r.s==x).length;
+  $("quanto").textContent=vazia?(BA[base].e=="erro"?"Não consegui abrir a base do "+BA[base].n+". Confira a internet e atualize a página.":"Abrindo a base do "+BA[base].n+"…"):v.length?v.length.toLocaleString("pt-BR")+(v.length==1?" julgado":" julgados")+(lendo?", ainda abrindo os mais antigos":"")+(parte<0?"":parte?". Os primeiros trazem todas as palavras; os outros, parte delas":". Nenhum traz todas as palavras; estes trazem parte delas"):"Nada encontrado aqui."+(base=="conf"&&!ns.length?" Tente os acórdãos dos tribunais, aqui em cima, ou uma palavra só.":" Tente uma palavra só ou os sites dos tribunais.");
+  if(base!="conf"&&v.length>4&&!lendo&&(q||modelo||tema)){const r=[[nr("Provido")+nr("Ordem concedida"),"providos"],[nr("Provido em parte"),"providos em parte"],[nr("Negado provimento")+nr("Ordem negada"),"negados"]].filter(x=>x[0]).map(x=>x[0].toLocaleString("pt-BR")+" "+(x[0]==1?x[1].replace(/^(\w+)s\b/,"$1"):x[1]));if(r.length)$("quanto").textContent+=". Recursos: "+r.join(", ")+". Veja em cada um quem recorreu"}
+  $("lista").replaceChildren(...v.slice(0,limite).map(base=="conf"?cartaoConf:cartaoAc));$("mais").hidden=v.length<=limite;
   const u=encodeURIComponent(ns.length?ns[0].replace(/\./g,""):q);$("e-stj").href="https://scon.stj.jus.br/SCON/"+(q?"pesquisar.jsp?b=ACOR&O=JT&livre="+u:"");$("e-stf").href="https://jurisprudencia.stf.jus.br/pages/search"+(q?"?base=acordaos&sinonimo=true&plural=true&page=1&pageSize=10&queryString="+u+"&sort=_score&sortBy=desc":"");
 }
-let es;$("q").addEventListener("input",()=>{carrega();clearTimeout(es);es=setTimeout(()=>pinta(),130)});
+let es;$("q").addEventListener("input",()=>{modelo=null;carrega();clearTimeout(es);es=setTimeout(()=>pinta(),130)});
 $("f-ajuda").append(el("option",{value:""},"Todos"),...Object.entries(AJ).map(([k,n])=>el("option",{value:k},n)));
 for(const i of ["f-ajuda","f-trib","f-res","f-ord","f-ob"])$(i).addEventListener("change",()=>pinta());
 $("f-tema").addEventListener("change",e=>{tema=e.target.value;pinta()});
-$("b-conf").onclick=()=>{base="conf";pinta()};$("b-stj").onclick=()=>{base="stj";carrega();pinta()};
+$("b-conf").onclick=()=>{base="conf";pinta()};for(const k of ACS)$("b-"+k).onclick=()=>{base=k;carrega();pinta()};
 $("mais").onclick=()=>{const n=limite;limite+=15;pinta(true);$("lista").children[n]?.querySelector("button")?.focus({preventScroll:true})};
 const leva=(u,o)=>()=>{const q=$("q").value.trim();if(q)copia(q,"Texto copiado. Cole no campo "+o+".");abre(u)};
 $("e-tjpb").onclick=leva(TJPB,"“Ementa” do site do TJPB");$("e-maria").onclick=leva("https://maria.minutaia.com.br","de pergunta do Maria");
 /* termo vindo da busca da página inicial */
-addEventListener("message",e=>{if(e.source===parent&&e.data?.portal=="pesquisa"&&typeof e.data.valor=="string"){$("q").value=e.data.valor.slice(0,300);carrega();pinta()}});
-pinta();(window.requestIdleCallback||setTimeout)(()=>carrega());
+addEventListener("message",e=>{if(e.source===parent&&e.data?.portal=="pesquisa"&&typeof e.data.valor=="string"){$("q").value=e.data.valor.slice(0,300);modelo=null;carrega();pinta()}});
+pinta();
 }
 </script></body></html>
