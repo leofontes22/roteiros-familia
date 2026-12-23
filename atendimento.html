@@ -79,8 +79,9 @@ try{Object.defineProperty(navigator,"clipboard",{value:{writeText:copia},configu
 <link rel="stylesheet" href="tema.css"></head><body>
 <div class="wrap">
 <header><h1>Roteiro de atendimento</h1>
-<p>Marque o que a pessoa contou. O texto para a aba de atendimento do SOLAR vai se formando ao lado. O que ficar sem resposta aparece no fim dele, para a petição não presumir nada. No final da página, a petição inicial sai pronta, ou começada, para baixar em Word.</p>
-<p class="mut">Os dados do cadastro (CPF, endereço) ficam de fora; só são pedidos aqui o nome dos filhos menores e, no encaminhamento ao NEPIJ, os nomes que vão na folha. O que você marca e escreve fica só nesta aba do navegador, não é enviado a lugar nenhum e some quando a aba é fechada.</p>
+<p>Marque o que a pessoa contou. O texto para o SOLAR se forma ao lado.</p>
+<details class="como"><summary>Como funciona</summary><p>Marque o que a pessoa contou. O texto para a aba de atendimento do SOLAR vai se formando ao lado. O que ficar sem resposta aparece no fim dele, para a petição não presumir nada. No final da página, a petição inicial sai pronta, ou começada, para baixar em Word.</p>
+<p class="mut">Os dados do cadastro (CPF, endereço) ficam de fora; só são pedidos aqui o nome dos filhos menores e, no encaminhamento ao NEPIJ, os nomes que vão na folha. O que você marca e escreve fica só nesta aba do navegador, não é enviado a lugar nenhum e some quando a aba é fechada.</p></details>
 <div id="ret"><button id="retb" type="button" aria-expanded="false" aria-controls="retp">Continuar um atendimento de outro dia</button>
 <div id="retp" hidden><label for="rett">No SOLAR, abra o atendimento anterior, copie o texto inteiro e cole aqui.</label><textarea id="rett" rows="4" autocomplete="off"></textarea></div><div id="retm" role="status"></div></div></header>
 <h3 id="ha">Sobre o que é o atendimento? Pode marcar mais de um.</h3>

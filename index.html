@@ -20,21 +20,25 @@ a:hover>.seta{transform:translateX(5px)}
 .topo{flex:none;display:flex;align-items:center;gap:22px;height:66px;padding:0 var(--lado);border-bottom:1px solid var(--line);position:relative;z-index:5;background:var(--bg)}
 .marca{flex:none;color:inherit;text-decoration:none;font-weight:700;font-size:17px;letter-spacing:-.02em}
 nav{flex:1;display:flex;height:100%}
-nav a{flex:none;display:flex;align-items:center;position:relative;padding:0 10px;color:var(--mut);text-decoration:none;font-weight:500;font-size:14px;outline-offset:-4px;transition:color .15s}
-nav a::after{content:"";position:absolute;left:10px;right:10px;bottom:-1px;height:2px;background:var(--faixa);transform:scaleX(0);transform-origin:left;transition:transform .28s cubic-bezier(.2,.7,.2,1)}
+nav a{flex:none;display:flex;align-items:center;position:relative;padding:0 13px;color:var(--mut);text-decoration:none;font-weight:500;font-size:15px;outline-offset:-4px;transition:color .15s}
+nav a::after{content:"";position:absolute;left:10px;right:10px;bottom:-1px;height:3px;background:var(--faixa);transform:scaleX(0);transform-origin:left;transition:transform .28s cubic-bezier(.2,.7,.2,1)}
 nav a:hover,nav a[aria-current]{color:var(--ink)}nav a[aria-current]::after,nav a:hover::after{transform:none}
 nav .pessoal{margin-left:auto}
 #menu{display:none}
-@media(min-width:1200px){.topo{gap:16px}nav a{padding:0 6px;font-size:13.5px}nav a::after{left:6px;right:6px}}
-@media(max-width:1329px){
+@media(max-width:1099px){
  .topo{justify-content:space-between}
  #menu{display:flex;align-items:center;gap:10px;font:inherit;font-weight:600;font-size:15px;color:inherit;background:none;border:0;min-height:48px;padding:0 4px;cursor:pointer}
  #menu i{width:22px;height:9px;border:solid currentColor;border-width:2px 0;transition:height .2s}.menu #menu i{height:2px;border-bottom-width:0}
  nav{display:none;position:fixed;inset:71px 0 0;height:auto;background:var(--bg);flex-direction:column;overflow:auto;padding:14px max(18px,2.4vw) 40px}
  .menu nav{display:flex;animation:entra .25s both}
- nav a{font-size:clamp(22px,3.6vh,30px);letter-spacing:-.025em;padding:0;min-height:50px;border-bottom:1px solid var(--line)}
+ nav a{font-size:clamp(22px,3.6vh,30px);letter-spacing:-.025em;padding:0;min-height:56px;border-bottom:1px solid var(--line)}
  nav a::after{left:0;right:0}nav .pessoal{margin:22px 0 0}
 }
+/* segunda linha: as telas de uma mesma área */
+.sub{flex:none;display:flex;flex-wrap:wrap;gap:4px;padding:8px var(--lado);background:var(--soft);border-bottom:1px solid var(--line)}
+.sub a{display:flex;align-items:center;min-height:42px;padding:0 16px;margin-left:-1px;border-radius:10px;color:var(--mut);text-decoration:none;font-weight:500;font-size:15px}
+.sub a:hover{color:var(--ink)}.sub a[aria-current]{background:var(--az);color:#fff}
+@media(max-width:560px){.sub{padding-block:6px;gap:2px}.sub a{padding:0 11px;font-size:14.5px}}
 
 /* limpar tudo entre uma pessoa e outra */
 #outra,#resto button,#troca button{font:inherit;font-weight:600;border-radius:12px;cursor:pointer}
@@ -91,7 +95,7 @@ h1,h2,p{margin:0 0 10px}p{max-width:66ch}h2{font-size:22px;line-height:1.25}.mut
 .passo>*{display:flex;align-items:center;justify-content:space-between;gap:24px;min-height:86px;padding:18px 0;border-top:1px solid var(--line);color:inherit;text-decoration:none;max-width:none;margin:0}
 .passo>:first-child{border-top:0}.passo b{display:block;font-weight:600;font-size:18px;letter-spacing:-.01em}.passo span span{display:block;color:var(--mut);font-size:15px;max-width:62ch}
 .passo a:hover b{color:var(--tv)}.passo .seta{color:var(--tv)}.passo p{color:var(--mut);font-size:15px}
-.nota{margin-top:64px;padding:26px 0 0;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1.6fr;gap:14px 40px;color:var(--mut);font-size:15px}.nota p{margin:0}.nota b{color:var(--ink);font-weight:600}
+.nota{margin-top:64px;padding:26px 0 0;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1.6fr;gap:14px 40px;color:var(--mut);font-size:15px}.nota p{margin:0}.nota b,.nota summary{color:var(--ink);font-weight:600}.nota summary{cursor:pointer}.nota details p{margin-top:10px}
 @supports(animation-timeline:view()){@media(prefers-reduced-motion:no-preference){.caminho li{animation:sobe linear both;animation-timeline:view();animation-range:entry 0% entry 60%}}}
 @keyframes sobe{from{opacity:.15;transform:translateY(26px)}}
 
@@ -121,7 +125,9 @@ input{font:inherit;color:inherit;width:100%;max-width:560px;min-height:48px;padd
 <svg hidden><symbol id="s" viewBox="0 0 24 24"><path d="M4 12h16M13.5 5.5 20 12l-6.5 6.5"/></symbol></svg>
 <header class="topo"><a class="marca" href="#inicio">Núcleo da Família</a>
 <button id="menu" type="button" aria-expanded="false" aria-controls="nav"><span>Menu</span><i></i></button>
-<nav id="nav" aria-label="Ferramentas"><a href="#inicio">Início</a><a href="#documentos">Documentos</a><a href="#atendimento">Atendimento</a><a href="#defesa">Defesa</a><a href="#orientacoes">Orientações</a><a href="#andamento">Andamento</a><a href="#contatos">Contatos</a><a href="#modelos">Modelos</a><a href="#jurisprudencia">Jurisprudência</a><a href="#manifestacoes">Manifestações</a><a href="#calculadora">Cálculo</a><a href="#correcao">Correção</a></nav><button id="outra" type="button" hidden>Próxima pessoa</button></header>
+<nav id="nav" aria-label="Áreas do site"><a href="#inicio">Início</a><a href="#documentos">Documentos</a><a href="#atendimento" data-area="atendimento">Atendimento</a><a href="#defesa">Defesa</a><a href="#manifestacoes" data-area="pecas">Peças</a></nav><button id="outra" type="button" hidden>Próxima pessoa</button></header>
+<div class="sub" role="navigation" aria-label="Atendimento" id="sub-atendimento" hidden><a href="#atendimento">Roteiro</a><a href="#orientacoes">Orientações</a><a href="#andamento">Andamento do processo</a><a href="#contatos">Contatos</a></div>
+<div class="sub" role="navigation" aria-label="Peças" id="sub-pecas" hidden><a href="#manifestacoes">Manifestações</a><a href="#modelos">Modelos</a><a href="#jurisprudencia">Jurisprudência</a><a href="#calculadora">Cálculo</a><a href="#correcao">Correção</a></div>
 <dialog id="troca" aria-labelledby="trocat"><form method="dialog"><h2 id="trocat">Atender a próxima pessoa?</h2><p>Isto apaga o que foi preenchido em todas as ferramentas. Antes, confira se você já copiou o texto para o SOLAR e baixou a peça.</p><div><button class="sim" value="sim">Apagar e começar</button><button value="">Voltar</button></div></form></dialog>
 <noscript>Ative o JavaScript para usar o site.</noscript>
 <div class="falta" id="falta" role="alert" hidden><b>O site está incompleto.</b> Extraia o zip inteiro e abra o ABRIR AQUI de dentro da pasta extraída, ao lado da pasta “arquivos”.</div>
@@ -142,15 +148,15 @@ input{font:inherit;color:inherit;width:100%;max-width:560px;min-height:48px;padd
 <div class="wrap caminho">
 <h2>O caminho do caso</h2><p>Cada ferramenta aparece no momento em que ela ajuda.</p>
 <ol>
-<li><span class="n">1</span><h3>Cadastro</h3><div class="passo"><a href="#documentos"><span><b>Documentos por ação</b><span>Marque o que falta e imprima a folha com o local de cada documento.</span></span><svg class="seta"><use href="#s"/></svg></a></div></li>
-<li><span class="n">2</span><h3>Atendimento</h3><div class="passo"><a href="#atendimento"><span><b>Roteiro de atendimento</b><span>As perguntas do caso novo ou o registro rápido de uma consulta. O texto vai para o SOLAR.</span></span><svg class="seta"><use href="#s"/></svg></a><a href="#defesa"><span><b>Roteiro de defesa</b><span>Para quem foi citado: prazo, alegações uma a uma e documentos.</span></span><svg class="seta"><use href="#s"/></svg></a><a href="#orientacoes"><span><b>Orientações para o assistido</b><span>Folha em linguagem simples com o que acontece agora e quando voltar.</span></span><svg class="seta"><use href="#s"/></svg></a><a href="#contatos"><span><b>Contatos da Defensoria</b><span>Endereço, horário e telefone de cada núcleo, por assunto, bairro ou cidade. Imprime no timbrado.</span></span><svg class="seta"><use href="#s"/></svg></a></div></li>
-<li><span class="n">3</span><h3>Elaboração</h3><div class="passo"><a href="#modelos"><span><b>Modelos em Word</b><span>Peças no timbrado da Defensoria, com busca por nome.</span></span><svg class="seta"><use href="#s"/></svg></a><a href="#jurisprudencia"><span><b>Pesquisa de jurisprudência</b><span>Julgados já conferidos, com a citação pronta, e os acórdãos de Família do STJ.</span></span><svg class="seta"><use href="#s"/></svg></a><a href="#manifestacoes"><span><b>Manifestações rápidas</b><span>A petição curta pronta na hora, com um ou mais assuntos.</span></span><svg class="seta"><use href="#s"/></svg></a><a href="#calculadora"><span><b>Calculadora do débito</b><span>Pensão em atraso com correção, juros e pagamentos parciais. Leva o valor para a manifestação.</span></span><svg class="seta"><use href="#s"/></svg></a></div></li>
-<li><span class="n">4</span><h3>Correção</h3><div class="passo"><a href="#correcao"><span><b>Correção de peças</b><span>Confere campos em amarelo, valores e citações, e gera o texto com o que precisa mudar.</span></span><svg class="seta"><use href="#s"/></svg></a></div></li>
+<li><span class="n">1</span><h3>Cadastro</h3><div class="passo" id="passo-cadastro"><a href="#documentos"><span><b>Documentos por ação</b><span>Marque o que a pessoa trouxe e o que falta, e imprima a folha com o local de cada um.</span></span><svg class="seta"><use href="#s"/></svg></a></div></li>
+<li><span class="n">2</span><h3>Atendimento</h3><div class="passo"><a href="#atendimento"><span><b>Roteiro de atendimento</b><span>As perguntas do caso novo ou da consulta. O texto vai para o SOLAR.</span></span><svg class="seta"><use href="#s"/></svg></a><a href="#defesa"><span><b>Roteiro de defesa</b><span>Para quem foi citado: prazo, alegações e documentos.</span></span><svg class="seta"><use href="#s"/></svg></a><a href="#orientacoes"><span><b>Orientações para o assistido</b><span>Folha simples com o que acontece agora e quando voltar.</span></span><svg class="seta"><use href="#s"/></svg></a><a href="#contatos"><span><b>Contatos da Defensoria</b><span>Endereço, horário e telefone de cada núcleo.</span></span><svg class="seta"><use href="#s"/></svg></a></div></li>
+<li><span class="n">3</span><h3>Elaboração</h3><div class="passo"><a href="#modelos"><span><b>Modelos em Word</b><span>Peças no timbrado da Defensoria, com busca por nome.</span></span><svg class="seta"><use href="#s"/></svg></a><a href="#jurisprudencia"><span><b>Pesquisa de jurisprudência</b><span>Julgados conferidos, com a citação pronta.</span></span><svg class="seta"><use href="#s"/></svg></a><a href="#manifestacoes"><span><b>Manifestações rápidas</b><span>A petição curta pronta na hora.</span></span><svg class="seta"><use href="#s"/></svg></a><a href="#calculadora"><span><b>Calculadora do débito</b><span>Pensão em atraso com correção e juros.</span></span><svg class="seta"><use href="#s"/></svg></a></div></li>
+<li><span class="n">4</span><h3>Correção</h3><div class="passo"><a href="#correcao"><span><b>Correção de peças</b><span>Confere campos em amarelo, valores e citações.</span></span><svg class="seta"><use href="#s"/></svg></a></div></li>
 <li><span class="n">5</span><h3>Protocolo</h3><div class="passo"><p>No PJe, depois de confirmar o prazo no processo.</p></div></li>
-<li><span class="n">6</span><h3>Acompanhamento</h3><div class="passo"><a href="#andamento"><span><b>Andamento do processo</b><span>Explica em linguagem simples o que aparece no PJe e gera a folha para a pessoa levar.</span></span><svg class="seta"><use href="#s"/></svg></a></div></li>
+<li><span class="n">6</span><h3>Acompanhamento</h3><div class="passo"><a href="#andamento"><span><b>Andamento do processo</b><span>Explica o que aparece no PJe, com folha para a pessoa levar.</span></span><svg class="seta"><use href="#s"/></svg></a></div></li>
 </ol>
 <div class="nota"><p><b>Ferramenta de apoio, em teste.</b> Não é página oficial da Defensoria, e toda peça precisa de revisão antes do protocolo.</p>
-<p>O que você digita nas ferramentas fica só nesta aba do navegador e some quando ela é fechada. Nada é enviado ao SOLAR ou ao PJe, e uma pessoa não vê o que a outra preencheu.</p></div>
+<details><summary>O que fica salvo e o que não fica</summary><p>O que você digita nas ferramentas fica só nesta aba do navegador e some quando ela é fechada. Nada é enviado ao SOLAR ou ao PJe, e uma pessoa não vê o que a outra preencheu.</p></details></div>
 </div></div>
 <div class="tela" id="t-modelos" hidden><div class="wrap">
 <h1>Modelos em Word</h1>
@@ -168,16 +174,16 @@ const BASE="";  // no zip, os arquivos ficam na pasta "arquivos/"
 const MODELOS=window.TEM_MODELOS||[],$=i=>document.getElementById(i),raiz=document.documentElement;
 /* Para trocar ou incluir uma ferramenta: nome da aba (#...), arquivo, título e palavras que a busca reconhece */
 const FERRAMENTAS={
-documentos:["documentos.html?v=37a97345","Documentos por ação","espera fila ficha fichas chegada folha perguntas formulario triagem recepcao problema lista documento falta faltando certidao cadastro rg cpf identidade comprovante residencia renda hipossuficiencia declaracao luz agua segunda via tutela adocao internacao alimentos guarda divorcio uniao estavel paternidade curatela alvara registro nome"],
-atendimento:["atendimento.html?v=4847743a","Roteiro de atendimento","inicial peticao acao caso novo consulta orientacao rapida duvida registro entrevista autismo deficiencia bpc violencia solar perguntas continuar retorno codigo observacao gastos alimentos pensao gravidicos avos guarda convivencia visitas divorcio uniao estavel paternidade filiacao socioafetiva curatela interdicao decisao apoiada alvara registro nome abandono afetivo"],
-defesa:["defesa.html?v=7f421fac","Roteiro de defesa","contestacao defender prazo citacao citado intimacao intimado mandado oficial justica reu audiencia processado resposta"],
-andamento:["andamento.html?v=71e124c6","Andamento do processo","pje movimentacao consulta significa significado explicar processo juiz conclusos despacho decisao liminar sentenca procedente arquivado transito julgado parado suspenso mandado edital recurso folha assistido"],
+documentos:["documentos.html?v=ca8c298c","Documentos por ação","espera fila ficha fichas chegada folha perguntas formulario triagem recepcao problema lista documento falta faltando certidao cadastro rg cpf identidade comprovante residencia renda hipossuficiencia declaracao luz agua segunda via tutela adocao internacao alimentos guarda divorcio uniao estavel paternidade curatela alvara registro nome"],
+atendimento:["atendimento.html?v=385b0f9b","Roteiro de atendimento","inicial peticao acao caso novo consulta orientacao rapida duvida registro entrevista autismo deficiencia bpc violencia solar perguntas continuar retorno codigo observacao gastos alimentos pensao gravidicos avos guarda convivencia visitas divorcio uniao estavel paternidade filiacao socioafetiva curatela interdicao decisao apoiada alvara registro nome abandono afetivo"],
+defesa:["defesa.html?v=87e1f44d","Roteiro de defesa","contestacao defender prazo citacao citado intimacao intimado mandado oficial justica reu audiencia processado resposta"],
+andamento:["andamento.html?v=bced7ddc","Andamento do processo","pje movimentacao consulta significa significado explicar processo juiz conclusos despacho decisao liminar sentenca procedente arquivado transito julgado parado suspenso mandado edital recurso folha assistido"],
 contatos:["contatos.html?v=b32d2889","Contatos da Defensoria","contato telefone endereco onde fica local horario lugar nucleo encaminhar whatsapp email mapa bairro municipio mangabeira saude mulher consumidor idoso crime plantao ouvidoria dpu inss feriado recesso alo patos campina grande sousa cajazeiras guarabira bayeux cabedelo conde rita sape"],
-orientacoes:["orientacoes.html?v=eed396e5","Orientações para o assistido","folha explicar voltar assistido proximo passo retorno alimentos guarda divorcio curatela"],
-manifestacoes:["manifestacoes.html?v=bfa409de","Manifestações rápidas","andamento peticao intimacao mandado prisao preso desempregado mudou endereco telefone testemunha audiencia debito quitacao parcelamento dna desistencia habilitacao dados bancarios laudo desconto folha"],
-calculadora:["calculadora.html?v=7bbeb669","Calculadora do débito de alimentos","calculo calcular conta quanto deve divida valor debito planilha 13 pensao alimentos atraso juros correcao selic ipca execucao prisao penhora"],
-jurisprudencia:["jurisprudencia.html?v=7c537011","Pesquisa de jurisprudência","julgado precedente citacao stj tjpb stf tribunal sumula tese ementa acordao"],
-correcao:["correcao.html?v=f8d23bac","Correção de peças","corrigir revisar conferir peca protocolo pje"]};
+orientacoes:["orientacoes.html?v=2eadb48c","Orientações para o assistido","folha explicar voltar assistido proximo passo retorno alimentos guarda divorcio curatela"],
+manifestacoes:["manifestacoes.html?v=5d8508f4","Manifestações rápidas","andamento peticao intimacao mandado prisao preso desempregado mudou endereco telefone testemunha audiencia debito quitacao parcelamento dna desistencia habilitacao dados bancarios laudo desconto folha"],
+calculadora:["calculadora.html?v=07b4685d","Calculadora do débito de alimentos","calculo calcular conta quanto deve divida valor debito planilha 13 pensao alimentos atraso juros correcao selic ipca execucao prisao penhora"],
+jurisprudencia:["jurisprudencia.html?v=984857cb","Pesquisa de jurisprudência","julgado precedente citacao stj tjpb stf tribunal sumula tese ementa acordao"],
+correcao:["correcao.html?v=51471d1a","Correção de peças","corrigir revisar conferir peca protocolo pje"]};
 const quadros={};
 
 /* ---------- abas ---------- */
@@ -195,7 +201,9 @@ function mostra(){
     q.onload=()=>{tema(q);vigia(q,v);q.dataset.ok=1;if(v=="manifestacoes")entrega();if(v=="jurisprudencia")leva();passa(v)};quadros[v]=q;$("palco").append(q)}
   for(const k in quadros)quadros[k].hidden=k!=v;
   passa(v);resta(v);
-  for(const a of document.querySelectorAll("nav a"))a.hash=="#"+v?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current");
+  /* a área acesa no menu é a que contém a tela; a segunda linha mostra as telas dela */
+  let area="";for(const s of document.querySelectorAll(".sub")){const n=s.id.slice(4);if(s.querySelector('a[href="#'+v+'"]'))area=n;s.hidden=area!=n}
+  for(const a of document.querySelectorAll("nav a,.sub a"))a.hash=="#"+v||area&&a.dataset.area==area?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current");
 }
 /* conta da calculadora: guarda até a aba de Manifestações abrir */
 let conta=null;const entrega=()=>{const q=quadros.manifestacoes;if(conta&&q?.dataset.ok){q.contentWindow.postMessage({portal:"debito",valor:conta},"*");conta=null}};

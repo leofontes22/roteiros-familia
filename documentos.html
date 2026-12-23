@@ -44,8 +44,10 @@ try{Object.defineProperty(navigator,"clipboard",{value:{writeText:copia},configu
 <link rel="stylesheet" href="tema.css"></head><body>
 <div class="wrap">
 <header><h1>Documentos por ação</h1>
-<p>Escolha a ação, marque o que falta e entregue a folha. Ela já diz onde buscar cada documento.</p>
-<p class="mut">O nome da ação não aparece na folha, para proteger a pessoa. O que você marca fica só nesta aba e some quando ela é fechada.</p></header>
+<p>Escolha a ação, marque o que falta e entregue a folha.</p>
+<details class="como"><summary>Como funciona</summary><p>Escolha a ação, marque o que falta e entregue a folha. Ela já diz onde buscar cada documento.</p>
+<p class="mut">O nome da ação não aparece na folha, para proteger a pessoa. O que você marca fica só nesta aba e some quando ela é fechada.</p></details>
+</header>
 <div id="pb"><button id="pbb" type="button" aria-expanded="false" aria-controls="pbl">Não sabe qual é a ação? Comece pelo que a pessoa contou</button><div id="pbl" hidden></div></div>
 <div id="acs" role="group" aria-label="Tipo de ação"></div>
 <div id="esp"><h2>Fichas para entregar na chegada</h2><div class="row"><button id="espb" type="button">Imprimir ficha Inicial</button><button type="button" data-fi="consulta">Imprimir ficha Consulta</button><button type="button" data-fi="orientacao">Imprimir ficha Orientação</button></div><p class="mut">Folhas em branco para a pessoa responder enquanto espera. A Inicial sai com perguntas gerais ou, se a ação estiver marcada acima, com as perguntas dela. Consulta e Orientação saem duas por página. A ficha não pergunta se é urgente: confira o papel da Justiça. Se houver sinal de violência e a pessoa estiver acompanhada, não entregue: pergunte em particular.</p></div>

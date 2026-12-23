@@ -78,8 +78,10 @@ try{Object.defineProperty(navigator,"clipboard",{value:{writeText:copia},configu
 <link rel="stylesheet" href="tema.css"></head><body>
 <div class="wrap">
 <header><h1>Correção de peças</h1>
-<p>Para quem corrige, antes do protocolo no PJe. Marque ponto por ponto, aplique as correções e baixe a peça corrigida em Word. O resultado também sai em texto, para o SOLAR ou o e-mail.</p>
-<p class="mut">A peça anexada é lida dentro do navegador. Ela não é enviada nem guardada, então baixe a peça corrigida antes de fechar a página.</p></header>
+<p>Marque ponto por ponto e baixe a peça corrigida.</p>
+<details class="como"><summary>Como funciona</summary><p>Para quem corrige, antes do protocolo no PJe. Marque ponto por ponto, aplique as correções e baixe a peça corrigida em Word. O resultado também sai em texto, para o SOLAR ou o e-mail.</p>
+<p class="mut">A peça anexada é lida dentro do navegador. Ela não é enviada nem guardada, então baixe a peça corrigida antes de fechar a página.</p></details>
+</header>
 <section class="passo"><h2>1. Anexe a peça em Word</h2>
 <div class="solta" id="solta"><button class="pri" id="esc">Escolher arquivo</button><p id="arq">Ou solte o arquivo aqui. É opcional: sem ele, a lista funciona do mesmo jeito, só que sem a leitura automática.</p><input type="file" id="fi" accept=".docx" tabindex="-1" aria-label="Peça em Word"></div>
 <p class="erro" id="erro" role="alert" hidden></p>

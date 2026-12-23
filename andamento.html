@@ -60,8 +60,10 @@ try{Object.defineProperty(navigator,"clipboard",{value:{writeText:copia},configu
 <link rel="stylesheet" href="tema.css"></head><body>
 <div class="wrap">
 <header><h1>Andamento do processo</h1>
-<p>Procure o que aparece no PJe e entregue a explicação em linguagem simples: o que significa, o que vem depois e o que a pessoa precisa fazer.</p>
-<p class="mut">Os textos são fixos e não falam do caso. Abra o processo antes de explicar. O que você digita fica só nesta aba e some quando ela é fechada.</p></header>
+<p>Procure o que aparece no PJe e entregue a explicação em linguagem simples.</p>
+<details class="como"><summary>Como funciona</summary><p>Procure o que aparece no PJe e entregue a explicação em linguagem simples: o que significa, o que vem depois e o que a pessoa precisa fazer.</p>
+<p class="mut">Os textos são fixos e não falam do caso. Abra o processo antes de explicar. O que você digita fica só nesta aba e some quando ela é fechada.</p></details>
+</header>
 <div class="bq"><label for="q">O que aparece no PJe?</label><input id="q" type="search" autocomplete="off" placeholder="Ex.: conclusos para decisão"></div>
 <p class="mut" id="nada" role="status"></p>
 <div id="lista" role="group" aria-label="Andamentos"></div>
