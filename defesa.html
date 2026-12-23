@@ -30,6 +30,7 @@ aside{position:sticky;top:16px}
 section{border-top:2px solid var(--tv);padding:16px 0 26px}
 .q{padding:12px 0;border-bottom:1px solid var(--line)}.lb{font-weight:600;margin-bottom:8px;display:block}
 .why{display:block;color:var(--mut);font-size:14px;font-weight:400}
+.hab{border:2px solid var(--tv);border-radius:6px;padding:14px 16px;margin:14px 0}.hab h3{margin:0 0 6px;font-size:18px;color:var(--tv)}
 .miss>.lb::after{content:"falta";font-size:13px;font-weight:700;padding:1px 7px;border-radius:4px;background:var(--et);color:light-dark(#2f497c,#fff);margin-left:8px}
 .det{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:10px;margin-top:10px}.det label,.al label{font-size:14px;color:var(--mut);display:block}
 .row .ns{border-style:dashed;font-weight:400}
@@ -383,7 +384,8 @@ try{Object.defineProperty(navigator,"clipboard",{value:{writeText:copia},configu
 <div class="q" id="w-n" hidden><label class="lb" for="pn">Quantos dias úteis o juiz deu?</label><input class="dt" id="pn" type="number" min="1" max="180" inputmode="numeric"></div>
 <div class="q" id="w-m" hidden><span class="lb" id="lm">Como foi a citação?<span class="why">A forma da citação muda o dia em que o prazo começa.</span></span><div class="row" id="modos" role="group" aria-labelledby="lm"></div></div>
 <div class="q" id="w-d" hidden><label class="lb" for="pd" id="ld"></label><p class="mut" id="ldw"></p><input class="dt" id="pd" type="date"></div>
-<div class="q" id="w-e" hidden><label class="lb" for="pe">Quando a Defensoria se habilitou ou vai se habilitar no processo?<span class="why">Serve para calcular o prazo em dobro. Se ainda não se habilitou, use a data de hoje.</span></label><input class="dt" id="pe" type="date"></div>
+<div class="q" id="w-e" hidden><span class="lb" id="lhb">A Defensoria já está habilitada neste processo?<span class="why">O prazo em dobro só é seguro se o pedido entrar antes do fim do prazo simples.</span></span><div class="row" id="hbs" role="group" aria-labelledby="lhb"></div><div class="det" id="hbd" hidden><label>Data do pedido de habilitação<input class="dt" id="pe" type="date"></label><label>ID da habilitação no PJe<input id="ph" autocomplete="off" inputmode="numeric"></label></div></div>
+<div id="hab"></div>
 <div id="resp" aria-live="polite"></div>
 <details id="dl" hidden><summary>Incluir feriado municipal ou dia sem expediente</summary><p class="mut">Os feriados e pontos facultativos do calendário do TJPB de 2026 e 2027 já estão na conta. Inclua os da cidade do processo e as suspensões por indisponibilidade do PJe.</p><div class="row"><input class="dt" id="lf" type="date" aria-label="Dia sem expediente"><button id="addf">Incluir dia</button></div><div class="row" id="locs" style="margin-top:8px"></div></details>
 </section>
@@ -811,14 +813,14 @@ const esc1=q=>q.o.filter(o=>sel(q).includes(o.l));
 const okq=q=>sel(q).includes(NS)||(sel(q).length>0&&esc1(q).every(o=>campos(q,o).every(c=>val(c.k))));
 const frase=(q,o)=>{const c=campos(q,o);let i=0;if(livre(q)&&c.every(x=>!val(x.k)))return"";return porExt(o.s.replace(/(R\$ )?\{[^}]+\}/g,(_,r)=>{const v=val(c[i++].k);return v?(r&&!/^R\$/.test(v)?r:"")+v:(r||"")+"(a informar)"}))};
 /* prazo */
-const calc=()=>calcula(S.p);
+const calc=()=>calcula({...S.p,e:diaE()});
 const faltaPrazo=()=>!S.p.t?"w-t":S.p.t=="outro"&&!(+S.p.n>0&&+S.p.n<=180)?"w-n":!["aud","naaud"].includes(S.p.t)&&!S.p.m?"w-m":!/^20\d\d-/.test(S.p.d)?"w-d":"";
 /* documentos */
 const docs=()=>[...new Set([...DOCBASE,...acts().flatMap(a=>a.dc),...S.dx])];
 const trazer=()=>docs().filter(d=>S.dc[d]=="t"),trouxe=()=>docs().filter(d=>S.dc[d]=="j");
 const ret=()=>{if(S.rt)return S.rt;const c=calc();return c?retorno(hoje(),c.seg,S.p.loc):""};
 /* o que falta: [âncora, rótulo] */
-function falta(){const f=[],p=faltaPrazo();if(p)f.push([p,"o prazo"]);if(!S.a.length)f.push(["w-a","a ação"]);
+function falta(){const f=[],p=faltaPrazo();if(p)f.push([p,"o prazo"]);else if(!S.p.hb)f.push(["w-e","se a Defensoria já está habilitada"]);else if(S.p.hb=="s"&&!habFeita())f.push(["w-e","a data do pedido de habilitação"]);if(!S.a.length)f.push(["w-a","a ação"]);
  if(!S.al.length)f.push(["nova","as alegações da inicial"]);
  S.al.forEach((x,i)=>{if(!x.t.trim())f.push(["al-"+i,"texto da alegação "+(i+1)]);else if(!x.r)f.push(["al-"+i,"resposta à alegação "+(i+1)]);else if(x.r!="v"&&x.r!="n"&&!x.v.trim())f.push(["al-"+i,"versão da pessoa sobre a alegação "+(i+1)])});
  if(S.a.length)qs().filter(q=>!okq(q)).forEach(q=>f.push(["q-"+q.id,q.p.replace(/\?$/,"").toLowerCase()]));
@@ -830,7 +832,7 @@ function textoPrazo(){const c=calc(),T=TIPOS[S.p.t];if(!c)return"";
  const ori=S.p.t=="aud"?`audiência de conciliação em ${BR(S.p.d)}`:`citação por ${MODOS[S.p.m][0].toLowerCase()}, com referência em ${BR(S.p.d)}`;
  let t=`Prazo: ${pl(c.n,"dia","dias")} ${c.corr?"corridos":"úteis"} para ${T.peca} (${T.lei}); ${S.p.m=="nsei"?`data da juntada não localizada, contado de ${BR(S.p.d)}, quando a pessoa recebeu`:ori}. Prazo simples até ${BR(c.seg)}`;
  if(c.int)t+=`; em dobro (art. 186 do CPC), até ${BR(c.int)}${c.rest&&c.rest!="venceu"&&c.rest!=c.int?`, ou até ${BR(c.rest)}, se contado em dobro só o que faltava na habilitação`:""}`;
- t+=".";if(c.rest=="venceu")t+=" O prazo simples terminou antes da habilitação da Defensoria.";if(c.imp)t+=` Sem pagamento, impugnação até ${BR(c.imp)}.`;return t+" Data a conferir no PJe."}
+ t+=".";if(c.rest=="venceu")t+=" O prazo simples terminou antes da habilitação da Defensoria.";if(c.imp)t+=` Sem pagamento, impugnação até ${BR(c.imp)}.`;if(S.p.hb=="n")t+=` Habilitação ainda não protocolada em ${BR(hoje())}${c.int&&c.seg>=hoje()?`; último dia para garantir o dobro: ${BR(c.seg)}`:""}.`;if(habFeita())t+=` Habilitação requerida em ${BR(S.p.e)}${limpo(S.p.hid)?` (ID ${limpo(S.p.hid)})`:""}.`;if(jaHab())t+=` Defensoria já habilitada antes do prazo${limpo(S.p.hid)?` (ID ${limpo(S.p.hid)})`:""}.`;return t+" Data a conferir no PJe."}
 function texto(){const ps=[];if(S.a.length)ps.push(`Trata-se de atendimento de defesa em ação de ${lista(acts().map(a=>a.frase))}.`);
  const tp=textoPrazo();if(tp)ps.push(tp);
  if(S.u.length)ps.push("Atenção: "+S.u.map(k=>URG.find(u=>u[0]==k)[2]+(val("u·"+k)?` (${val("u·"+k)})`:"")).join("; ")+".");
@@ -847,6 +849,8 @@ function alertas(){const o=[],c=calc(),h=hoje(),T=TIPOS[S.p.t];
   if(c.rest=="venceu")o.unshift("O prazo simples terminou antes de a Defensoria se habilitar. O dobro pode não ser aceito. Leve à Defensora hoje.");
   else if(c.seg<h)o.unshift(c.int&&c.int>=h?`O prazo simples já passou. Resta o prazo em dobro, no máximo até ${BR(c.int)}. Leve à Defensora hoje.`:"O prazo já passou. Leve à Defensora hoje: ela avalia restituição de prazo, nulidade da citação ou defesa do que ainda cabe.");
   else if(uteisEntre(h,c.seg,loc)<=3)o.unshift("Prazo no fim. Se os documentos não chegarem, proteste pela juntada depois e use o modelo de negativa geral.");
+  if(S.p.hb=="n"&&c.int&&c.seg>=h)o.unshift(`Habilitação ainda não protocolada. Protocole hoje: depois de ${BR(c.seg)}, o prazo em dobro pode ser negado.`);
+  if(habFeita()&&S.p.e>h)o.push("A data do pedido de habilitação é futura. Confira.");
   if(S.p.d>h&&!["aud","naaud"].includes(S.p.t))o.push("A data informada é futura. Confira.");
   if(S.p.t=="aud"&&S.p.d>h)o.push("A audiência ainda não aconteceu. Se ela for remarcada ou cancelada, refaça a conta. Oriente a pessoa a comparecer: a falta sem justificativa gera multa.");
   const ate=c.int||c.imp||c.seg;if(ate>"2027-12-31"||S.p.d<"2026-01-01")o.push("A conta passa do calendário de 2026 e 2027. Confira os feriados do outro ano.");
@@ -881,7 +885,7 @@ function pintaPrazo(){const p=S.p,c=calc();
  $("w-m").hidden=!p.t||semM;$("w-n").hidden=p.t!="outro";$("w-d").hidden=!p.t||(!semM&&!p.m);
  $("ld").textContent=p.t=="aud"?"Data da audiência de conciliação":p.t=="naaud"?"Data da audiência":p.m?MODOS[p.m][1]:"";
  $("ldw").textContent=p.t=="aud"?"Vale a última sessão. Se o réu pediu o cancelamento da audiência, use a data em que esse pedido foi protocolado.":p.m&&MODOS[p.m]&&p.m!="nsei"?"A data está nos andamentos do processo no PJe. Não é o dia em que a pessoa recebeu o papel.":"";$("ldw").hidden=!$("ldw").textContent;
- $("w-e").hidden=!c||!c.int;$("dl").hidden=!c;
+ $("w-e").hidden=!c;$("w-e").classList.toggle("miss",!!c&&(!p.hb||p.hb=="s"&&!habFeita()));pintaHab(c);$("dl").hidden=!c;
  ["w-t","w-n","w-m","w-d"].forEach(i=>$(i).classList.toggle("miss",f==i));
  $("locs").innerHTML=p.loc.map((d,i)=>`<button data-rf="${i}" id="rf-${i}">${BR(d)} · tirar</button>`).join("");
  if(!c){$("resp").innerHTML="";return}
@@ -913,7 +917,7 @@ function pintaDocs(){$("docs").innerHTML=docs().map((d,i)=>`<div class="doc"><sp
 let tp;function lado(dig){clearTimeout(tp);if(dig)tp=setTimeout(pintaPeca,250);else pintaPeca();const c=calc(),h=hoje(),b=$("big");let ven=false;
  if(!c)b.innerHTML=`<span>Informe a data da citação ou da audiência para calcular o prazo.</span>`;
  else{const n=uteisEntre(h,c.seg,S.p.loc);ven=c.seg<h;b.innerHTML=`<span>${S.p.t=="naaud"?"Contestação pronta até":"Meta: protocolar até"}</span><b>${BR(c.seg)}</b><span>${DS[D(c.seg).getDay()]}, ${ven?"prazo simples já passou":c.seg==h?"é hoje":n==1?"falta 1 dia útil":n?`faltam ${n} dias úteis`:"sem dia útil até lá"}</span>`}
- b.classList.toggle("ven",ven);$("al").innerHTML=alertas().map(x=>`<div class="alert">${esc(x)}</div>`).join("");
+ b.classList.toggle("ven",ven);syncHab();$("al").innerHTML=alertas().map(x=>`<div class="alert">${esc(x)}</div>`).join("");
  const f=falta(),ed=S.ed!=null,v=ed?S.ed:texto(),lv=!S.a.length&&!S.p.t&&!S.al.length;
  $("falt").textContent=lv?"":f.length?`Ainda ${f.length==1?"falta 1 ponto":`faltam ${f.length} pontos`}. Eles aparecem no fim do texto.`:"Tudo o que é essencial foi perguntado.";
  $("ed").hidden=!ed;if($("txt").value!=v)$("txt").value=v;$("copia").disabled=!v;$("prox").hidden=!f.length;
@@ -928,7 +932,7 @@ function pintaPeca(){const ex=semContestacao(),tem=S.a.length||S.al.length,on=te
  $("pop").innerHTML=`<div class="q"><div class="row" role="group" aria-label="Ajustes da peça"><b>A pessoa atendida:</b>${OPP.map(([k,v,l],i)=>(i==2?'<span style="flex-basis:100%"></span>':"")+bot("pp-"+k+v,`data-pk="${k}" data-v="${v}"`,l,P[k]==v)).join("")}</div></div>`;
  $("pav").innerHTML=avisosPeca().map(x=>`<div class="alert">${esc(x)}</div>`).join("");$("folha").innerHTML=pecaHtml(t)}
 function save(){try{sessionStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-function tudo(){["pn:n","pd:d","pe:e"].forEach(x=>{const[i,k]=x.split(":");$(i).value=S.p[k]||""});$("rh").value=S.rh;$("extra").value=S.x;pintaPrazo();pintaUrg();pintaAcoes();pintaAl();pintaPerg();/*LP>*/lpDados();/*<LP*/pintaDocs();lado();save()}
+function tudo(){["pn:n","pd:d","pe:e","ph:hid"].forEach(x=>{const[i,k]=x.split(":");$(i).value=S.p[k]||""});$("rh").value=S.rh;$("extra").value=S.x;pintaPrazo();pintaUrg();pintaAcoes();pintaAl();pintaPerg();/*LP>*/lpDados();/*<LP*/pintaDocs();lado();save()}
 function toast(x,u){$("toast").innerHTML=`<span>${esc(x)}</span>${u?`<button id="undo">Desfazer</button>`:""}`;$("toast").hidden=false;clearTimeout(tm);tm=setTimeout(()=>{$("toast").hidden=true;undo=null},u?12000:3500)}
 async function copy(t,ok){try{await navigator.clipboard.writeText(t);toast(ok)}catch(e){const a=document.createElement("textarea");a.value=t;document.body.append(a);a.select();const k=document.execCommand("copy");a.remove();toast(k?ok:"Não consegui copiar. Selecione o texto e copie.")}}
 /* lista para a pessoa levar: sem nome e sem dados do caso */
@@ -939,12 +943,15 @@ const baixaPeca=()=>{const A=acts().filter(a=>a.id!="exe"),n="Contestação"+(A.
 async function salva(bytes,nome,feito,alt){const dado=new Blob([bytes],{type:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"});
  if(window.portal?.use){try{const d=await portal.use("downloads");if(d){await d.save({filename:nome,data:dado});toast(feito);return}}catch(e){toast("O arquivo não foi salvo. Tente de novo ou "+alt+".");return}toast("Este navegador não deixa baixar por aqui: "+alt+".");return}
  const a=document.createElement("a");a.href=URL.createObjectURL(dado);a.download=nome;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000);toast(feito)}
-const EX=()=>{const h=hoje();return{v:1,p:{t:"aud",m:"",d:volta(h,3,[]),e:h,n:"",loc:[]},u:[],a:["ali"],al:[{t:"O réu tem boa renda e condições de pagar o valor pedido",id:"100000001",r:"f",v:"Trabalha por conta própria como pintor desde março, com renda variável.",p:"extratos bancários e conversas com clientes"},{t:"O réu nunca ajudou no sustento do filho",id:"100000001",r:"p",v:"Ajudava por Pix até setembro e parou quando perdeu o emprego.",p:"comprovantes de Pix"}],r:{intim:["Oficial de justiça, em mãos"],acordo:["Sim"],trab:["Informal ou autônomo"],outrosf:["Sim"],provis:["Não"],jaajuda:["Sim, com comprovante"],convive:["Quer regulamentar"],pede:["Informar"]},
+const EX=()=>{const h=hoje();return{v:1,p:{t:"aud",m:"",d:volta(h,3,[]),hb:"n",e:"",n:"",loc:[]},u:[],a:["ali"],al:[{t:"O réu tem boa renda e condições de pagar o valor pedido",id:"100000001",r:"f",v:"Trabalha por conta própria como pintor desde março, com renda variável.",p:"extratos bancários e conversas com clientes"},{t:"O réu nunca ajudou no sustento do filho",id:"100000001",r:"p",v:"Ajudava por Pix até setembro e parou quando perdeu o emprego.",p:"comprovantes de Pix"}],r:{intim:["Oficial de justiça, em mãos"],acordo:["Sim"],trab:["Informal ou autônomo"],outrosf:["Sim"],provis:["Não"],jaajuda:["Sim, com comprovante"],convive:["Quer regulamentar"],pede:["Informar"]},
  f:{"acordo·Sim·0":"pagar 20% do salário mínimo e metade do material escolar","trab·Informal ou autônomo·0":"pintor","trab·Informal ou autônomo·1":"1.600","desp·Informar·0":"aluguel R$ 500, alimentação R$ 450, transporte R$ 150","outrosf·Sim·0":"uma filha de 3 anos, que mora com ele","pede·Informar·0":"40% do salário mínimo","pode·Informar·0":"20% do salário mínimo","jaajuda·Sim, com comprovante·0":"R$ 200 por mês até setembro","convive·Quer regulamentar·0":"fins de semana alternados"},
  dc:{[DOCBASE[0]]:"j",[DOCBASE[1]]:"j",[DOCBASE[3]]:"j",[DOCBASE[2]]:"t","recibos e comprovantes de Pix do que já pagou para o filho":"t","certidão de nascimento dos outros filhos":"t"},dx:[],rt:"",rh:"",x:"Caso fictício, só para mostrar como a página funciona.",ed:null,pe:{g:"m",adc:"s"}}};
 const muda=(a,x)=>a.includes(x)?a.filter(y=>y!=x):[...a,x];
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset,id=b.id;let foco=id;
  if(d.t){S.p.t=S.p.t==d.t?"":d.t;pintaPrazo()}
+ else if(d.hb){S.p.hb=S.p.hb==d.hb?"":d.hb;pintaPrazo()}
+ else if(id=="bhab"){baixaHab();return}else if(id=="chab"){copy(tarefaHab(),"Tarefa copiada");return}
+ else if(id=="jhab"){S.p.hb="s";S.p.e=hoje();$("pe").value=S.p.e;pintaPrazo();foco="ph";toast("Anote o ID da habilitação")}
  else if(d.m){S.p.m=S.p.m==d.m?"":d.m;pintaPrazo()}
  else if(id=="addf"){const v=$("lf").value;if(v&&!S.p.loc.includes(v)){S.p.loc=[...S.p.loc,v].sort();$("lf").value="";pintaPrazo()}}
  else if(d.rf){S.p.loc.splice(+d.rf,1);pintaPrazo();foco="addf"}
@@ -976,9 +983,67 @@ document.addEventListener("input",e=>{const t=e.target,d=t.dataset;
  if(d.f){if(tipoK(d.f)=="rs")digita(t,e.inputType||"");S.f[d.f]=t.value;const q=Q[d.f.split("·")[0]];if(q)marcaQ(q)}
  else if(d.al){S.al[+d.al][d.k]=t.value;if(d.k=="t")pintaAcoes()}
  else if(t.id=="pd"||t.id=="pe"||t.id=="pn"){S.p[{pd:"d",pe:"e",pn:"n"}[t.id]]=t.value;pintaPrazo()}
+ else if(t.id=="ph")S.p.hid=t.value;
+ else if(d.hp){S.pe={...S.pe,[d.hp]:t.value};const i=$("lpd-"+d.hp);if(i)i.value=t.value}
  else if(t.id=="rt")S.rt=t.value;else if(t.id=="rh")S.rh=t.value;else if(t.id=="extra")S.x=t.value;
  else if(t.id=="txt"){S.ed=t.value;$("ed").hidden=false;save();return}else return;
  lado(1);save()});
+
+/* HABILITAÇÃO NO MESMO DIA (regra pedida por Leonardo em 23/12/2026)
+ O prazo em dobro só é seguro se a Defensoria pedir a habilitação antes do fim do prazo simples. Por isso ela sai no dia do atendimento, em peça curta. */
+/* S.p.hb: n = ainda não pediu; s = pediu com o prazo correndo; h = já estava habilitada antes do prazo (pedido de Leonardo, 23/12/2026) */
+const diaE=()=>S.p.hb=="n"?hoje():S.p.hb=="h"?S.p.d||"":S.p.e||"";
+const habFeita=()=>S.p.hb=="s"&&/^20\d\d-/.test(S.p.e||""),jaHab=()=>S.p.hb=="h";
+const idHab=()=>limpo(S.p.hid)?`(ID ${limpo(S.p.hid)})`:"(ID [NÚMERO])";
+function marcoDe(){const dt=BR(S.p.d);
+ if(S.p.t=="aud")return S.p.d>hoje()?`A audiência de conciliação está designada para ${dt}, e o prazo para contestar só começa a correr a partir dela`:`A audiência de conciliação ocorreu em ${dt} (ID [NÚMERO])`;
+ if(S.p.t=="naaud")return`A contestação é apresentada na audiência designada para ${dt}, na forma dos arts. 5º, § 1º, e 9º da Lei nº 5.478/68`;
+ return{mand:`O mandado de citação cumprido foi juntado aos autos em ${dt} (ID [NÚMERO])`,zap:`A certidão da citação por WhatsApp foi juntada aos autos em ${dt} (ID [NÚMERO])`,ar:`O aviso de recebimento foi juntado aos autos em ${dt} (ID [NÚMERO])`,eletr:`O recebimento da citação eletrônica foi confirmado em ${dt} (ID [NÚMERO])`,carta:`O cumprimento da carta precatória foi comunicado nos autos em ${dt} (ID [NÚMERO])`,edital:`O prazo do edital terminou em ${dt} (ID [NÚMERO])`,cart:`A citação, ou o comparecimento espontâneo, ocorreu em ${dt} (ID [NÚMERO])`,nsei:"[DATA DA JUNTADA DA CITAÇÃO E ID§w-m]"}[S.p.m]}
+const HP=[["proc","Número do processo"],["vara","Vara e comarca"],["nome","Pessoa atendida"]];
+function pintaHab(c){const p=S.p,h=hoje(),el=$("hab");
+ $("hbs").innerHTML=[["n","Ainda não pediu"],["s","Pediu com o prazo já correndo"],["h","Já estava habilitada antes do prazo"]].map(([k,l])=>bot("hb-"+k,`data-hb="${k}"`,l,p.hb==k)).join("");$("hbd").hidden=!["s","h"].includes(p.hb);$("pe").parentNode.hidden=p.hb!="s";
+ if(c&&p.hb=="h"){el.innerHTML=`<div class="hab"><h3>Não precisa pedir a habilitação de novo</h3><p>${p.t=="naaud"?`A defesa é na audiência de <b>${BR(c.aud)}</b>.`:c.int?`O dobro vale para o prazo inteiro: até <b>${BR(c.int)}</b>. A meta continua sendo <b>${BR(c.seg)}</b>.`:`Aqui não conte com prazo maior. A resposta tem que sair até <b>${BR(c.seg)}</b>.`}</p><p class="mut" style="margin:0">Confira no PJe se a Defensoria aparece no processo e em que dia ela foi intimada: quando a intimação é feita a ela, é dessa data que o prazo corre. A contestação sai sem o pedido de habilitação.</p></div>`;return}
+ if(!c||p.hb!="n"){el.innerHTML="";return}
+ const ven=c.seg<h,n=uteisEntre(h,c.seg,p.loc);let t;
+ if(p.t=="naaud")t=`<p>A habilitação dá acesso ao processo. Ela não muda a data da defesa: a resposta é na audiência de <b>${BR(c.aud)}</b>.</p>`;
+ else if(ven)t=`<p>O prazo simples terminou em <b>${BR(c.seg)}</b>. A habilitação de hoje não garante o dobro. Leve à Defensora antes de protocolar.</p>`;
+ else if(!c.int)t=`<p>A habilitação dá acesso ao processo, mas não conte com prazo maior aqui. A resposta tem que sair até <b>${BR(c.seg)}</b>.</p>`;
+ else t=`<p>Último dia para ela garantir o prazo em dobro: <b>${BR(c.seg)}</b>${c.seg==h?", que é hoje":n==1?", daqui a 1 dia útil":n?`, daqui a ${n} dias úteis`:""}. Depois disso, o dobro pode ser negado.</p>`;
+ const duv=["zap","nsei"].includes(p.m)&&!["aud","naaud"].includes(p.t);
+ el.innerHTML=`<div class="hab"><h3>${ven&&p.t!="naaud"?"Habilitação: fale com a Defensora hoje":"Protocole a habilitação hoje"}</h3>${t}${duv?`<p><b>A citação deixa dúvida.</b> Mostre à Defensora antes: o juízo pode entender que a pessoa compareceu por conta própria e contar o prazo a partir daí (art. 239, § 1º, do CPC).</p>`:""}
+<div class="det">${HP.map(([k,l])=>`<label>${l}<input data-hp="${k}" id="hp-${k}" autocomplete="off" value="${esc((S.pe||{})[k]||"")}"></label>`).join("")}</div>
+<div class="row" style="margin-top:12px"><button class="pri" id="bhab">Baixar a habilitação em Word</button><button id="chab">Copiar a tarefa para o SOLAR</button><button id="jhab">Já protocolei</button></div>
+<p style="margin:10px 0 0"><b>Texto em revisão.</b> Leia a habilitação inteira e confira os dados antes de protocolar.</p>
+<p class="mut" style="margin:10px 0 0">Junte a declaração de hipossuficiência, o documento com foto e o papel que a pessoa recebeu. Se a defesa ficar pronta hoje, protocole só a defesa: ela já pede a habilitação.</p></div>`}
+const syncHab=()=>HP.forEach(([k])=>{const i=$("hp-"+k);if(i&&i!==document.activeElement)i.value=(S.pe||{})[k]||""});
+/* tarefa curta para quem protocola: só o número do processo, sem nome */
+function tarefaHab(){const c=calc(),P=S.pe||{},l=[`HABILITAR HOJE, ${BR(hoje())}`,`Processo: ${limpo(P.proc)||"(informar)"}${limpo(P.vara)?`, ${limpo(P.vara)}`:""}`,"Protocolar no PJe a habilitação da Defensoria. Anexos: declaração de hipossuficiência, documento com foto e papel recebido."];
+ if(S.p.t=="naaud")l.push(`Defesa na audiência de ${BR(c.aud)}.`);
+ else if(c.seg<hoje())l.push(`ATENÇÃO: o prazo simples terminou em ${BR(c.seg)}. Levar à Defensora antes de protocolar.`);
+ else{if(c.int)l.push(`Último dia para garantir o prazo em dobro: ${BR(c.seg)}.`);l.push(`Meta da defesa: ${BR(c.seg)}.`);if(c.int)l.push(`Só se não der: até ${BR(c.rest)}, com o dobro apenas do que falta. Limite, com o dobro do prazo inteiro: ${BR(c.int)}.`)}
+ l.push("Datas a conferir no PJe. Depois de protocolar, anotar aqui a data e o ID.");return l.join("\n")}
+function habilitacao(){const P=S.pe||{},c=calc(),h=hoje(),x=P.g=="m"?"o":P.g=="f"?"a":"o(a)",X=x.toUpperCase(),cr=S.a.includes("red"),ex=["ex3","ex15"].includes(S.p.t),ven=S.p.t!="naaud"&&c.seg<h,L=[],p=s=>L.push(s.replace(/\s+/g," ").trim()),dp=s=>p("D|"+comando(s));
+ const nome=cr?"**[NOME DA CRIANÇA OU ADOLESCENTE]**":`**[NOME D${X} ASSISTID${X}]**`,q=y=>`[nacionalidade], [estado civil], [profissão], inscrit${y} no CPF sob nº [CPF], residente e domiciliad${y} na [ENDEREÇO COMPLETO, CEP]`,conf=d=>`[${BR(d)}: CONFERIR NO PJE]`;
+ p("E|AO JUÍZO DA [Nº] VARA DE FAMÍLIA DA COMARCA DA CAPITAL – PB");p("N|Processo nº: [NÚMERO DO PROCESSO]");
+ p(`A **DEFENSORIA PÚBLICA DO ESTADO DA PARAÍBA** vem requerer a **HABILITAÇÃO** nos autos do processo em epígrafe, no interesse de ${nome}, ${cr?`nascid${x} em [DATA], neste ato [representado(a)/assistido(a)] por [NOME DO(A) REPRESENTANTE], ${q("o(a)")}`:q(x)}, parte ${ex?"executada":S.p.t=="outro"?"[RÉ/AUTORA]":"ré"}, pelos motivos a seguir expostos.`);
+ p("S|DA HABILITAÇÃO DA DPE-PB");
+ p("Inicialmente, cumpre registrar que a parte assistida buscou assistência jurídica gratuita junto à Defensoria Pública do Estado da Paraíba, por não ter condições financeiras de arcar com os serviços de advocacia privada, conforme declaração anexa.");
+ p("A representação pela Defensoria Pública dispensa a juntada de procuração (art. 287, parágrafo único, inciso II, do CPC). Sem a habilitação, não é possível visualizar as peças do processo, que tramita em segredo de justiça, o que impede o preparo da defesa.");
+ if(ven){p("S|DO PRAZO");p("[DECIDIR COM A DEFENSORA ANTES DE PROTOCOLAR: PEDIR A RESTITUIÇÃO DO PRAZO, ALEGAR A NULIDADE DA CITAÇÃO OU APENAS REQUERER A HABILITAÇÃO]")}
+ else if(S.p.t=="naaud"){p("S|DA AUDIÊNCIA DESIGNADA");p(`Há audiência designada para ${BR(c.aud)}, na qual será apresentada a defesa, na forma dos arts. 5º, § 1º, e 9º da Lei nº 5.478/68. O acesso prévio aos autos é indispensável ao seu preparo.`)}
+ else if(c.int){p("S|DO PRAZO EM CURSO");
+  p(`${marcoDe()}. O prazo simples de ${c.n} (${porExtenso(c.n)}) ${c.n==1?"dia":"dias"}${c.corr?"":" úteis"} termina em ${conf(c.seg)}, de modo que a habilitação é requerida antes do seu término.`);
+  p("Nos termos do art. 186 do CPC e do art. 128, inciso I, da Lei Complementar Federal nº 80/94, a Defensoria Pública goza de prazo em dobro para suas manifestações processuais, com intimação pessoal.");
+  p("A contagem em dobro alcança o prazo inteiro, desde a data em que ele começou a correr, e não apenas os dias que restavam na habilitação. Assim decidiu a Terceira Turma do Superior Tribunal de Justiça, em ação de alimentos na qual a Defensoria Pública se habilitou no curso do prazo recursal (REsp 2.239.659/PR, Rel. Min. Nancy Andrighi, julgado em 18/08/2026, DJEN 02/09/2026).")}
+ p(`Este requerimento se destina à habilitação e ao acesso aos autos. Ele não substitui a ${ex?"manifestação da parte executada":"defesa"}, que será apresentada em peça própria, nem importa reconhecimento da regularidade da citação.`);
+ p("S|DOS PEDIDOS");p("Diante das razões expostas, requer-se a esse Ínclito Juízo:");
+ dp(`Seja deferida a habilitação da DEFENSORIA PÚBLICA DO ESTADO DA PARAÍBA para atuar na representação processual de ${nome.replace(/\*/g,"")}, com acesso imediato à íntegra dos autos;`);
+ dp("A intimação pessoal da Defensoria Pública de todos os atos do processo, nos termos do art. 186, § 1º, do CPC e do art. 128, inciso I, da LC nº 80/94;");
+ if(c.int&&!ven)dp(`O reconhecimento do prazo em dobro, contado sobre o prazo inteiro, com término em ${conf(c.int)};`);
+ dp("A concessão dos benefícios da gratuidade judiciária, nos termos do art. 5º, LXXIV, da CF/88 e dos arts. 98 e 99 do CPC.");
+ p("F|Termos em que, respeitosamente,");p("F|Pede deferimento.");p("F|João Pessoa/PB, na data do protocolo.");p("A|DEFENSOR(A) PÚBLICO(A)");
+ const t=L.join("\n");return typeof lpPeca=="function"?lpPeca(t):t}
+const baixaHab=()=>{const ruim=cnjRuim((S.pe||{}).proc),t="Habilitação da Defensoria";return salva(pecaWord(habilitacao(),t),t+".docx",ruim?"Habilitação gerada, mas o número do processo não confere. Copie de novo do PJe.":"Habilitação gerada. Complete o amarelo e protocole hoje.","abra a página em outro navegador")};
 
 /* CONTESTAÇÃO A PARTIR DAS RESPOSTAS
  Regras: só entra o que foi respondido; o que falta fica em amarelo; alegação sem resposta nunca é admitida. */
@@ -1004,19 +1069,20 @@ function contestacao(){
  /* abertura */
  p("E|AO JUÍZO DA [Nº] VARA DE FAMÍLIA DA COMARCA DA CAPITAL – PB");p("N|Processo nº: [NÚMERO DO PROCESSO]");
  const qual=`[nacionalidade], [estado civil], [profissão], inscrit${x} no CPF sob nº [CPF], residente e domiciliad${x} na [ENDEREÇO COMPLETO, CEP], telefone/WhatsApp: [TELEFONE]`,nome=cr?"**[NOME DA CRIANÇA OU ADOLESCENTE]**":`**[NOME D${X} ASSISTID${X}]**`;
- p(`A **DEFENSORIA PÚBLICA DO ESTADO DA PARAÍBA** vem requerer a **HABILITAÇÃO** nos autos do processo em epígrafe, no interesse de ${nome}, ${cr?`nascid${x} em [DATA], neste ato [representado(a)/assistido(a)] por [NOME DO(A) REPRESENTANTE], ${qual.replace("inscrit"+x,"inscrito(a)").replace("domiciliad"+x,"domiciliado(a)")}`:qual}, e vem, perante este Juízo, com fundamento ${base}, apresentar **CONTESTAÇÃO** nos autos da **${nomeAcao}** proposta por ${autorMenor?"**[NOME DA CRIANÇA OU ADOLESCENTE]**, [representado(a)/assistido(a)] por **[NOME DO(A) REPRESENTANTE]**":"**[NOME DA PARTE AUTORA]**"}, já qualificada nos autos, pelos motivos fáticos e jurídicos a seguir delineados.`);
+ const jh=jaHab(),hf=habFeita()||jh;p(`A **DEFENSORIA PÚBLICA DO ESTADO DA PARAÍBA**${jh?`, já habilitada nos autos ${idHab()}, vem`:hf?`, com habilitação requerida em ${BR(S.p.e)} ${idHab()}, vem`:" vem requerer a **HABILITAÇÃO** nos autos do processo em epígrafe"}, no interesse de ${nome}, ${cr?`nascid${x} em [DATA], neste ato [representado(a)/assistido(a)] por [NOME DO(A) REPRESENTANTE], ${qual.replace("inscrit"+x,"inscrito(a)").replace("domiciliad"+x,"domiciliado(a)")}`:qual}, ${hf?"":"e vem, "}perante este Juízo, com fundamento ${base}, apresentar **CONTESTAÇÃO** nos autos da **${nomeAcao}** proposta por ${autorMenor?"**[NOME DA CRIANÇA OU ADOLESCENTE]**, [representado(a)/assistido(a)] por **[NOME DO(A) REPRESENTANTE]**":"**[NOME DA PARTE AUTORA]**"}, já qualificada nos autos, pelos motivos fáticos e jurídicos a seguir delineados.`);
  /* habilitação e prazo */
  p("S|DA HABILITAÇÃO DA DPE-PB");
  p("Inicialmente, cumpre registrar que a parte assistida buscou assistência jurídica gratuita junto à Defensoria Pública do Estado da Paraíba, por não ter condições financeiras de arcar com os serviços de advocacia privada.");
- p("Ressalte-se que, sem a oportuna habilitação, não é possível visualizar as peças do referido processo, devendo ser restituído eventual prazo em curso.");
- const c=calc(),h=hoje(),defesa=["aud","cit","grav","naaud","outro","eca"].includes(S.p.t),dt=BR(S.p.d);let marco="[MARCO INICIAL DO PRAZO E ID DO DOCUMENTO§w-t]",fimP="[CONFERIR A TEMPESTIVIDADE NO PJE COM A DEFENSORA§w-t]";
- if(c&&defesa){marco=S.p.t=="aud"?`A audiência de conciliação ocorreu em ${dt} (ID [NÚMERO])`:S.p.t=="naaud"?`A contestação é apresentada na audiência designada para ${dt}, na forma dos arts. 5º, § 1º, e 9º da Lei nº 5.478/68`:
-   {mand:`O mandado de citação cumprido foi juntado aos autos em ${dt} (ID [NÚMERO])`,zap:`A certidão da citação por WhatsApp foi juntada aos autos em ${dt} (ID [NÚMERO])`,ar:`O aviso de recebimento foi juntado aos autos em ${dt} (ID [NÚMERO])`,eletr:`O recebimento da citação eletrônica foi confirmado em ${dt} (ID [NÚMERO])`,carta:`O cumprimento da carta precatória foi comunicado nos autos em ${dt} (ID [NÚMERO])`,edital:`O prazo do edital terminou em ${dt} (ID [NÚMERO])`,cart:`A citação, ou o comparecimento espontâneo, ocorreu em ${dt} (ID [NÚMERO])`,nsei:"[DATA DA JUNTADA DA CITAÇÃO E ID§w-m]"}[S.p.m];
+ if(!hf)p("Ressalte-se que, sem a oportuna habilitação, não é possível visualizar as peças do referido processo, devendo ser restituído eventual prazo em curso.");
+ const c=calc(),h=hoje(),defesa=["aud","cit","grav","naaud","outro","eca"].includes(S.p.t);let marco="[MARCO INICIAL DO PRAZO E ID DO DOCUMENTO§w-t]",fimP="[CONFERIR A TEMPESTIVIDADE NO PJE COM A DEFENSORA§w-t]";
+ if(c&&defesa){marco=marcoDe();
   if(S.p.m!="nsei"&&c.seg>=h&&!(S.p.t=="aud"&&S.p.d>h))fimP="A presente contestação é, portanto, tempestiva"}
  p(`Nos termos do art. 186 do CPC e do art. 128, inciso I, da Lei Complementar Federal nº 80/94, a Defensoria Pública goza de prazo em dobro para suas manifestações processuais, com intimação pessoal. ${tem("gra")?"No caso, a Lei nº 11.804/2008 fixa o prazo de 5 (cinco) dias para a resposta (art. 7º). ":""}${marco}. ${fimP}.`);
+ if(jh)p(`A Defensoria Pública já está habilitada nos autos ${idHab()}, de modo que o prazo em dobro alcança todo o prazo da defesa.`);
+ else if(hf)p(`A habilitação da Defensoria Pública foi requerida em ${BR(S.p.e)} ${idHab()}${c&&defesa&&c.rest&&c.rest!="venceu"&&S.p.t!="naaud"?", antes do término do prazo simples":""}.`);
  /* regra do Núcleo (22/12/2026): dobro do prazo inteiro quando a Defensoria entra com o prazo em curso */
  if(c&&defesa&&c.int&&c.rest&&c.rest!="venceu"&&c.rest!=c.int)p("A contagem em dobro alcança o prazo inteiro, desde a data em que ele começou a correr, e não apenas os dias que restavam na habilitação. Assim decidiu a Terceira Turma do Superior Tribunal de Justiça, em ação de alimentos na qual a Defensoria Pública se habilitou no curso do prazo recursal (REsp 2.239.659/PR, Rel. Min. Nancy Andrighi, julgado em 18/08/2026, DJEN 02/09/2026).");
- p(`Ante o exposto, requer-se, com a devida celeridade, o deferimento do pleito, com a habilitação da Defensoria Pública Estadual aos presentes autos para patrocínio da defesa de ${nome}, observadas as prerrogativas de intimação pessoal e de prazo em dobro.`);
+ if(!hf)p(`Ante o exposto, requer-se, com a devida celeridade, o deferimento do pleito, com a habilitação da Defensoria Pública Estadual aos presentes autos para patrocínio da defesa de ${nome}, observadas as prerrogativas de intimação pessoal e de prazo em dobro.`);
  /* gratuidade */
  p("S|DOS BENEFÍCIOS DA JUSTIÇA GRATUITA");
  p(cr?`${C} é criança ou adolescente, não possui renda própria e é assistid${x} pela Defensoria Pública, não dispondo de recursos para arcar com as custas e despesas do processo, conforme declaração de hipossuficiência e comprovantes de renda do núcleo familiar em anexo. Faz jus, portanto, à gratuidade da justiça, com fundamento no art. 5º, inciso LXXIV, da Constituição Federal, nos arts. 98 e 99 do CPC e no art. 141, § 1º, da Lei nº 8.069/90 (ECA), ^^in verbis^^:`
@@ -1131,7 +1197,8 @@ function contestacao(){
  const peso=s=>/^O acolhimento da preliminar/.test(s)?0:/^(O indeferimento|A redução dos alimentos prov|\[A REVOG)/.test(s)?1:/^Subsidiariamente/.test(s)?3:/^Em reconvenção/.test(s)?4:/^(A juntada|A intimação|A realização de eventual)/.test(s)?5:2;
  p("S|DOS PEDIDOS");p("Diante das razões expostas, requer-se a esse Ínclito Juízo:");
  const dp=t=>p("D|"+comando(t));
- dp(`Seja deferida a habilitação da DEFENSORIA PÚBLICA DO ESTADO DA PARAÍBA para atuar na representação processual d${x} Contestante, com a observância das prerrogativas de intimação pessoal e de contagem em dobro dos prazos processuais (art. 186 do CPC e art. 128, inciso I, da LC nº 80/94), restituindo-se eventual prazo em curso, com o dobro contado sobre o prazo inteiro;`);
+ if(jh)dp(`Sejam observadas as prerrogativas da DEFENSORIA PÚBLICA DO ESTADO DA PARAÍBA de intimação pessoal e de contagem em dobro dos prazos processuais (art. 186 do CPC e art. 128, inciso I, da LC nº 80/94);`);
+ else dp(`Seja ${hf?`confirmada a habilitação da DEFENSORIA PÚBLICA DO ESTADO DA PARAÍBA, requerida em ${BR(S.p.e)},`:"deferida a habilitação da DEFENSORIA PÚBLICA DO ESTADO DA PARAÍBA"} para atuar na representação processual d${x} Contestante, com a observância das prerrogativas de intimação pessoal e de contagem em dobro dos prazos processuais (art. 186 do CPC e art. 128, inciso I, da LC nº 80/94), restituindo-se eventual prazo em curso, com o dobro contado sobre o prazo inteiro;`);
  dp(`A concessão dos benefícios da gratuidade judiciária, nos termos do art. 5º, LXXIV, da CF/88 e do art. 99 do CPC, tendo em vista que a situação financeira d${x} Contestante não lhe permite pagar as custas e demais despesas processuais, razão pela qual é devido o deferimento do beneplácito;`);
  ped.map((s,i)=>[peso(s),i,s]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).forEach(t=>dp(t[2]+";"));
  if(mp)dp("A intimação do Ministério Público, por se tratar de demanda que envolve interesse de menor (arts. 178, inciso II, e 698 do CPC);");if(menor)dp("A tramitação prioritária do feito, nos termos do art. 1.048, inciso II, do CPC;");

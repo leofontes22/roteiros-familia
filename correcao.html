@@ -794,7 +794,7 @@ const SECOES=[
 ["Partes e endereçamento",[
 ["juizo","Vara e comarca","Alimentos: comarca onde mora quem recebe a pensão. Assunto de criança: onde mora quem tem a guarda. Curatela: onde mora a pessoa a ser curatelada.","Corrigir a vara ou a comarca no endereçamento.",INI],
 ["nproc","Número do processo e vara iguais aos do PJe","Copie e cole do PJe, sem digitar.","Corrigir o número do processo ou a vara.",a=>PR(a)||a=="exe"],
-["prazo","Dentro do prazo","Confira no PJe a data da intimação e o prazo que o sistema mostra.","Conferir o prazo no PJe antes de protocolar.",PR],
+["prazo","Dentro do prazo","Confira no PJe a data da intimação e o prazo que o sistema mostra. Se a Defensoria entrou com o prazo já correndo, veja se a habilitação foi protocolada antes do fim do prazo simples: sem isso, o dobro pode ser negado.","Conferir o prazo no PJe antes de protocolar.",PR],
 ["partes","Nomes iguais aos dos documentos","Compare com a certidão e o RG. Não pode sobrar nome de outro caso.","Corrigir o nome das partes conforme os documentos.",TD],
 ["qualif","Qualificação completa","Estado civil, profissão, CPF, endereço com CEP, telefone e e-mail (art. 319, II, do CPC).","Completar a qualificação das partes.",a=>INI(a)||a=="def"],
 ["repres","Quem é a parte e quem representa","Na pensão, o autor é o filho. Até 15 anos, representado. Com 16 ou 17, assistido. Com 18 ou mais, em nome próprio.","Corrigir quem figura como parte e quem a representa ou assiste.",a=>MENOR(a)||["alm","exo","cur"].includes(a)],

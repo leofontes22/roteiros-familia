@@ -551,7 +551,7 @@ function montar(S,modelo){
   pd(N("A HABILITAÇÃO DA DEFENSORIA PÚBLICA")+" do Estado da Paraíba nestes autos, com vista pelo prazo legal"+(f.hpra?" e a devolução do prazo em curso, por não ter sido possível, até aqui, o acesso às peças":""));
   if(f.hgra||modelo)pd("a concessão da "+N("GRATUIDADE DA JUSTIÇA")+", nos termos dos arts. 98 e 99 do CPC");
   docs.push("Declaração de hipossuficiência assinada","Comprovante de renda da casa","Documento com foto e comprovante de residência","Cópia da intimação ou do mandado recebido");
-  if(f.hpra)al.push("Há prazo correndo. A habilitação não substitui a defesa: abra também a tarefa da contestação ou da justificativa.")},
+  if(f.hpra)al.push("Há prazo correndo. Protocole esta habilitação hoje: se ela entrar depois do fim do prazo simples, o dobro pode ser negado. A aba Defesa calcula o último dia. A habilitação não substitui a defesa: abra também a tarefa da contestação ou da justificativa.")},
  pros(){h("DO INTERESSE NO PROSSEGUIMENTO DO FEITO");
   p("Inicialmente, ",A," informa que possui ",N("INTERESSE NO PROSSEGUIMENTO DO FEITO"),(f.pdeb?", uma vez que o débito cobrado continua em aberto":""),".");
   const x=op("paus",y=>"Por oportuno, esclarece-se que a ausência de manifestação ou de comparecimento anterior não traduz desinteresse na demanda, pelo seguinte motivo: "+y+".","motivo da ausência, se houver");if(x)p(x);
