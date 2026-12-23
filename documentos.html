@@ -20,7 +20,7 @@ button[aria-pressed=true],.pri{background:var(--p);color:#fff;border-color:var(-
 input{width:100%;min-height:44px;padding:9px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
 .gr{display:grid;grid-template-columns:170px minmax(0,1fr);gap:6px 18px;padding:10px 0;border-bottom:1px solid var(--line);align-items:start}
 .gr>b{padding-top:9px;color:var(--ta)}.row{display:flex;flex-wrap:wrap;gap:8px}.row button{font-size:15px}
-#lista{margin-top:34px}#esp{margin-top:22px}#esp .mut{margin-top:8px}#pb{margin:6px 0 14px}#pbl{border:1px solid var(--line);border-radius:10px;padding:6px 16px 14px;margin-top:10px;background:var(--soft)}#pbl .gr:last-of-type{border-bottom:0}#pbr{border-top:2px solid var(--tv);margin-top:4px;padding-top:12px}#pbr p{margin:0 0 8px}#pbr b{color:var(--ta)}#lev{margin-top:30px}#lev h2{font-size:18px;color:var(--ta);margin:0 0 10px}#pe{margin-top:34px;border-top:1px solid var(--line);padding-top:14px}
+#lista{margin-top:34px}#esp{margin-top:22px}#esp .mut{margin-top:8px}#esp h2{font-size:18px;color:var(--ta);margin:0 0 10px}#pb{margin:6px 0 14px}#pbl{border:1px solid var(--line);border-radius:10px;padding:6px 16px 14px;margin-top:10px;background:var(--soft)}#pbl .gr:last-of-type{border-bottom:0}#pbr{border-top:2px solid var(--tv);margin-top:4px;padding-top:12px}#pbr p{margin:0 0 8px}#pbr b{color:var(--ta)}#lev{margin-top:30px}#lev h2{font-size:18px;color:var(--ta);margin:0 0 10px}#pe{margin-top:34px;border-top:1px solid var(--line);padding-top:14px}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:6px;z-index:9;max-width:92vw;width:max-content}
 @media(max-width:700px){.gr{grid-template-columns:minmax(0,1fr)}.gr>b{padding:0}}
 #segue{position:fixed;inset:auto 0 0 0;background:#2f497c;color:#fff;padding:8px max(16px,3vw);display:flex;justify-content:space-between;align-items:center;gap:12px;z-index:5;font-weight:600}#segue button{background:#fff;color:#2f497c;border:0;flex:none}
@@ -48,7 +48,7 @@ try{Object.defineProperty(navigator,"clipboard",{value:{writeText:copia},configu
 <p class="mut">O nome da ação não aparece na folha, para proteger a pessoa. O que você marca fica só nesta aba e some quando ela é fechada.</p></header>
 <div id="pb"><button id="pbb" type="button" aria-expanded="false" aria-controls="pbl">Não sabe qual é a ação? Comece pelo que a pessoa contou</button><div id="pbl" hidden></div></div>
 <div id="acs" role="group" aria-label="Tipo de ação"></div>
-<div id="esp"><button id="espb" type="button">Imprimir perguntas para a espera</button><p class="mut">Folha em branco para a pessoa responder no papel enquanto aguarda. Escolha a ação antes para sair com as perguntas certas. Não entregue se houver sinal de violência e a pessoa estiver acompanhada.</p></div>
+<div id="esp"><h2>Fichas para entregar na chegada</h2><div class="row"><button id="espb" type="button">Imprimir ficha Inicial</button><button type="button" data-fi="consulta">Imprimir ficha Consulta</button><button type="button" data-fi="orientacao">Imprimir ficha Orientação</button></div><p class="mut">Folhas em branco para a pessoa responder enquanto espera. A Inicial sai com perguntas gerais ou, se a ação estiver marcada acima, com as perguntas dela. Consulta e Orientação saem duas por página. Se houver sinal de violência e a pessoa estiver acompanhada, não entregue: pergunte em particular.</p></div>
 <div id="lista"></div>
 <div id="lev" hidden><h2>Continuar com estas escolhas</h2><div class="row"><button type="button" class="pri" data-lev="atendimento">Ir para o Atendimento</button><button type="button" data-lev="orientacoes">Ir para Orientações</button></div></div>
 <div id="pe"><button id="novo">Novo atendimento</button><p class="mut" style="margin-top:12px">Ferramenta de apoio, em teste. Conselhos Tutelares, identidade, INSS, Caixa, delegacia e gratuidade das certidões foram conferidos nos sites oficiais em 22/12/2026. Endereços e telefones mudam: oriente a pessoa a ligar antes de ir.</p></div>
@@ -151,10 +151,12 @@ const d2=n=>String(n).padStart(2,"0");
 function evento(data,hora){if(!/^\d{4}-\d\d-\d\d$/.test(data||"")||!/^\d\d:\d\d$/.test(hora||""))return"";
  const f=x=>`${x.getFullYear()}${d2(x.getMonth()+1)}${d2(x.getDate())}T${d2(x.getHours())}${d2(x.getMinutes())}00`,i=new Date(data+"T"+hora);if(isNaN(i))return"";
  return["BEGIN:VEVENT","SUMMARY:Compromisso","DTSTART:"+f(i),"DTEND:"+f(new Date(+i+36e5)),"END:VEVENT"].join("\r\n")}
-function html(data,hora){const t=evento(data,hora);if(!t)return"";const q=qrcode(0,"M");q.addData(t,"Byte");q.make();const n=q.getModuleCount();let p="";
+function html(data,hora){const t=evento(data,hora);return t?desenho(t,"QR code com a data de volta","Aponte a câmera do celular para guardar esta data na agenda."):""}
+/* qualquer texto ou endereço, com a legenda ao lado */
+function desenho(t,rot,leg){const q=qrcode(0,"M");q.addData(t,"Byte");q.make();const n=q.getModuleCount();let p="";
  for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))p+=`M${x+4} ${y+4}h1v1h-1z`;
- return`<div class="lqr" style="display:flex;align-items:center;gap:12px;margin:4px 0 10px"><svg role="img" aria-label="QR code com a data de volta" viewBox="0 0 ${n+8} ${n+8}" style="width:112px;height:112px;flex:none;background:#fff" shape-rendering="crispEdges"><path fill="#000" d="${p}"/></svg><span>Aponte a câmera do celular para guardar esta data na agenda.</span></div>`}
-return{evento,html}})();
+ return`<div class="lqr" style="display:flex;align-items:center;gap:12px;margin:4px 0 10px"><svg role="img" aria-label="${rot}" viewBox="0 0 ${n+8} ${n+8}" style="width:112px;height:112px;flex:none;background:#fff" shape-rendering="crispEdges"><path fill="#000" d="${p}"/></svg><span>${leg}</span></div>`}
+return{evento,html,desenho}})();
 
 /* DOCUMENTOS DO NÚCLEO: base única das listas por ação e dos locais onde buscar cada documento.
  Usada pela página "Documentos por ação" (cadastro) e pelo Roteiro de atendimento.
@@ -515,7 +517,8 @@ const PROBLEMAS=[
 {g:"Processo",f:"Recebi um papel da Justiça",a:["def"],n:"O prazo já pode estar correndo. Veja a data em que a pessoa recebeu e avise a Defensora hoje."}];
 {const v=PROBLEMAS.flatMap(p=>p.o||[p]).flatMap(r=>r.a).filter(a=>!DocsNucleo.A.some(x=>x.id==a));if(v.length)console.error("Problemas, código que não existe:",v.join(", "))}
 
-/* FOLHA DE ESPERA: perguntas simples que a pessoa responde no papel antes de ser chamada. O site só imprime em branco, não recebe nada.
+/* FICHAS: a recepção do Núcleo entrega uma ficha de Inicial, Consulta ou Orientação a quem chega (Leonardo, 22/12/2026). Consulta e Orientação saem duas por página.
+ FOLHA DE ESPERA: perguntas simples que a pessoa responde no papel antes de ser chamada. O site só imprime em branco, não recebe nada.
  B blocos: t título, l linhas ("pergunta" ganha espaço para escrever; "pergunta|a;b" vira opções) ou c colunas e n linhas de tabela.
  POR: blocos de cada ação (códigos de DocsNucleo.A). Violência não é perguntada no papel, que outra pessoa pode ler: há só "quero contar em particular". */
 const Espera=(()=>{
@@ -556,21 +559,26 @@ gua:"fil outra gua",gut:"fil pais outra",pat:"fil outra pat",ppm:"fil fal pat he
 div:"cas outra fil ben",ue:"cas outra fil ben",uep:"cas fal her ben",alx:"cas outra sus",sep:"cas outra fil",
 cur:"cui fam",sub:"cui tro fam",tda:"apo",int:"cui fam",
 alv:"fal her",tar:"nas",err:"nom",nom:"nom",gen:"nom",obi:"fal her",def:"def"};
+const CURTAS={
+consulta:{t:"Consulta",l:["Seu nome","Número do processo ou, se não souber, o seu CPF","Nome da outra pessoa do processo","Recebeu papel da Justiça ou tem audiência marcada?|Não;Sim, no dia ____/____/______","O que você quer saber","Seu telefone ou endereço mudou? Escreva o novo"]},
+orientacao:{t:"Orientação",l:["Seu nome","Sobre o que é a sua dúvida?|Pensão;Guarda;Divórcio;Curatela;Certidão;Outro","Já existe processo sobre isso?|Não;Não sei;Sim, número:","Recebeu papel da Justiça ou tem audiência marcada?|Não;Sim, no dia ____/____/______","++O que você quer saber"]}};
+const topo=t=>`<div class="es-t"><span>Ficha: <b>${t}</b></span><span>Nº ________</span></div>`;
+const curta=k=>{const c=CURTAS[k],m=`<div class="es-m">${topo(c.t)}<p class="es-c"><b>( &nbsp; ) É urgente ou recebi um papel com prazo.</b> Avise já na recepção.<br><b>( &nbsp; ) Quero contar uma parte em particular.</b></p>${c.l.map(linha).join("")}<p class="es-f">Entregue esta ficha a quem for atender você.</p></div>`;return`<div class="es">${m}<div class="es-x"></div>${m}</div>`};
 const e=t=>t.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
 const linha=x=>{const g=x.startsWith("++"),[p,o]=x.replace("++","").split("|");
  return o?`<p><b>${e(p)}</b><br>${o.split(";").map(y=>`<span class="es-o">( &nbsp; ) ${e(y)}</span>`).join("")}</p>`:`<div class="es-p"><b>${e(p)}</b>${'<i></i>'.repeat(g?4:1)}</div>`};
 const tab=b=>`<table><tr>${b.c.map(x=>`<th>${e(x)}</th>`).join("")}</tr>${(b.r||Array(b.n).fill(b.c.map(()=>""))).map(r=>`<tr>${r.map(x=>`<td>${e(x)}</td>`).join("")}</tr>`).join("")}</table>`;
 const blocos=acs=>["ini",...new Set(acs.flatMap(a=>(POR[a]||"").split(" ").filter(Boolean))),...(acs.length==1&&acs[0]=="tda"?[]:["tes"])];
-const html=acs=>`<div class="es"><h3>Enquanto você espera</h3><p>Responda o que souber. Pode deixar em branco o que não souber ou não quiser responder. Se preferir, peça ajuda para escrever ou conte tudo na hora do atendimento.</p>
+const html=acs=>`<div class="es">${topo("Inicial")}<h3>Enquanto você espera</h3><p>Responda o que souber. Pode deixar em branco o que não souber ou não quiser responder. Se preferir, peça ajuda para escrever ou conte tudo na hora do atendimento.</p>
 <p class="es-c"><b>( &nbsp; ) Quero contar uma parte em particular.</b><br><b>( &nbsp; ) É urgente ou recebi um papel com prazo.</b> Avise já na recepção, sem esperar ser chamado.</p>
 ${blocos(acs).map(k=>{const b=B[k];return`<section><h4>${e(b.t)}</h4>${b.c?tab(b):""}${(b.l||[]).map(linha).join("")}</section>`}).join("")}
 <p class="es-f">Entregue esta folha a quem for atender você. Ela não substitui a conversa e não abre processo sozinha.</p></div>`;
-const css=`.es{font:11.5pt/1.35 Arial,sans-serif;color:#000}.es h3{font-size:17pt;margin:0 0 4pt}.es h4{font-size:12.5pt;margin:12pt 0 4pt;border-bottom:1.5pt solid #000;break-after:avoid}.es p{margin:0 0 6pt;max-width:none}.es-c{border:1.5pt solid #000;padding:6pt 8pt;line-height:1.6}.es-o{display:inline-block;margin-right:16pt}.es-p{margin:0 0 5pt;break-inside:avoid}.es-p i{display:block;border-bottom:.8pt solid #555;height:19pt}.es table{width:100%;border-collapse:collapse;table-layout:fixed;margin:3pt 0 7pt;break-inside:avoid}.es th,.es td{border:.8pt solid #555;padding:3pt 5pt;text-align:left;font-size:10.5pt}.es td{height:22pt}.es tr{break-inside:avoid}.es-f{margin-top:10pt!important;font-weight:bold}`;
+const css=`.es-t{display:flex;justify-content:space-between;font-size:13pt;margin:0 0 6pt}.es-t b{font-size:16pt}.es-x{border-top:1pt dashed #000;margin:6mm 0}.es-m{break-inside:avoid}.es-m .es-p i{height:17pt}.es{font:11.5pt/1.35 Arial,sans-serif;color:#000}.es h3{font-size:17pt;margin:0 0 4pt}.es h4{font-size:12.5pt;margin:12pt 0 4pt;border-bottom:1.5pt solid #000;break-after:avoid}.es p{margin:0 0 6pt;max-width:none}.es-c{border:1.5pt solid #000;padding:6pt 8pt;line-height:1.6}.es-o{display:inline-block;margin-right:16pt}.es-p{margin:0 0 5pt;break-inside:avoid}.es-p i{display:block;border-bottom:.8pt solid #555;height:19pt}.es table{width:100%;border-collapse:collapse;table-layout:fixed;margin:3pt 0 7pt;break-inside:avoid}.es th,.es td{border:.8pt solid #555;padding:3pt 5pt;text-align:left;font-size:10.5pt}.es td{height:22pt}.es tr{break-inside:avoid}.es-f{margin-top:10pt!important;font-weight:bold}`;
 /* conferência das bases ao abrir */
 {const f=DocsNucleo.A.filter(a=>!POR[a.id]).map(a=>a.id),x=Object.values(POR).flatMap(v=>v.split(" ")).filter(k=>!B[k]);if(f.length||x.length)console.error("Espera, falta:",f.join(", "),x.join(", "))}
-function imprime(acs){document.getElementById("dn-print")?.remove();const p=document.createElement("div");p.id="dn-print";p.innerHTML=`<style>${css}</style>`+html(acs);document.body.append(p);document.body.classList.add("dn-imp");
+function imprime(acs,tipo){document.getElementById("dn-print")?.remove();const p=document.createElement("div");p.id="dn-print";p.innerHTML=`<style>${css}</style>`+(tipo?curta(tipo):html(acs));document.body.append(p);document.body.classList.add("dn-imp");
  const fim=()=>{p.remove();document.body.classList.remove("dn-imp")};addEventListener("afterprint",fim,{once:true});try{print();return true}catch(x){fim();return false}}
-return{html,blocos,imprime,B,POR}})();
+return{curta,html,blocos,imprime,B,POR}})();
 
 {
 const $=i=>document.getElementById(i);let tt;const toast=t=>{$("toast").textContent=t;$("toast").hidden=false;clearTimeout(tt);tt=setTimeout(()=>$("toast").hidden=true,4500)};
@@ -594,6 +602,7 @@ $("pbl").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
  if(D.pb){pb=pb==+D.pb?null:+D.pb;pr=null;mostraP();if(pb!=null)$("pbr").scrollIntoView({block:"nearest"});$("pbl").querySelector(`[data-pb="${D.pb}"]`).focus({preventScroll:true})}
  if(D.pr){pr=+D.pr;mostraP();$("pbr").scrollIntoView({block:"nearest"});$("pbl").querySelector(`[data-pr="${pr}"]`).focus({preventScroll:true})}
  if(D.pm){const p=PROBLEMAS[pb],r=p.o?p.o[pr]:p;sel=[...new Set([...sel,...r.a])];pb=pr=null;$("pbl").hidden=true;$("pbb").setAttribute("aria-expanded","false");pinta();d.acoes(sel);$("acs").scrollIntoView({block:"nearest"});toast("Marcado. Confira os documentos abaixo.")}});
+$("esp").addEventListener("click",x=>{const t=x.target.closest("[data-fi]")?.dataset.fi;if(t&&!Espera.imprime([],t))toast("Este navegador não imprime por aqui.")});
 $("espb").onclick=()=>{if(!Espera.imprime(sel))toast("Este navegador não imprime por aqui.")};
 /* dentro do site, leva as escolhas para a próxima ferramenta */
 new MutationObserver(()=>{$("lev").hidden=!noSite()||!sel.length}).observe($("acs"),{childList:true});
