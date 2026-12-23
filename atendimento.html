@@ -2160,8 +2160,10 @@ renda|Comprovante de renda (contracheque, carteira de trabalho, extrato do INSS 
 hipo|Declaração de hipossuficiência assinada|dpe|
 ncri|Certidão de nascimento da criança ou adolescente|itin|Se ainda não foi registrada, usar a Declaração de Nascido Vivo.
 cpfcri|CPF da criança ou adolescente|casa|Nas certidões mais novas o CPF já vem impresso.
-nfil|Certidão de nascimento dos filhos|itin|
-nself|Certidão de nascimento ou casamento de quem pede (com a averbação, se for divorciado)|itin|
+nfil|Certidão de nascimento dos filhos, se houver|itin|Mostra o vínculo dos filhos com o pai e a mãe.
+nfm|Certidão de nascimento do filho ou da filha maior|itin|É a certidão de quem pede a pensão: mostra o vínculo com o pai ou a mãe.
+nself|Certidão de nascimento ou casamento de quem pede (com a averbação, se for divorciado)|itin|Só nas ações que mudam o registro de quem pede. Nas outras, basta a identidade.
+nher|Certidão que mostra o parentesco de quem pede com a pessoa falecida|itin|De nascimento, se for filho. De casamento, se for viúvo. Companheiro ou companheira usa as provas da união.
 nout|Certidão de nascimento dos outros filhos|itin|
 gastos|Comprovantes dos gastos da criança (escola, remédio, comida, roupa, aluguel)|lojas|
 banco|Dados da conta ou chave Pix para receber a pensão|banco|Se não tem conta, a abertura pode ser pedida no processo.
@@ -2192,8 +2194,7 @@ civeis|Certidões cíveis e criminais de quem pede, da Justiça Estadual|tjpb|
 federal|Certidões cíveis e criminais de quem pede, da Justiça Federal|jfed|
 sanid|Atestado de saúde física e mental de quem pede|saude|
 convfam|Provas de que a criança vive com você (fotos, cartão de vacina, consultas)|casa|
-casam|Certidão de casamento atualizada|itin|
-vincas|Certidão de casamento com a averbação do divórcio, ou de união estável|itin|União sem registro: juntar fotos, contas no mesmo endereço e testemunhas.
+casam|Certidão de casamento atualizada|itin|Só existe para quem casou no papel. Na união estável, usar as provas da união.
 laudosa|Laudo médico, se houver doença ou deficiência|saude|
 pacto|Pacto antenupcial|casa|
 imovel|Escritura, contrato, recibo ou financiamento do imóvel|casa|
@@ -2201,7 +2202,7 @@ matricula|Certidão da matrícula do imóvel|imovel|
 iptu|Carnê do IPTU ou ficha do imóvel|pref|
 veiculo|Documento do veículo|detran|Conferir o valor na tabela FIPE.
 dividas|Contratos e extratos de dívidas e empréstimos|banco|
-uniao|Provas da união (fotos, contas no mesmo endereço, plano de saúde, filhos)|casa|
+uniao|Provas da união (fotos, contas no mesmo endereço, plano de saúde, filhos)|casa|A união pode nunca ter sido registrada. Não exigir certidão de casamento, escritura nem processo.
 decluniao|Declaração de testemunhas sobre a união|dpeass|
 dna|Exame de DNA já feito|casa|
 dnv|Declaração de Nascido Vivo ou prontuário do parto|matern|
@@ -2216,7 +2217,7 @@ vinculo|Provas do vínculo (escola, plano de saúde, fotos de datas importantes)
 termosoc|Termo de reconhecimento assinado|dpe|A partir de 12 anos o filho também assina.
 doccur|RG e CPF da pessoa a ser curatelada|ident|
 ncur|Certidão de nascimento ou casamento atualizada da pessoa a ser curatelada (com a averbação, se for divorciada)|itin|
-vinccur|Documento que prova o parentesco ou a união com a pessoa|casa|Obrigatório: art. 747, parágrafo único, do CPC.
+vinccur|Documento que prova o parentesco ou a união com a pessoa|casa|Serve a certidão ou a identidade com o nome dos pais. Na curatela é obrigatório: art. 747, parágrafo único, do CPC.
 laudo|Laudo médico recente, de preferência dos últimos 3 meses|saude|Precisa dizer a doença, desde quando e o que a pessoa consegue ou não fazer com dinheiro e documentos. Sem laudo, registrar o motivo e a tentativa. Não recusar o atendimento.
 receitas|Receitas dos remédios em uso|saude|
 relcaps|Relatórios do CAPS, de terapias ou de internações|saude|
@@ -2258,7 +2259,7 @@ citacao|Papel da citação ou intimação, com todas as folhas|casa|O prazo corr
 provdef|Provas do que você afirma (conversas, recibos, fotos)|casa|
 anuado|Termo de concordância dos pais com a adoção|dpeass|
 habil|Inscrição no cadastro de adoção|vara|Dispensada em casos do art. 50, § 13, do ECA, como a adoção pelo padrasto ou madrasta.
-nadot|Certidão de nascimento ou casamento dos adotantes|itin|
+nadot|Certidão de nascimento ou casamento dos adotantes, ou declaração da união estável|itin|
 obitospais|Certidão de óbito dos dois pais|itin|Se só um dos pais morreu, em regra o caminho é a guarda.
 indint|Laudo médico que indica a internação, com o motivo|saude|
 partil|Lista dos móveis e bens do casal, com valor aproximado|fazer|
@@ -2267,7 +2268,7 @@ const COMUNS=["id","resid","renda","hipo"];
 const ACOES=`
 # Pensão
 ali|Alimentos para filho menor|ncri gastos devedor|cpfcri banco rendaout laudocri test
-alm|Alimentos para filho maior que estuda|nself matric gastos devedor|banco rendaout laudosa test
+alm|Alimentos para filho maior que estuda|nfm matric gastos devedor|banco rendaout laudosa test
 gra|Alimentos gravídicos|gestante relac devedor|gastosg banco nout test
 avo|Alimentos pedidos aos avós|ncri gastos devedor procpai|obitopai banco rendaout test
 ofe|Oferta de alimentos|ncri despesas devedor|pagos nout
@@ -2280,23 +2281,23 @@ gut|Guarda por avós ou outro parente|ncri convfam escola devedor|anugua tutelar
 pat|Investigação de paternidade|ncri relac devedor|dna dnv gastos banco test
 ppm|Paternidade com pai falecido|ncri obito herd relac|dna test
 pad|Pai do registro não é o pai biológico|ncri docreg devedor|dna relac test
-soc|Filiação socioafetiva|ncri nsoc docreg vinculo termosoc|test
-tut|Tutela|ncri obitospais nself civeis federal|escola tutelar cras parentes sanid test
+soc|Filiação socioafetiva|ncri docreg vinculo termosoc|nsoc test
+tut|Tutela|ncri obitospais civeis federal|vinccur escola tutelar cras parentes sanid test
 ado|Adoção|ncri nadot civeis federal sanid|habil anuado obitopai convfam test
 aba|Abandono afetivo|ncri devedor msgs|psico escola tutelar test
 # Casal
 div|Divórcio|casam|devedor nfil banco gastos partil imovel matricula iptu veiculo dividas pacto bo
-ue|União estável|nself uniao|devedor nfil banco gastos decluniao partil imovel matricula veiculo dividas bo test
-uep|União estável com pessoa falecida|nself obito uniao herd|docfal nfal decluniao imovel benef test
-alx|Pensão entre ex-cônjuges ou ex-companheiros|vincas despesas devedor|laudosa rendaout banco dividas test
-sep|Afastamento do lar|bo devedor|casam nfil test
+ue|União estável|uniao nfil|devedor banco gastos decluniao partil imovel matricula veiculo dividas bo test
+uep|União estável com pessoa falecida|obito uniao nfil herd|docfal nfal decluniao imovel benef test
+alx|Pensão entre ex-cônjuges ou ex-companheiros|despesas devedor|casam uniao laudosa rendaout banco dividas test
+sep|Afastamento do lar|bo devedor|casam uniao nfil test
 # Pessoa com deficiência
-cur|Curatela|doccur ncur nself vinccur laudo parentes|receitas relcaps perinss benef bens urgcur anucur test
-sub|Troca de curador|senten doccur nself motsub parentes|obito anucur benef bens laudo
-tda|Tomada de decisão apoiada|nself apoiad termotda|laudo benef bens
-int|Internação|indint doccur ncur nself|relcaps tutelar
+cur|Curatela|doccur ncur vinccur laudo parentes|receitas relcaps perinss benef bens urgcur anucur test
+sub|Troca de curador|senten doccur vinccur motsub parentes|obito anucur benef bens laudo
+tda|Tomada de decisão apoiada|apoiad termotda|laudo benef bens
+int|Internação|indint doccur vinccur|ncur relcaps tutelar
 # Registro civil e valores
-alv|Alvará de pessoa falecida|obito docfal nfal nself depend herd|fgts saldo negat rescis anuher declbens
+alv|Alvará de pessoa falecida|obito docfal nfal nher depend herd|uniao fgts saldo negat rescis anuher declbens
 tar|Registro tardio de nascimento|qualquer docpais negcart|dnv batism escola test
 err|Erro no registro|certerr certnome|docpais batism recusa dnv test
 nom|Mudança de nome|nself|recusa motnome civeis federal protes nout test
@@ -2325,8 +2326,9 @@ const erros=[...Object.values(D).filter(d=>!L[d.l]).map(d=>d.id+": local "+d.l),
 if(erros.length)console.error("Documentos por ação, corrigir:",erros.join("; "));
 
 /* ---------- lista das ações escolhidas: cada documento aparece uma vez ---------- */
-function lista(ids){const as=ids.map(i=>A.find(a=>a.id==i)).filter(Boolean),nec=[...new Set(as.flatMap(a=>a.e))];
- return as.length?{com:COMUNS,nec:nec.filter(x=>!COMUNS.includes(x)),opc:[...new Set(as.flatMap(a=>a.o))].filter(x=>!nec.includes(x)&&!COMUNS.includes(x))}:{com:[],nec:[],opc:[]}}
+/* a certidão da criança (ncri) já é a dos filhos (nfil): com as duas ações juntas, pede uma vez só */
+function lista(ids){const as=ids.map(i=>A.find(a=>a.id==i)).filter(Boolean),u=l=>[...new Set(l)].filter(x=>!COMUNS.includes(x)&&!(x=="nfil"&&as.some(a=>a.e.includes("ncri")))),nec=u(as.flatMap(a=>a.e));
+ return as.length?{com:COMUNS,nec,opc:u(as.flatMap(a=>a.o)).filter(x=>!nec.includes(x))}:{com:[],nec:[],opc:[]}}
 const tudo=ids=>{const l=lista(ids);return[...l.com,...l.nec,...l.opc]};
 /* ---------- folha da pessoa: documentos agrupados por lugar ---------- */
 const ORDEM=["itin","casa","conta","renda","banco","lojas","fazer","outra","pessoas","dpeass"],FIM=["vara","dpe"];
