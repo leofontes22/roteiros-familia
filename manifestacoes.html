@@ -362,11 +362,11 @@ try{Object.defineProperty(navigator,"clipboard",{value:{writeText:copia},configu
 <div class="wrap">
 <header><h1>Manifestações rápidas</h1>
 <p>Marque o que a pessoa veio informar, preencha os campos e baixe a peça em Word, já no papel timbrado. Assuntos marcados juntos saem na mesma peça.</p>
-<p class="mut">O que você digita fica só nesta aba do navegador e some quando ela é fechada. Nada vai para o SOLAR nem para o PJe.</p></header>
+<p class="mut">O que você digita fica só nesta aba do navegador e some quando ela é fechada. Nada vai sozinho para o SOLAR nem para o PJe.</p></header>
 <!--LP>--><div id="lp"></div><!--<LP--><div class="grupos" id="ass"></div>
 <div class="cols"><main id="form"></main>
 <aside id="lado"><div class="st"><b id="n"></b><span id="nt" aria-live="polite"></span><button id="prox">Ir para o próximo</button></div><div id="al"></div>
-<div class="row"><button class="pri" id="baixa">Baixar em Word</button><button id="copia">Copiar texto</button><button id="novo">Nova manifestação</button><button id="ex">Ver exemplo fictício</button></div>
+<div class="row"><button class="pri" id="baixa">Baixar em Word</button><button id="copia">Copiar texto</button><button id="solar">Copiar registro para o SOLAR</button><button id="novo">Nova manifestação</button><button id="ex">Ver exemplo fictício</button></div>
 <div id="folha" tabindex="0" role="region" aria-label="Prévia da peça"></div>
 <div id="docs"></div></aside></div></div>
 <div id="bar"><span id="barn"></span><button id="barb">Ver a peça</button></div>
@@ -912,9 +912,12 @@ function mascTab(t,tipo){digita(t,tipo);if(emTab(t)){const f=t.selectionStart,n=
 function ver(){const on=S.m.length;R=on?montar(S):null;const n=on?R.faltam.length:0;
  $("n").textContent=on?n:"";$("nt").textContent=!on?"Marque um assunto para começar.":n==1?"campo ainda em branco":n?"campos ainda em branco":"Tudo preenchido. Leia a peça antes de baixar.";$("prox").hidden=!n;
  $("al").innerHTML=on?R.alertas.map(x=>`<div class="al">${esc(x)}</div>`).join(""):"";
- $("baixa").disabled=$("copia").disabled=!on;$("folha").hidden=!on;$("folha").innerHTML=on?CAB+R.blocos.map(folha).join("")+ROD:"";
+ $("baixa").disabled=$("copia").disabled=$("solar").disabled=!on;$("folha").hidden=!on;$("folha").innerHTML=on?CAB+R.blocos.map(folha).join("")+ROD:"";
  $("docs").innerHTML=on&&R.docs.length?`<h2>O que juntar</h2><ul>${R.docs.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:"";
  $("barn").textContent=on?(n?`Faltam ${n}`:"Tudo preenchido"):"Marque um assunto";save()}
+/* registro do atendimento: só o processo e o que foi feito, sem nome, endereço nem conta */
+function registro(){const f=S.f,j=a=>a.length<2?a.join(""):a.slice(0,-1).join("; ")+" e "+a.at(-1),as=ativos(S).filter(m=>S.m.includes(m)).map(m=>ASSUNTOS[m][0].toLowerCase());
+ return[`Atendimento sobre processo em andamento${f.proc?`, nº ${f.proc}`:""}${f.vara?`, ${f.vara}`:""}.`,`Foi preparada manifestação sobre: ${j(as)}.`,R.docs.length?`Documentos para juntar: ${j(R.docs)}.`:"",R.faltam.length?`A peça ainda tem ${R.faltam.length==1?"1 campo":R.faltam.length+" campos"} em branco para completar antes da correção.`:"A peça segue para correção e protocolo no PJe."].filter(Boolean).join("\n\n")}
 function toast(x,u){$("toast").innerHTML=`<span>${esc(x)}</span>${u?'<button id="undo">Desfazer</button>':""}`;$("toast").hidden=false;clearTimeout(tm);tm=setTimeout(()=>{$("toast").hidden=true;undo=null},u?12000:3500)}
 function ir(k){const e=$("f-"+k);if(!e)return;e.scrollIntoView({block:"center"});(k=="rows"?[...e.querySelectorAll("input")].find(i=>!i.value)||e:e).focus({preventScroll:true})}
 async function baixar(){const nome=R.nomeArq+".docx",n=R.faltam.length,dado=new Blob([gerarWord(R.blocos,R.nomeArq)],{type:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"});
@@ -932,6 +935,7 @@ document.addEventListener("click",e=>{const mk=e.target.closest("[data-ir]");if(
  else if(b.id=="undo"){if(undo){S=undo;undo=null;form()}$("toast").hidden=true}
  else if(b.id=="baixa")baixar();
  else if(b.id=="copia")navigator.clipboard.writeText(emTexto(R.blocos)).then(()=>toast("Texto copiado"),()=>toast("Não consegui copiar. Selecione o texto da peça e copie."));
+ else if(b.id=="solar")navigator.clipboard.writeText(registro()).then(()=>toast("Registro copiado. Cole no atendimento do SOLAR."),()=>toast("Não consegui copiar neste navegador."));
  else if(b.id=="barb")$("lado").scrollIntoView()});
 const muda=e=>{const t=e.target,k=t.dataset.k;if(ehDin(t)&&(k||t.dataset.r))mascTab(t,e.inputType||"");if(k){S.f[k]=t.type=="checkbox"?t.checked:t.value;if(t.tagName=="SELECT"){if(e.type=="change")form()}else ver()}else if(t.dataset.r){S.r[+t.dataset.r][t.dataset.z]=t.value;ver()}};
 document.addEventListener("input",muda);document.addEventListener("change",e=>{if(e.target.tagName=="SELECT"||ehDin(e.target))muda(e)});

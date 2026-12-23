@@ -818,6 +818,41 @@ proc:["Prazos e processos",`
 ? pf|1||A outra parte já é atendida pela Defensoria?
 - Não => 
 - Sim => A outra parte já é atendida pela Defensoria, o que exige avaliar eventual conflito de interesses.`],
+con:["Consulta ou orientação rápida",`
+? kq|*|!|O que a pessoa veio resolver?||A pessoa atendida buscou o Núcleo para $.
+- Saber do processo => saber como está o processo
+- Papel da Justiça => entender documento recebido da Justiça[, em {!data|Data em que recebeu}]
+- Tirar dúvida => tirar dúvida[ sobre {!assunto|Dúvida sobre o quê}]
+- Saber quais documentos trazer => saber quais documentos trazer
+- Entregar documento => entregar documento[ ({!qual|Qual documento})]
+- Passar informação nova => informar fato novo no processo[ ({!qual|Qual informação})]
+- 2ª via de registro => pedir segunda via de registro civil
+- Outro motivo => outro motivo[ ({!qual|Qual motivo})]
+? kp|1|!|É sobre algum processo?
+- Não => Não há processo relacionado a este atendimento.
+- Sim => O atendimento trata de processo em andamento[, nº {!número|Número do processo}][, {vara|Vara}].
+? ks|1|!|Como o processo está?|Confira no PJe antes de responder.
+- Esperando citação ou intimação => O processo aguarda citação ou intimação.
+- Esperando decisão => O processo aguarda decisão do juízo.
+- Audiência marcada => Há audiência marcada[ para {!data e hora|Data e hora da audiência}].
+- Precisa de resposta nossa => O processo aguarda manifestação da Defensoria[, com prazo até {!data|Último dia do prazo}].
+- Já tem sentença => O processo já tem sentença.
+- Arquivado => O processo está arquivado.
+- Outra situação => O processo está em outra situação[: {!qual|Como está}].
+? ko|*|!|O que foi orientado?||Foi orientado que a pessoa $.
+- Volte com documentos => volte com os documentos pedidos[ ({!quais|Quais documentos})]
+- Vá à audiência => compareça à audiência
+- Aguarde a intimação => aguarde a intimação do oficial de justiça ou volte ao Núcleo para nova consulta
+- Procure outro órgão => procure outro órgão[ ({!qual|Qual órgão})]
+- Outra orientação => siga a orientação dada[: {!qual|Qual orientação}]
+-! Dúvida respondida na hora => A dúvida foi respondida no próprio atendimento.
+? kn|1|!|O que falta fazer?
+- Nada => Atendimento encerrado, sem providência pendente.
+- Pessoa volta => A pessoa deve voltar ao Núcleo[ em {data|Dia de voltar}].
+- Fazer manifestação => Encaminha-se para elaboração de manifestação[ sobre {assunto|Assunto da manifestação}].
+- Fazer contestação => Encaminha-se para elaboração de contestação.
+- Abrir caso novo => Encaminha-se para atendimento de petição inicial[ ({qual ação|Qual ação})].
+- Levar à Defensora => Encaminha-se o caso à Defensora.`],
 fim:["Encerramento",`
 ? tt|1|!|Há testemunhas?
 - Sim => Há testemunhas[: {!nome, contato e o que sabem|Nome, contato e o que cada uma sabe}].
@@ -841,7 +876,8 @@ fim:["Encerramento",`
 ? pp|1|!|Você perguntou: “Tem algo importante que eu não perguntei?”|Se houver, escreva no campo abaixo.
 - Perguntei => `]};
 /* id | nome | como aparece no texto | blocos | documentos */
-const A=`ali|Alimentos|alimentos|quem rel nf gastos ped pag renda rat out|certidão de nascimento dos filhos;comprovantes de gastos;prova da renda de quem paga;dados bancários para depósito
+const A=`con|Consulta ou orientação rápida|consulta ou orientação|con|
+ali|Alimentos|alimentos|quem rel nf gastos ped pag renda rat out|certidão de nascimento dos filhos;comprovantes de gastos;prova da renda de quem paga;dados bancários para depósito
 gua|Guarda e convivência|guarda e convivência|quem rel nf guarda rat out|certidão de nascimento dos filhos;declaração escolar;documentos médicos ou psicológicos dos filhos;decisão ou acordo anterior
 div|Divórcio|divórcio|sep fil bens rat out|certidão de casamento atualizada;documentos dos imóveis;documentos dos veículos;documentos das dívidas
 ue|União estável|reconhecimento e dissolução de união estável|ue ued fil bens rat out|certidão de nascimento ou casamento atualizada;provas da união;documentos dos imóveis;documentos dos veículos;documentos das dívidas
@@ -860,9 +896,9 @@ alv|Alvará judicial|alvará judicial|alv rat|certidão de óbito;extrato ou com
 tar|Registro tardio|registro tardio de nascimento|tar rat|documentos com o nome da pessoa;documentos dos pais e irmãos;certidão negativa do cartório
 nom|Nome e retificação|alteração de nome ou retificação de registro|nom rat|certidão atualizada;certidões cíveis e criminais;certidão de protestos;provas do motivo ou do erro;recusa do cartório por escrito
 aba|Abandono afetivo|abandono afetivo|quem aba rat out|certidão de nascimento do filho;mensagens e convites sem resposta;relatórios psicológicos;relatórios da escola ou do Conselho Tutelar
-def|Defesa ou processo em andamento|processo em andamento|quem def rat|cópia da citação ou intimação;comprovantes de pagamento;comprovantes de renda e despesas;provas do que afirma`.split("\n").map(l=>{const p=l.split("|");return{id:p[0],n:p[1],x:p[2],b:p[3].split(" "),d:p[4].split(";")}});
-const ORD="quem proc def rel sep ue ued uem fil nf seg pat patv patm bens guarda gastos gra avo ofe ped pag exe rev renda soc prt cur tda alv tar nom aba out rat fim".split(" ");
-const SEMSEG=["tar","nom","alv","soc","tda","cur","ppm","uep"];
+def|Defesa ou processo em andamento|processo em andamento|quem def rat|cópia da citação ou intimação;comprovantes de pagamento;comprovantes de renda e despesas;provas do que afirma`.split("\n").map(l=>{const p=l.split("|");return{id:p[0],n:p[1],x:p[2],b:p[3].split(" "),d:p[4].split(";").filter(Boolean)}});
+const ORD="con quem proc def rel sep ue ued uem fil nf seg pat patv patm bens guarda gastos gra avo ofe ped pag exe rev renda soc prt cur tda alv tar nom aba out rat fim".split(" ");
+const SEMSEG=["con","tar","nom","alv","soc","tda","cur","ppm","uep"];
 const Q={},B={};
 for(const k in SRC){const q=[];SRC[k][1].trim().split("\n").forEach(l=>{
  if(l[0]=="?"){const [id,ty,m,p,w,stem]=l.slice(2).split("|");q.push(Q[id]={id,multi:ty=="*",ess:m=="!",p,w,stem,o:[],b:k})}
@@ -871,11 +907,12 @@ const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>"&#
 const KEY="roteiro-atendimento-v2",vazio=()=>({a:[],r:{},f:{},x:"",ed:null,v3:1,v4:1});
 let S=vazio(),undo=null,tm;
 const acts=()=>A.filter(x=>S.a.includes(x.id));
-function blocks(){const s=new Set(["proc","fim"]);acts().forEach(x=>x.b.forEach(b=>s.add(b)));if(acts().some(x=>!SEMSEG.includes(x.id)))s.add("seg");if(s.has("cur")||s.has("tda"))s.add("prt");
+const rapida=()=>S.a.length==1&&S.a[0]=="con";
+function blocks(){if(rapida())return["con"];const s=new Set(["proc","fim"]);acts().forEach(x=>x.b.forEach(b=>s.add(b)));if(acts().some(x=>!SEMSEG.includes(x.id)))s.add("seg");if(s.has("cur")||s.has("tda"))s.add("prt");
  if(s.has("nf"))s.delete("fil");if(["sep","ue","pat","gra"].some(b=>s.has(b)))s.delete("rel");return S.a.length?ORD.filter(b=>s.has(b)):[]}
 /* perguntas que só aparecem, ou só viram essenciais, conforme outra resposta */
 const tem=(i,...l)=>(S.r[i]||[]).some(x=>l.includes(x)),semBens=()=>tem("bb","Não há bens");
-const VER={bf:()=>!semBens(),bx:()=>!semBens(),bu:()=>!semBens(),bp:()=>!semBens(),
+const VER={ks:()=>tem("kp","Sim"),bf:()=>!semBens(),bx:()=>!semBens(),bu:()=>!semBens(),bp:()=>!semBens(),
  ve:()=>tem("vn","Filho maior")||tem("vm","Filho fez 18 anos"),
  vq:()=>(S.r.vi||[]).some(x=>x!="Não houve"&&x!=NS),vsp:()=>vitima(),
  ptq:()=>maltrato(),ptd:()=>maltrato(),psp:()=>maltrato()&&!vitima(),
@@ -911,7 +948,12 @@ function mascara(s,fim){s=s.replace(/^\s*R\$?/i,"").replace(/[^\d.,]/g,"");
  if(!i&&!c)return fim||v<0?"":"R$ 0,";
  return"R$ "+(i||"0").replace(/\B(?=(\d{3})+$)/g,".")+(fim?","+(c||"").padEnd(2,"0"):c==null?"":","+c)}
 /* campo misto (reais ou %): só completa o que é claramente dinheiro */
-const misto=c=>/^(novo )?valor ou %$/.test(c.h),arruma=(c,s)=>{const t=s.trim(),n=/^(R\$\s*)?(\d{1,3}(\.\d{3})+|\d+)(,\d{1,2})?$/i.test(t);
+/* 10032015 vira 10/03/2015, só em campo de data; nome digitado todo em minúsculas ou maiúsculas ganha a forma certa */
+const ehData=c=>!c.rs&&!/número/i.test(c.r||"")&&/data|nascimento|quando|desde|começou|terminou|separação|dia de voltar|último dia/i.test(c.h+" "+(c.r||"")),
+ datas=s=>s.replace(/(^|[^\d.,\/-])(\d{2})[ .-]?(\d{2})[ .-]?((?:19|20)\d{2})(?![\d.,\/-]*\d)/g,(t,p,d,m,a)=>+d>0&&+d<32&&+m>0&&+m<13?`${p}${d}/${m}/${a}`:t),
+ ehNome=c=>/^nomes?( (completo|do|da|dos|das)\b.*)?$/i.test(c.r||c.h),
+ nomeCerto=s=>/\p{L}/u.test(s)&&(s==s.toLowerCase()||s==s.toUpperCase())?s.toLowerCase().replace(/\p{L}+/gu,(p,i)=>i&&/^(d[aeo]s?|e)$/.test(p)?p:p[0].toUpperCase()+p.slice(1)):s;
+const misto=c=>/^(novo )?valor ou %$/.test(c.h),arruma=(c,s)=>{if(ehData(c))return datas(s);if(ehNome(c))return nomeCerto(s);const t=s.trim(),n=/^(R\$\s*)?(\d{1,3}(\.\d{3})+|\d+)(,\d{1,2})?$/i.test(t);
  return c.rs?mascara(t,1):!n?s:c.pc?/R\$/i.test(t)?s:t+"%":misto(c)&&(/R\$/i.test(t)||/,\d\d$/.test(t)||+t.replace(/\./g,"")>100)?mascara(t,1):s};
 const campo=k=>{const[i,l]=k.split("·"),q=Q[i],o=q&&ops(q).find(o=>o.lab==l);return o&&campos(q,o).find(c=>c.k==k)};
 /* nomes ou datas separados por vírgula: a última vírgula vira "e" */
@@ -939,6 +981,7 @@ function textoTudo(){if(!S.a.length)return extra(S.x);const ps=[...(S.ant?[`Reto
  const p=pend();if(p.length)ps.push("Pontos ainda não esclarecidos: "+p.join("; ")+".");return ps.join("\n\n")}
 function alertas(){const o=[];if(maltrato())o.push(tem("ptv","Quem veio pedir é acusado")?"Quem veio pedir é acusado de maltratar a pessoa. Leve à Defensora antes de seguir.":"Há relato de maus-tratos. Leve à Defensora antes de escolher quem será curador ou apoiador.");const h=(i,l)=>blocks().length&&qs().some(q=>q.id==i)&&(S.r[i]||[]).some(x=>l.includes(x));
  if(h("pz",["Prazo correndo","Audiência"]))o.push("Há prazo ou audiência. Avise a Defensora hoje.");
+ if(h("kq",["Papel da Justiça"])||h("ks",["Precisa de resposta nossa"]))o.push("O prazo pode estar correndo. Confira no PJe e avise a Defensora hoje.");
  if(h("jr",["Ordem de prisão","Conta bloqueada"]))o.push("Ordem de prisão ou bloqueio: encaminhe com urgência.");
  if(h("pf",["Sim"]))o.push("Possível conflito de interesses: leve à Defensora.");
  const v=qs().some(q=>q.id=="vi")&&sel(Q.vi).some(x=>x!="Não houve"&&x!=NS);
@@ -2182,10 +2225,10 @@ return{A,D,L,T,erros,lista,monta,puro:{grupos,zap,solar,word,folha}}})();
 /* documentos: a lista acompanha os assuntos e as respostas; entra no texto do SOLAR */
 let DOC=null,mudo=false;
 const codDocs=()=>{const b=blocks(),r=(i,...l)=>b.some(x=>B[x].q.some(q=>q.id==i))&&tem(i,...l);
- return S.a.flatMap(a=>a=="ali"&&r("qa","Filho(a) maior de idade")?["alm"]:a=="ali"&&r("qa","Ex-cônjuge ou ex-companheiro(a)")?["alx"]:a=="gua"&&r("qa","Avó, avô ou outro cuidador")?["gut"]:a=="rev"&&r("vp","Encerrar")?["exo"]:a=="cur"&&r("cs","Sim, faleceu","Sim, não cuida mais")?["sub"]:a=="nom"&&r("nq","Erro no registro")?["err"]:a=="nom"&&r("nm","Identidade de gênero")?["gen"]:["pat","ppm"].includes(a)&&r("pg","Consta outro homem")?[a,"pad"]:[a])};
-const semDocs=()=>!!S.a.length&&!DOC.falta().length&&!DOC.trouxe().length;
+ return S.a.filter(a=>a!="con").flatMap(a=>a=="ali"&&r("qa","Filho(a) maior de idade")?["alm"]:a=="ali"&&r("qa","Ex-cônjuge ou ex-companheiro(a)")?["alx"]:a=="gua"&&r("qa","Avó, avô ou outro cuidador")?["gut"]:a=="rev"&&r("vp","Encerrar")?["exo"]:a=="cur"&&r("cs","Sim, faleceu","Sim, não cuida mais")?["sub"]:a=="nom"&&r("nq","Erro no registro")?["err"]:a=="nom"&&r("nm","Identidade de gênero")?["gen"]:["pat","ppm"].includes(a)&&r("pg","Consta outro homem")?[a,"pad"]:[a])};
+const semDocs=()=>!!S.a.length&&!rapida()&&!DOC.falta().length&&!DOC.trouxe().length;
 function docGuarda(){if(!DOC||mudo)return;S.doc=DOC.estado();side();save()}
-function docPoe(){mudo=true;$("doc").hidden=$("verd").hidden=!S.a.length;DOC??=DocsNucleo.monta($("docm"),{aoMudar:docGuarda,aviso:t=>toast(t,0,4500),baixa:(b,n)=>salva(b,n,"Não foi possível baixar por aqui. Use Imprimir ou Copiar para WhatsApp.","Folha baixada em Word")});
+function docPoe(){mudo=true;$("doc").hidden=$("verd").hidden=!S.a.length||rapida();DOC??=DocsNucleo.monta($("docm"),{aoMudar:docGuarda,aviso:t=>toast(t,0,4500),baixa:(b,n)=>salva(b,n,"Não foi possível baixar por aqui. Use Imprimir ou Copiar para WhatsApp.","Folha baixada em Word")});
  DOC.volta({...JSON.parse(JSON.stringify(S.doc||{})),acs:codDocs()});mudo=false}
 function docAcs(){const n=codDocs();if(DOC.estado().acs.join()==n.join())return;mudo=true;DOC.acoes(n);mudo=false;S.doc=DOC.estado()}
 /* a lista se redesenha ao clicar: o clique para aqui, senão o botão antigo seria lido como assunto */
@@ -2274,7 +2317,7 @@ function textoObs(){const v={...vazio(),...S.ant},a=comS(v,()=>({t:acts().map(x=
 let CD={k:"",c:""},cdt;const chaveCod=()=>JSON.stringify([S.a,S.r,S.f,S.x,S.doc,hoje()]);
 async function preparaCod(){const k=chaveCod();if(CD.k!=k){const c=await codigo();if(k==chaveCod())CD={k,c}}const n=$("txt").value.length;
  $("cinfo").textContent=S.a.length?`O texto tem ${n.toLocaleString("pt-BR")} caracteres${S.sc?"":" e o código, "+CD.c.length.toLocaleString("pt-BR")}. O código guarda as mesmas respostas do atendimento: cole só no SOLAR.${S.ed!=null&&!S.sc?" O que você mudou à mão no texto não entra nele.":""}`:""}
-async function copiaSolar(){const t=$("txt").value;if(S.sc||!S.a.length)return copy(t);if(CD.k!=chaveCod())await preparaCod();return copy(t+"\n\n"+CD.c)}
+async function copiaSolar(){const t=$("txt").value;if(S.sc||!S.a.length||rapida())return copy(t);if(CD.k!=chaveCod())await preparaCod();return copy(t+"\n\n"+CD.c)}
 const PORQUE={sem:"Este texto não tem o código para continuar. Ele foi feito antes desta função, ou copiado sem o código. Faça um novo atendimento e, se quiser, cole o relato antigo em Informações adicionais.",cortado:"O código veio incompleto ou alterado. Copie de novo o texto inteiro do SOLAR, até o fim da última linha."};
 function aviso(o){const e=$("retm");if(!o)return e.replaceChildren();const p=document.createElement("p");
  if(o.erro){p.className="no";p.textContent=PORQUE[o.erro]}else p.textContent=`Respostas do atendimento de ${dia(o.d)} recuperadas. Pergunte o que mudou e altere só isso.`+(o.fora.length?" Estas perguntas mudaram no site e precisam ser respondidas de novo: "+o.fora.join("; ")+".":"");e.replaceChildren(p)}
@@ -2290,7 +2333,7 @@ addEventListener("message",e=>{const m=e.data;if(e.source!==parent||parent===win
 /* chamado a cada mudança */
 function extrasLado(){quadroGastos();$("al").insertAdjacentHTML("beforeend",agora());
  $("modo").hidden=!S.ant;if(S.ant){$("modt").textContent=`Continuação do atendimento de ${dia(S.ant.d)}. O que vai para o SOLAR?`;document.querySelectorAll("[data-modo]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.modo==(S.modo||"novo")))}
- $("cc").checked=!S.sc;$("cc").closest("label").hidden=!S.a.length;clearTimeout(cdt);cdt=setTimeout(preparaCod,300);
+ $("cc").checked=!S.sc;$("cc").closest("label").hidden=!S.a.length||rapida();clearTimeout(cdt);cdt=setTimeout(preparaCod,300);
  $("lev").hidden=!noSite()||!S.a.length;if(!$("lev").childElementCount)$("lev").innerHTML='<button type="button" data-lev="orientacoes">Levar para Orientações</button><button type="button" data-lev="correcao">Levar para Correção</button>';
  conferencia()}
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
