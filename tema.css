@@ -4,11 +4,14 @@
 :root{--lado:max(18px,2.4vw,calc((100vw - 1640px)/2));--bg:light-dark(#fff,#0e141b);--ink:light-dark(#15202e,#edf1f5);--mut:light-dark(#526071,#a5b1be);--line:light-dark(#d9e0e7,#2c3743);--soft:light-dark(#f3f6f8,#17202a);
 --az:#2f497c;--az2:#0860a8;--te:#13756e;--p:#28753f;--faixa:linear-gradient(90deg,#0860a8,#188880 55%,#50b070)}
 body{-webkit-font-smoothing:antialiased}
-.wrap>h1,.wrap>header h1{font-weight:500;font-size:clamp(30px,3.2vw,42px);line-height:1.08;letter-spacing:-.035em;color:var(--ink);margin-bottom:10px;text-wrap:balance}
-.wrap{max-width:none;padding-inline:var(--lado);padding-top:clamp(22px,2.6vw,36px)}
+.wrap>h1,.wrap>header h1{font-weight:500;font-size:clamp(24px,2.3vw,32px);line-height:1.15;letter-spacing:-.03em;color:var(--ink);margin-bottom:4px;text-wrap:balance}
+.wrap{max-width:none;padding-inline:var(--lado);padding-top:clamp(16px,1.8vw,24px)}
 .wrap.caminho{padding-top:clamp(56px,8vw,110px)}
+/* título e "Como funciona" na mesma linha, para o trabalho começar mais acima */
+.wrap>header:has(>.como){display:flex;flex-wrap:wrap;align-items:baseline;gap:0 22px}.wrap>header>*{order:2;flex:0 0 100%}.wrap>header>h1{order:0;flex:0 1 auto}.wrap>header>.como{order:1;flex:0 1 auto;margin:0}.wrap>header>.como[open]{order:2;flex:0 0 100%}
+#filtrob{margin:14px 0 12px}#filtro{display:block;width:100%;max-width:420px;min-height:46px;margin:0}#filtron{margin:8px 0 0}
 .como{margin:0 0 14px;color:var(--mut);font-size:15px}.como summary{cursor:pointer;font-weight:600;color:var(--ta);min-height:32px}.como p{margin:6px 0 0}
-.wrap>header>p:not(.mut){font-size:17px}
+.wrap>header>p:not(.mut){font-size:16px;color:var(--mut);margin-bottom:10px}
 .wrap h2{font-weight:600;letter-spacing:-.015em}
 .wrap section,#pec,#peca,#doc,.lp,.wrap .grupo h2{border-top-width:1px;border-top-color:var(--line)}
 .wrap button,.wrap input,.wrap select,.wrap textarea{border-radius:10px;transition:border-color .15s,background-color .15s,color .15s}

@@ -17,7 +17,7 @@ body::before{content:"";flex:none;height:5px;background:var(--faixa)}
 a:hover>.seta{transform:translateX(5px)}
 
 /* topo */
-.topo{flex:none;display:flex;align-items:center;gap:22px;height:66px;padding:0 var(--lado);border-bottom:1px solid var(--line);position:relative;z-index:5;background:var(--bg)}
+.topo{flex:none;display:flex;align-items:center;gap:22px;height:58px;padding:0 var(--lado);border-bottom:1px solid var(--line);position:relative;z-index:5;background:var(--bg)}
 .marca{flex:none;color:inherit;text-decoration:none;font-weight:700;font-size:17px;letter-spacing:-.02em}
 nav{flex:1;display:flex;height:100%}
 nav a{flex:none;display:flex;align-items:center;position:relative;padding:0 13px;color:var(--mut);text-decoration:none;font-weight:500;font-size:15px;outline-offset:-4px;transition:color .15s}
@@ -27,18 +27,29 @@ nav .pessoal{margin-left:auto}
 #menu{display:none}
 @media(max-width:1099px){
  .topo{justify-content:space-between}
- #menu{display:flex;align-items:center;gap:10px;font:inherit;font-weight:600;font-size:15px;color:inherit;background:none;border:0;min-height:48px;padding:0 4px;cursor:pointer}
+ #menu{order:9;display:flex;align-items:center;gap:10px;font:inherit;font-weight:600;font-size:15px;color:inherit;background:none;border:0;min-height:48px;padding:0 4px;cursor:pointer}
  #menu i{width:22px;height:9px;border:solid currentColor;border-width:2px 0;transition:height .2s}.menu #menu i{height:2px;border-bottom-width:0}
- nav{display:none;position:fixed;inset:71px 0 0;height:auto;background:var(--bg);flex-direction:column;overflow:auto;padding:14px max(18px,2.4vw) 40px}
+ nav{display:none;position:fixed;inset:63px 0 0;height:auto;background:var(--bg);flex-direction:column;overflow:auto;padding:14px max(18px,2.4vw) 40px}
  .menu nav{display:flex;animation:entra .25s both}
  nav a{font-size:clamp(22px,3.6vh,30px);letter-spacing:-.025em;padding:0;min-height:56px;border-bottom:1px solid var(--line)}
  nav a::after{left:0;right:0}nav .pessoal{margin:22px 0 0}
 }
 /* segunda linha: as telas de uma mesma área */
-.sub{flex:none;display:flex;flex-wrap:wrap;gap:4px;padding:8px var(--lado);background:var(--soft);border-bottom:1px solid var(--line)}
-.sub a{display:flex;align-items:center;min-height:42px;padding:0 16px;margin-left:-1px;border-radius:10px;color:var(--mut);text-decoration:none;font-weight:500;font-size:15px}
+.sub{flex:none;display:flex;flex-wrap:wrap;gap:4px;padding:6px var(--lado);background:var(--soft);border-bottom:1px solid var(--line)}
+.sub a{flex:none;display:flex;align-items:center;min-height:40px;padding:0 14px;margin-left:-1px;border-radius:10px;color:var(--mut);text-decoration:none;font-weight:500;font-size:15px}
 .sub a:hover{color:var(--ink)}.sub a[aria-current]{background:var(--az);color:#fff}
-@media(max-width:560px){.sub{padding-block:6px;gap:2px}.sub a{padding:0 11px;font-size:14.5px}}
+@media(max-width:760px){.sub{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-block:5px;gap:2px}}
+@media(max-width:560px){.sub a{padding:0 11px;font-size:14.5px}}
+@media(max-width:480px){.topo{gap:8px}#menu{flex:none}#avisar{font-size:0;padding:6px 9px}#avisar::after{content:"Erro?";font-size:13px}}
+@media(max-width:350px){#menu{font-size:0;gap:0;padding:0 6px}.marca{font-size:15px}#avisar{padding:6px 7px}}
+
+/* busca de qualquer tela (Ctrl K) */
+#buscar{flex:none;display:flex;align-items:center;gap:9px;font:inherit;font-size:14px;font-weight:500;min-height:40px;padding:0 13px;color:var(--mut);background:var(--soft);border:1px solid transparent;border-radius:10px;cursor:pointer}#buscar:hover{color:var(--ink);border-color:var(--line)}#buscar svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+kbd{font:inherit;font-size:12px;border:1px solid var(--line);border-radius:6px;padding:0 6px;background:var(--bg)}
+@media(max-width:1499px){#buscar kbd{display:none}}@media(max-width:1329px) and (min-width:1100px){#buscar span{display:none}}
+@media(max-width:1099px){#buscar{order:8;margin-left:auto}#buscar~#avisar{margin-left:0}}@media(max-width:560px){#buscar span{display:none}#buscar{min-width:44px;min-height:44px;justify-content:center}}
+#cmd{width:min(640px,calc(100vw - 24px));margin:min(12vh,110px) auto auto;padding:0;border:0;border-radius:16px;background:var(--bg);color:var(--ink);box-shadow:0 30px 90px #0006;overflow:hidden}#cmd::backdrop{background:#0b1b2f88}
+#ir2{max-width:none;min-height:62px;font-size:18px;padding:0 20px;border:0;border-bottom:1px solid var(--line);border-radius:0;outline-offset:-3px}#acha2{padding:8px;max-height:min(56vh,480px);overflow:auto}#cmd .pe{margin:0;padding:10px 20px;border-top:1px solid var(--line);font-size:13px;color:var(--mut);max-width:none}@media(hover:none){#cmd .pe{display:none}}
 
 /* limpar tudo entre uma pessoa e outra */
 #outra,#resto button,#troca button{font:inherit;font-weight:600;border-radius:12px;cursor:pointer}
@@ -71,8 +82,8 @@ h1,h2,p{margin:0 0 10px}p{max-width:66ch}h2{font-size:22px;line-height:1.25}.mut
 .procura input{width:100%;max-width:none;min-height:60px;font-size:17px;padding:0 20px;border-radius:14px;border:1px solid light-dark(#aab6c2,#4a5866);background:var(--bg)}
 .procura input:hover{border-color:var(--mut)}
 #acha{position:absolute;left:0;right:0;top:calc(100% + 8px);z-index:4;background:var(--bg);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 50px #0b1b2f2e;padding:8px;max-height:min(420px,50vh);overflow:auto}
-#acha a{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:48px;padding:8px 12px;border-radius:9px;color:inherit;text-decoration:none;font-weight:500}
-#acha a:hover,#acha a:focus{background:var(--soft)}#acha a:focus-visible{outline-offset:-3px}#acha small{flex:none;color:var(--mut);font-size:14px;font-weight:400}#acha p{padding:10px 12px;margin:0}
+#acha a,#acha2 a{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:48px;padding:8px 12px;border-radius:9px;color:inherit;text-decoration:none;font-weight:500}
+#acha a:hover,#acha a:focus,#acha2 a:hover,#acha2 a:focus{background:var(--soft)}#acha a:focus-visible,#acha2 a:focus-visible{outline-offset:-3px}#acha small,#acha2 small{flex:none;color:var(--mut);font-size:14px;font-weight:400}#acha p,#acha2 p{padding:10px 12px;margin:0}
 
 /* a faixa do timbrado aberta em quatro portas */
 .portas{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
@@ -125,9 +136,10 @@ input{font:inherit;color:inherit;width:100%;max-width:560px;min-height:48px;padd
 <svg hidden><symbol id="s" viewBox="0 0 24 24"><path d="M4 12h16M13.5 5.5 20 12l-6.5 6.5"/></symbol></svg>
 <header class="topo"><a class="marca" href="#inicio">Núcleo da Família</a>
 <button id="menu" type="button" aria-expanded="false" aria-controls="nav"><span>Menu</span><i></i></button>
-<nav id="nav" aria-label="Áreas do site"><a href="#inicio">Início</a><a href="#documentos">Documentos</a><a href="#atendimento" data-area="atendimento">Atendimento</a><a href="#defesa">Defesa</a><a href="#manifestacoes" data-area="pecas">Peças</a></nav><button id="outra" type="button" hidden>Próxima pessoa</button></header>
+<nav id="nav" aria-label="Áreas do site"><a href="#inicio">Início</a><a href="#documentos">Documentos</a><a href="#atendimento" data-area="atendimento">Atendimento</a><a href="#defesa">Defesa</a><a href="#manifestacoes" data-area="pecas">Peças</a></nav><button id="buscar" type="button" aria-label="Buscar em todo o site" aria-keyshortcuts="Control+K"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4.5 4.5"/></svg><span>Buscar</span><kbd>Ctrl K</kbd></button><button id="outra" type="button" hidden>Próxima pessoa</button></header>
 <div class="sub" role="navigation" aria-label="Atendimento" id="sub-atendimento" hidden><a href="#atendimento">Roteiro</a><a href="#orientacoes">Orientações</a><a href="#andamento">Andamento do processo</a><a href="#contatos">Contatos</a></div>
 <div class="sub" role="navigation" aria-label="Peças" id="sub-pecas" hidden><a href="#manifestacoes">Manifestações</a><a href="#modelos">Modelos</a><a href="#jurisprudencia">Jurisprudência</a><a href="#calculadora">Cálculo</a><a href="#correcao">Correção</a></div>
+<dialog id="cmd" aria-label="Buscar em todo o site"><input id="ir2" type="search" aria-label="O que você procura?" placeholder="O que você procura?" autocomplete="off"><div id="acha2"></div><p class="pe">Setas para escolher, Enter para abrir, Esc para fechar.</p></dialog>
 <dialog id="troca" aria-labelledby="trocat"><form method="dialog"><h2 id="trocat">Atender a próxima pessoa?</h2><p>Isto apaga o que foi preenchido em todas as ferramentas. Antes, confira se você já copiou o texto para o SOLAR e baixou a peça.</p><div><button class="sim" value="sim">Apagar e começar</button><button value="">Voltar</button></div></form></dialog>
 <noscript>Ative o JavaScript para usar o site.</noscript>
 <div class="falta" id="falta" role="alert" hidden><b>O site está incompleto.</b> Extraia o zip inteiro e abra o ABRIR AQUI de dentro da pasta extraída, ao lado da pasta “arquivos”.</div>
@@ -174,15 +186,15 @@ const BASE="";  // no zip, os arquivos ficam na pasta "arquivos/"
 const MODELOS=window.TEM_MODELOS||[],$=i=>document.getElementById(i),raiz=document.documentElement;
 /* Para trocar ou incluir uma ferramenta: nome da aba (#...), arquivo, título e palavras que a busca reconhece */
 const FERRAMENTAS={
-documentos:["documentos.html?v=ca8c298c","Documentos por ação","espera fila ficha fichas chegada folha perguntas formulario triagem recepcao problema lista documento falta faltando certidao cadastro rg cpf identidade comprovante residencia renda hipossuficiencia declaracao luz agua segunda via tutela adocao internacao alimentos guarda divorcio uniao estavel paternidade curatela alvara registro nome"],
-atendimento:["atendimento.html?v=385b0f9b","Roteiro de atendimento","inicial peticao acao caso novo consulta orientacao rapida duvida registro entrevista autismo deficiencia bpc violencia solar perguntas continuar retorno codigo observacao gastos alimentos pensao gravidicos avos guarda convivencia visitas divorcio uniao estavel paternidade filiacao socioafetiva curatela interdicao decisao apoiada alvara registro nome abandono afetivo"],
+documentos:["documentos.html?v=2489ec95","Documentos por ação","espera fila ficha fichas chegada folha perguntas formulario triagem recepcao problema lista documento falta faltando certidao cadastro rg cpf identidade comprovante residencia renda hipossuficiencia declaracao luz agua segunda via tutela adocao internacao alimentos guarda divorcio uniao estavel paternidade curatela alvara registro nome"],
+atendimento:["atendimento.html?v=2875a55f","Roteiro de atendimento","inicial peticao acao caso novo consulta orientacao rapida duvida registro entrevista autismo deficiencia bpc violencia solar perguntas continuar retorno codigo observacao gastos alimentos pensao gravidicos avos guarda convivencia visitas divorcio uniao estavel paternidade filiacao socioafetiva curatela interdicao decisao apoiada alvara registro nome abandono afetivo"],
 defesa:["defesa.html?v=87e1f44d","Roteiro de defesa","contestacao defender prazo citacao citado intimacao intimado mandado oficial justica reu audiencia processado resposta"],
 andamento:["andamento.html?v=bced7ddc","Andamento do processo","pje movimentacao consulta significa significado explicar processo juiz conclusos despacho decisao liminar sentenca procedente arquivado transito julgado parado suspenso mandado edital recurso folha assistido"],
 contatos:["contatos.html?v=b32d2889","Contatos da Defensoria","contato telefone endereco onde fica local horario lugar nucleo encaminhar whatsapp email mapa bairro municipio mangabeira saude mulher consumidor idoso crime plantao ouvidoria dpu inss feriado recesso alo patos campina grande sousa cajazeiras guarabira bayeux cabedelo conde rita sape"],
-orientacoes:["orientacoes.html?v=2eadb48c","Orientações para o assistido","folha explicar voltar assistido proximo passo retorno alimentos guarda divorcio curatela"],
-manifestacoes:["manifestacoes.html?v=5d8508f4","Manifestações rápidas","andamento peticao intimacao mandado prisao preso desempregado mudou endereco telefone testemunha audiencia debito quitacao parcelamento dna desistencia habilitacao dados bancarios laudo desconto folha"],
+orientacoes:["orientacoes.html?v=2831dfbe","Orientações para o assistido","folha explicar voltar assistido proximo passo retorno alimentos guarda divorcio curatela"],
+manifestacoes:["manifestacoes.html?v=8fd6ffcb","Manifestações rápidas","andamento peticao intimacao mandado prisao preso desempregado mudou endereco telefone testemunha audiencia debito quitacao parcelamento dna desistencia habilitacao dados bancarios laudo desconto folha"],
 calculadora:["calculadora.html?v=07b4685d","Calculadora do débito de alimentos","calculo calcular conta quanto deve divida valor debito planilha 13 pensao alimentos atraso juros correcao selic ipca execucao prisao penhora"],
-jurisprudencia:["jurisprudencia.html?v=984857cb","Pesquisa de jurisprudência","julgado precedente citacao stj tjpb stf tribunal sumula tese ementa acordao"],
+jurisprudencia:["jurisprudencia.html?v=e8f5c8fe","Pesquisa de jurisprudência","julgado precedente citacao stj tjpb stf tribunal sumula tese ementa acordao"],
 correcao:["correcao.html?v=51471d1a","Correção de peças","corrigir revisar conferir peca protocolo pje"]};
 const quadros={};
 
@@ -198,12 +210,13 @@ function mostra(){
   $("t-inicio").hidden=v!="inicio";$("t-modelos").hidden=v!="modelos";
   if(FERRAMENTAS[v]&&!quadros[v]){
     const q=document.createElement("iframe");q.src=BASE+FERRAMENTAS[v][0];q.title=FERRAMENTAS[v][1];q.allow="clipboard-write";
-    q.onload=()=>{tema(q);vigia(q,v);q.dataset.ok=1;if(v=="manifestacoes")entrega();if(v=="jurisprudencia")leva();passa(v)};quadros[v]=q;$("palco").append(q)}
+    q.onload=()=>{tema(q);vigia(q,v);try{q.contentWindow.addEventListener("keydown",ATALHO)}catch(x){}q.dataset.ok=1;if(v=="manifestacoes")entrega();if(v=="jurisprudencia")leva();passa(v)};quadros[v]=q;$("palco").append(q)}
   for(const k in quadros)quadros[k].hidden=k!=v;
   passa(v);resta(v);
   /* a área acesa no menu é a que contém a tela; a segunda linha mostra as telas dela */
   let area="";for(const s of document.querySelectorAll(".sub")){const n=s.id.slice(4);if(s.querySelector('a[href="#'+v+'"]'))area=n;s.hidden=area!=n}
   for(const a of document.querySelectorAll("nav a,.sub a"))a.hash=="#"+v||area&&a.dataset.area==area?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current");
+  document.querySelector(".sub:not([hidden]) [aria-current]")?.scrollIntoView({block:"nearest",inline:"center"});
 }
 /* conta da calculadora: guarda até a aba de Manifestações abrir */
 let conta=null;const entrega=()=>{const q=quadros.manifestacoes;if(conta&&q?.dataset.ok){q.contentWindow.postMessage({portal:"debito",valor:conta},"*");conta=null}};
@@ -220,7 +233,7 @@ const DAPESSOA=["documentos","atendimento","defesa","orientacoes","andamento","m
 let usou=false;try{usou=sessionStorage.getItem("usou")=="1"}catch(x){}
 const marca=s=>{usou=s;try{s?sessionStorage.setItem("usou","1"):sessionStorage.removeItem("usou")}catch(x){}resta(location.hash.slice(1))};
 function resta(v){$("outra").hidden=!usou||v=="cadastro"||!$("t-inicio").hidden;$("resto").hidden=!usou}
-function vigia(q,v){if(!DAPESSOA.includes(v))return;try{const d=q.contentDocument,s=()=>usou||marca(true);d.addEventListener("input",s,true);d.addEventListener("click",e=>{if(e.target.closest("[aria-pressed]"))s()},true)}catch(x){marca(true)}}
+function vigia(q,v){if(!DAPESSOA.includes(v))return;try{const d=q.contentDocument,s=()=>usou||marca(true);d.addEventListener("input",e=>{if(e.target.id!="filtro")s()},true);d.addEventListener("click",e=>{if(e.target.closest("[aria-pressed]"))s()},true)}catch(x){marca(true)}}
 function limpaTudo(){for(const k of DAPESSOA){quadros[k]?.remove();delete quadros[k];delete pend[k]}conta=null;try{GUARDA.forEach(k=>sessionStorage.removeItem(k))}catch(x){}
   marca(false);location.hash=="#inicio"?mostra():location.hash="inicio"}
 $("outra").onclick=$("outra2").onclick=()=>$("troca").showModal();
@@ -277,16 +290,32 @@ $("busca").addEventListener("input",lista);
 
 /* ---------- busca da página inicial: ferramentas e modelos ---------- */
 const fecha=()=>{$("acha").hidden=true};
-function acha(){
-  const t=busca($("ir").value),c=$("acha");if(!t.length)return fecha();
+function resultados(txt){
+  const t=busca(txt);
   const linha=(a,d)=>{const s=document.createElement("small");s.textContent=d;a.append(s);return a};
-  const fs=acham(t,["atendimento",...Object.keys(FERRAMENTAS).filter(k=>k!="atendimento")].map(k=>({k,f:FERRAMENTAS[k],p:FERRAMENTAS[k].p}))).slice(0,3).map(({k,f})=>{const a=document.createElement("a");a.href="#"+k;a.textContent=f[1];if(k=="contatos")a.onclick=()=>{pend.contatos=$("ir").value.trim();passa("contatos")};return linha(a,"Abrir")});
+  const fs=acham(t,["atendimento",...Object.keys(FERRAMENTAS).filter(k=>k!="atendimento")].map(k=>({k,f:FERRAMENTAS[k],p:FERRAMENTAS[k].p}))).slice(0,3).map(({k,f})=>{const a=document.createElement("a");a.href="#"+k;a.textContent=f[1];if(k=="contatos")a.onclick=()=>{pend.contatos=txt.trim();passa("contatos")};return linha(a,"Abrir")});
   const ms=filtra(t),L=[...fs,...ms.slice(0,5).map(m=>linha(link(m),"Baixar"))];
-  if(ms.length>5){const a=document.createElement("a");a.href="#modelos";a.textContent="Ver os "+ms.length+" modelos";a.onclick=()=>{$("busca").value=$("ir").value;lista()};L.push(a)}
-  if(!L.length){const p=document.createElement("p");p.textContent="Nenhuma ferramenta ou modelo com esse assunto. Tente outra palavra.";L.push(p)}
-  const j=document.createElement("a");j.href="#jurisprudencia";j.textContent="Pesquisar na jurisprudência";j.onclick=()=>{termo=$("ir").value.trim();leva()};L.push(j);
-  c.replaceChildren(...L);c.scrollTop=0;c.hidden=false;
+  if(ms.length>5){const a=document.createElement("a");a.href="#modelos";a.textContent="Ver os "+ms.length+" modelos";a.onclick=()=>{$("busca").value=txt;lista()};L.push(a)}
+  const pes=window.BUSCA_EXTRA?.(txt.trim())||[];
+  if(!L.length&&!pes.length){const p=document.createElement("p");p.textContent="Nenhuma ferramenta ou modelo com esse assunto. Tente outra palavra.";L.push(p)}
+  const j=document.createElement("a");j.href="#jurisprudencia";j.textContent="Pesquisar na jurisprudência";j.onclick=()=>{termo=txt.trim();leva()};L.push(j);
+  /* no site com login, quem abre o Cadastro acha pessoas aqui também */
+  return[...pes.map(x=>{const a=document.createElement("a");a.href="#cadastro";a.textContent=x.nome;a.onclick=x.abre;return linha(a,x.info)}),...L];
 }
+function acha(){const v=$("ir").value,c=$("acha");if(!busca(v).length)return fecha();c.replaceChildren(...resultados(v));c.scrollTop=0;c.hidden=false}
+/* a mesma busca em qualquer tela. Vazia, mostra todas as telas */
+function acha2(){const v=$("ir2").value,c=$("acha2");
+  c.replaceChildren(...(busca(v).length?resultados(v):[...document.querySelectorAll("nav a:not([data-area]),.sub a:not([hidden])")].map(x=>{const a=document.createElement("a");a.href=x.hash;a.textContent=FERRAMENTAS[x.hash.slice(1)]?.[1]||x.textContent;return a})));c.scrollTop=0}
+const abreBusca=()=>{if($("cmd").open||raiz.classList.contains("fechado")||$("troca").open)return;menu(false);$("ir2").value="";acha2();$("cmd").showModal();$("ir2").focus()};
+const ATALHO=e=>{if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&!e.altKey&&e.key.toLowerCase()=="k"){e.preventDefault();$("cmd").open?$("cmd").close():abreBusca()}};window.ATALHO=ATALHO;addEventListener("keydown",ATALHO);
+$("buscar").onclick=abreBusca;$("ir2").addEventListener("input",acha2);if(/Mac|iPhone|iPad/.test(navigator.platform))document.querySelector("#buscar kbd").textContent="⌘ K";
+$("cmd").addEventListener("click",e=>{if(e.target==$("cmd")||e.target.closest("a"))$("cmd").close()});
+$("cmd").addEventListener("keydown",e=>{const l=[$("ir2"),...$("acha2").querySelectorAll("a")],i=l.indexOf(document.activeElement);
+  if(e.key=="Escape"){e.preventDefault();$("cmd").close();return}
+  if(e.key=="Enter"&&i==0&&l[1]&&$("ir2").value.trim()){e.preventDefault();l[1].click()}
+  if(e.key=="ArrowDown"||e.key=="ArrowUp"){e.preventDefault();l[Math.max(0,Math.min(l.length-1,i+(e.key=="ArrowDown"?1:-1)))].focus()}});
+/* usada pelo campo que filtra as ações (filtro.js) */
+window.COMBINA=(q,t)=>{const b=busca(q);return!b.length||nota(b,palavras(t)).every(Boolean)};
 $("ir").addEventListener("input",acha);$("ir").addEventListener("focus",acha);
 document.querySelector(".procura").addEventListener("keydown",e=>{
   const l=[$("ir"),...$("acha").querySelectorAll("a")],i=l.indexOf(document.activeElement);
