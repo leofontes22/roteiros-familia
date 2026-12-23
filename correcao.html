@@ -705,13 +705,13 @@ function conferir(peca,{acs=[],salario=0,hoje=new Date()}={}){
  if(P.length&&!/DEFENSORA?(\(A\))? P[ÚU]BLIC/i.test(P.slice(-12).map(p=>p.t).join("\n")))add("fecho","ver","Não achei a assinatura do(a) Defensor(a) no fim da peça.");
  return R}
 /* tipo da peça pelo título */
-function tipoDe(peca){const t=semAc(peca.pars.slice(0,16).map(p=>p.t).join("\n")).toUpperCase(),n=(t.match(/^\s*(ACAO|CUMPRIMENTO|ALVARA|PEDIDO|EXECUCAO|DIVORCIO|INTERDICAO).*$/m)||[""])[0],r=[],s=(i,re)=>re.test(n)&&r.push(i);
+function tipoDe(peca){const t=semAc(peca.pars.slice(0,16).map(p=>p.t).join("\n")).toUpperCase(),n=(t.match(/^\s*(ACAO|CUMPRIMENTO|ALVARA|PEDIDO|EXECUCAO|DIVORCIO|INTERDICAO|TUTELA CAUTELAR ANTECEDENTE).*$/m)||[""])[0],r=[],s=(i,re)=>re.test(n)&&r.push(i);
  if(/CONTESTACAO/.test(t)&&/IMPUGNA|REPLICA/.test(t)||/EMENDA/.test(t))return["imp"];if(/CONTESTACAO/.test(t))return["def"];
  if(!n)return/PROCESSO/.test(t)?["man"]:[];
  if(/^\s*(?:(?:ACAO|PEDIDO) DE )?(?:CUMPRIMENTO|EXECUCAO)/.test(n))return/ALIMENT/.test(n)?["exe"]:[];if(/ALVARA/.test(n))return["alv"];
  s("sub",/SUBSTITUICAO DE CURADOR/);if(!r.length)s("cur",/CURATELA|INTERDICAO/);s("exo",/EXONERACAO/);s("rev",/REVISIONAL|REVISAO/);s("gra",/GRAVIDICOS/);s("ofe",/OFERTA/);s("avo",/AVOENGOS/);
  if(!r.length)s(/MAIOR (DE IDADE|E CAPAZ)|ESTUDANTE|UNIVERSITARI/.test(t)&&!/MENOR|IMPUBERE/.test(t)?"alm":"ali",/ALIMENTOS/);s("div",/DIVORCIO/);s("ue",/UNIAO ESTAVEL/);s("gua",/GUARDA|CONVIVENCIA|VISITA/);s("soc",/SOCIOAFETIV/);if(r.includes("soc"))return[...new Set(r)];s("pad",/NEGATORIA|DESCONSTITUICAO/);if(/POST MORTEM/.test(n))s("ppm",/PATERNIDADE/);else if(!r.includes("pad"))s("pat",/PATERNIDADE/);
- s("gen",/GENERO/);s("obi",/OBITO/);if(!r.some(x=>["pat","pad","ppm","gen","obi"].includes(x)))s("err",/RETIFICACAO/);s("tar",/REGISTRO TARDIO DE NASC/);return[...new Set(r)]}
+ s("gen",/GENERO/);s("obi",/OBITO/);if(!r.some(x=>["pat","pad","ppm","gen","obi"].includes(x)))s("err",/RETIFICACAO/);s("tar",/REGISTRO TARDIO DE NASC/);s("int",/INTERNACAO/);if(!r.length)s("sep",/SEPARACAO DE CORPOS|AFASTAMENTO DO LAR/);return[...new Set(r)]}
 
 /* CORREÇÃO DENTRO DO WORD: aplica as mudanças no texto lido por lerPeca() e devolve o mesmo .docx, com timbrado e formatação.
  editor(peca) -> {vista(), aplica(op), desfaz(i), ops, baixa(marcada)}
@@ -792,7 +792,7 @@ const TD=()=>true,INI=inicial,PR=a=>PROC.includes(a),em=(...l)=>a=>l.includes(a)
 const MENOR=em("ali","avo","ofe","rev","gua","gut","pat","ppm","pad","soc","tut","ado","aba","exe","tar");
 const SECOES=[
 ["Partes e endereçamento",[
-["juizo","Vara e comarca","Alimentos: comarca onde mora quem recebe a pensão. Assunto de criança: onde mora quem tem a guarda. Curatela: onde mora a pessoa a ser curatelada.","Corrigir a vara ou a comarca no endereçamento.",INI],
+["juizo","Vara e comarca","Alimentos: comarca onde mora quem recebe a pensão. Assunto de criança: onde mora quem tem a guarda. Curatela: onde mora a pessoa a ser curatelada. Internação contra o Estado: Núcleo de Justiça 4.0 – Saúde Pública Estadual.","Corrigir a vara ou a comarca no endereçamento.",INI],
 ["nproc","Número do processo e vara iguais aos do PJe","Copie e cole do PJe, sem digitar.","Corrigir o número do processo ou a vara.",a=>PR(a)||a=="exe"],
 ["prazo","Dentro do prazo","Confira no PJe a data da intimação e o prazo que o sistema mostra. Se a Defensoria entrou com o prazo já correndo, veja se a habilitação foi protocolada antes do fim do prazo simples: sem isso, o dobro pode ser negado.","Conferir o prazo no PJe antes de protocolar.",PR],
 ["partes","Nomes iguais aos dos documentos","Compare com a certidão e o RG. Não pode sobrar nome de outro caso.","Corrigir o nome das partes conforme os documentos.",TD],
