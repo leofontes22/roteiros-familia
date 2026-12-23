@@ -2328,6 +2328,7 @@ function paraOrientar(){const p=S.a.includes("exe")||S.a.includes("rev")&&!tem("
  return{acs:codDocs(),p:S.a.some(i=>["exe","rev"].includes(i))?p:null,etapa:DOC?.falta().length?"doc":"pet",exe:x,disc:vitima()&&!tem("vsp","Sim")||maltrato()&&!tem(vitima()?"vsp":"psp","Sim")||null,data:S.doc?.data||"",hora:S.doc?.hora||""}}
 addEventListener("message",e=>{const m=e.data;if(e.source!==parent||parent===window||m?.portal!="recebe"||!m.valor)return;const v=m.valor,d=docLimpo(v),CAS={alm:["ali","qa","Filho(a) maior de idade"],alx:["ali","qa","Ex-cônjuge ou ex-companheiro(a)"],gut:["gua","qa","Avó, avô ou outro cuidador"],exo:["rev","vp","Encerrar"],sub:["cur"],err:["nom","nq","Erro no registro"],gen:["nom","nm","Identidade de gênero"],pad:["pat","pg","Consta outro homem"],sep:["div"]};
  const l=[];(Array.isArray(v.acs)?v.acs:[]).forEach(i=>{const c=CAS[i];if(c){l.push(c[0]);if(c[1]&&!(S.r[c[1]]||[]).length)S.r[c[1]]=[c[2]]}else if(A.some(a=>a.id==i))l.push(i)});
+ if(l.join()=="con"){if(S.a.length&&S.a.join()!="con")return toast("Há um atendimento aberto. Para começar outro, use Próxima pessoa, no alto.",0,9000);S.a=["con"];all();return $("form").scrollIntoView({block:"start"})}
  S.a=[...new Set([...S.a,...l])];const o=S.doc||{};S.doc={...o,...d,st:{...o.st,...d.st},ex:[...(o.ex||[]),...d.ex.filter(x=>!(o.ex||[]).some(y=>y.n==x.n))],data:d.data||o.data||"",hora:d.hora||o.hora||"",obs:d.obs||o.obs||""};all();toast("Ações e documentos recebidos",0,4500)});
 
 /* chamado a cada mudança */

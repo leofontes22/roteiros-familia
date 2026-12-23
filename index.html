@@ -25,8 +25,8 @@ nav a::after{content:"";position:absolute;left:10px;right:10px;bottom:-1px;heigh
 nav a:hover,nav a[aria-current]{color:var(--ink)}nav a[aria-current]::after,nav a:hover::after{transform:none}
 nav .pessoal{margin-left:auto}
 #menu{display:none}
-@media(max-width:1719px){.topo{gap:16px}nav a{padding:0 6px;font-size:13.5px}nav a::after{left:6px;right:6px}}
-@media(max-width:1199px){
+@media(min-width:1500px){.topo{gap:16px}nav a{padding:0 6px;font-size:13.5px}nav a::after{left:6px;right:6px}}
+@media(max-width:1329px){
  .topo{justify-content:space-between}
  #menu{display:flex;align-items:center;gap:10px;font:inherit;font-weight:600;font-size:15px;color:inherit;background:none;border:0;min-height:48px;padding:0 4px;cursor:pointer}
  #menu i{width:22px;height:9px;border:solid currentColor;border-width:2px 0;transition:height .2s}.menu #menu i{height:2px;border-bottom-width:0}
@@ -35,6 +35,15 @@ nav .pessoal{margin-left:auto}
  nav a{font-size:clamp(22px,3.6vh,30px);letter-spacing:-.025em;padding:0;min-height:50px;border-bottom:1px solid var(--line)}
  nav a::after{left:0;right:0}nav .pessoal{margin:22px 0 0}
 }
+
+/* limpar tudo entre uma pessoa e outra */
+#outra,#resto button,#troca button{font:inherit;font-weight:600;border-radius:12px;cursor:pointer}
+#outra{flex:none;font-size:14px;min-height:42px;padding:0 16px;color:#fff;background:#28753f;border:0}#outra[hidden]{display:none}
+@media(max-width:560px){#outra{display:none}}  /* no celular, o botão fica só no Início */
+#resto{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:0 0 18px;padding:12px 16px;border-radius:12px;background:light-dark(#fff4dc,#3a2f14);color:light-dark(#6b4700,#ffdf9e)}#resto[hidden]{display:none}
+#resto button{min-height:44px;padding:0 16px;background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+#troca{max-width:min(470px,calc(100vw - 36px));padding:26px;border:1px solid var(--line);border-radius:16px;background:var(--bg);color:var(--ink)}#troca::backdrop{background:#0b1b2f88}
+#troca div{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}#troca button{min-height:48px;padding:0 20px;background:var(--bg);color:var(--ink);border:1px solid var(--line)}#troca .sim{background:#28753f;color:#fff;border-color:#28753f}
 
 .falta{flex:none;padding:14px max(18px,2.4vw);background:light-dark(#fcebe9,#3a1a18);color:light-dark(#8e1c15,#ffb4ab)}
 
@@ -62,7 +71,7 @@ h1,h2,p{margin:0 0 10px}p{max-width:66ch}h2{font-size:22px;line-height:1.25}.mut
 #acha a:hover,#acha a:focus{background:var(--soft)}#acha a:focus-visible{outline-offset:-3px}#acha small{flex:none;color:var(--mut);font-size:14px;font-weight:400}#acha p{padding:10px 12px;margin:0}
 
 /* a faixa do timbrado aberta em quatro portas */
-.portas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.portas{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
 .portas a{display:flex;flex-direction:column;gap:8px;min-height:212px;padding:26px max(18px,1.7vw) 22px;color:#fff;background:var(--c);text-decoration:none;position:relative}
 .portas a:first-child{padding-left:var(--lado)}
 .portas b{font-weight:500;font-size:clamp(22px,2vw,28px);line-height:1.14;letter-spacing:-.025em;text-wrap:balance}
@@ -98,31 +107,36 @@ input{font:inherit;color:inherit;width:100%;max-width:560px;min-height:48px;padd
 .lista a::after{content:"Baixar";flex:none;color:var(--ta);font-weight:600;font-size:15px}.lista a:hover{color:var(--tv)}.lista a:hover::after{text-decoration:underline;text-underline-offset:4px}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);z-index:9;max-width:92vw;width:max-content}
 
-@media(max-width:960px){.portas{grid-template-columns:repeat(2,minmax(0,1fr))}.portas a{min-height:190px}.portas a:nth-child(odd){padding-left:var(--lado)}.estante{grid-template-columns:minmax(0,1fr)}#indice{display:none}}
+@media(max-width:1199px){.portas{grid-template-columns:repeat(2,minmax(0,1fr))}.portas a:last-child{grid-column:1/-1}}
+@media(max-width:960px){.portas a{min-height:190px}.portas a:nth-child(odd){padding-left:var(--lado)}.estante{grid-template-columns:minmax(0,1fr)}#indice{display:none}}
 @media(max-width:760px){
  .abre .wrap{min-height:0;padding-top:calc(min(100vw - 60px,330px)*.717 + 40px);padding-bottom:30px}.abre .dentro{max-width:none}.abre h1{margin-bottom:22px}
  .caminho li{grid-template-columns:30px minmax(0,1fr)}.caminho .n{padding-top:24px}.caminho h3{padding:16px 0 0}.passo{grid-column:2}.passo>*{min-height:72px;padding:14px 0}
  .nota{grid-template-columns:minmax(0,1fr)}
 }
+@media(max-width:760px) and (max-height:560px){.abre canvas{display:none}.abre .wrap{padding-top:24px}}
 @media(max-width:560px){.portas{grid-template-columns:minmax(0,1fr)}.portas a{min-height:0;padding:20px 60px 20px 18px}.portas .seta{position:absolute;right:18px;top:50%;margin:-14px 0 0}}
 @media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important}}
 </style><link rel="stylesheet" href="tema.css"></head><body>
 <svg hidden><symbol id="s" viewBox="0 0 24 24"><path d="M4 12h16M13.5 5.5 20 12l-6.5 6.5"/></symbol></svg>
 <header class="topo"><a class="marca" href="#inicio">Núcleo da Família</a>
 <button id="menu" type="button" aria-expanded="false" aria-controls="nav"><span>Menu</span><i></i></button>
-<nav id="nav" aria-label="Ferramentas"><a href="#inicio">Início</a><a href="#documentos">Documentos</a><a href="#atendimento">Atendimento</a><a href="#defesa">Defesa</a><a href="#orientacoes">Orientações</a><a href="#andamento">Andamento</a><a href="#contatos">Contatos</a><a href="#modelos">Modelos</a><a href="#jurisprudencia">Jurisprudência</a><a href="#manifestacoes">Manifestações</a><a href="#calculadora">Cálculo</a><a href="#correcao">Correção</a></nav></header>
+<nav id="nav" aria-label="Ferramentas"><a href="#inicio">Início</a><a href="#documentos">Documentos</a><a href="#atendimento">Atendimento</a><a href="#defesa">Defesa</a><a href="#orientacoes">Orientações</a><a href="#andamento">Andamento</a><a href="#contatos">Contatos</a><a href="#modelos">Modelos</a><a href="#jurisprudencia">Jurisprudência</a><a href="#manifestacoes">Manifestações</a><a href="#calculadora">Cálculo</a><a href="#correcao">Correção</a></nav><button id="outra" type="button" hidden>Próxima pessoa</button></header>
+<dialog id="troca" aria-labelledby="trocat"><form method="dialog"><h2 id="trocat">Atender a próxima pessoa?</h2><p>Isto apaga o que foi preenchido em todas as ferramentas. Antes, confira se você já copiou o texto para o SOLAR e baixou a peça.</p><div><button class="sim" value="sim">Apagar e começar</button><button value="">Voltar</button></div></form></dialog>
 <noscript>Ative o JavaScript para usar o site.</noscript>
 <div class="falta" id="falta" role="alert" hidden><b>O site está incompleto.</b> Extraia o zip inteiro e abra o ABRIR AQUI de dentro da pasta extraída, ao lado da pasta “arquivos”.</div>
 <div id="palco">
 <div class="tela" id="t-inicio">
 <div class="abre"><canvas id="figura" aria-hidden="true"></canvas><div class="wrap"><div class="dentro">
+<div id="resto" hidden><span>As ferramentas ainda têm os dados do último atendimento.</span><button type="button" id="outra2">Próxima pessoa</button></div>
 <h1>O que a pessoa atendida <em>precisa</em>?</h1>
 <div class="procura" role="search"><input id="ir" type="search" aria-label="Buscar ferramenta ou modelo" placeholder="Busque: divórcio, prazo, DNA" autocomplete="off"><div id="acha" hidden></div></div>
 </div></div></div>
 <div class="portas">
 <a href="#atendimento" style="--c:#2f497c"><b>Entrar com uma ação</b><span>Perguntas por tipo de ação. Gera o texto para o SOLAR e a petição inicial.</span><svg class="seta"><use href="#s"/></svg></a>
+<a href="#atendimento" id="rapida" style="--c:#1f5596"><b>Responder uma consulta</b><span>Dúvida ou andamento, em 5 perguntas. Gera o texto para o SOLAR.</span><svg class="seta"><use href="#s"/></svg></a>
 <a href="#defesa" style="--c:#0860a8"><b>Se defender de uma ação</b><span>Calcula o prazo, passa pelas alegações e gera a contestação.</span><svg class="seta"><use href="#s"/></svg></a>
-<a href="#manifestacoes" style="--c:#13756e"><b>Dar andamento a um processo</b><span>Endereço, débito, quitação, DNA, desistência. Baixa a peça em Word.</span><svg class="seta"><use href="#s"/></svg></a>
+<a href="#manifestacoes" style="--c:#13756e"><b>Fazer uma manifestação</b><span>Endereço, débito, quitação, DNA, desistência. Baixa a peça em Word.</span><svg class="seta"><use href="#s"/></svg></a>
 <a href="#modelos" style="--c:#28753f"><b>Usar um modelo em Word</b><span><span id="qt"></span> arquivos: iniciais, contestações, manifestações e listas.</span><svg class="seta"><use href="#s"/></svg></a>
 </div>
 <div class="wrap caminho">
@@ -155,7 +169,7 @@ const MODELOS=window.TEM_MODELOS||[],$=i=>document.getElementById(i),raiz=docume
 /* Para trocar ou incluir uma ferramenta: nome da aba (#...), arquivo, título e palavras que a busca reconhece */
 const FERRAMENTAS={
 documentos:["documentos.html?v=fda72f03","Documentos por ação","espera fila ficha fichas chegada folha perguntas formulario triagem recepcao problema lista documento falta faltando certidao cadastro rg cpf identidade comprovante residencia renda hipossuficiencia declaracao luz agua segunda via tutela adocao internacao alimentos guarda divorcio uniao estavel paternidade curatela alvara registro nome"],
-atendimento:["atendimento.html?v=ed89865b","Roteiro de atendimento","inicial peticao acao caso novo consulta orientacao rapida duvida registro entrevista autismo deficiencia bpc violencia solar perguntas continuar retorno codigo observacao gastos alimentos pensao gravidicos avos guarda convivencia visitas divorcio uniao estavel paternidade filiacao socioafetiva curatela interdicao decisao apoiada alvara registro nome abandono afetivo"],
+atendimento:["atendimento.html?v=0d73ea56","Roteiro de atendimento","inicial peticao acao caso novo consulta orientacao rapida duvida registro entrevista autismo deficiencia bpc violencia solar perguntas continuar retorno codigo observacao gastos alimentos pensao gravidicos avos guarda convivencia visitas divorcio uniao estavel paternidade filiacao socioafetiva curatela interdicao decisao apoiada alvara registro nome abandono afetivo"],
 defesa:["defesa.html?v=d69f7dd3","Roteiro de defesa","contestacao defender prazo citacao citado intimacao intimado mandado oficial justica reu audiencia processado resposta"],
 andamento:["andamento.html?v=71e124c6","Andamento do processo","pje movimentacao consulta significa significado explicar processo juiz conclusos despacho decisao liminar sentenca procedente arquivado transito julgado parado suspenso mandado edital recurso folha assistido"],
 contatos:["contatos.html?v=b32d2889","Contatos da Defensoria","contato telefone endereco onde fica local horario lugar nucleo encaminhar whatsapp email mapa bairro municipio mangabeira saude mulher consumidor idoso crime plantao ouvidoria dpu inss feriado recesso alo patos campina grande sousa cajazeiras guarabira bayeux cabedelo conde rita sape"],
@@ -163,7 +177,7 @@ orientacoes:["orientacoes.html?v=eed396e5","Orientações para o assistido","fol
 manifestacoes:["manifestacoes.html?v=d3e931f7","Manifestações rápidas","andamento peticao intimacao mandado prisao preso desempregado mudou endereco telefone testemunha audiencia debito quitacao parcelamento dna desistencia habilitacao dados bancarios laudo desconto folha"],
 calculadora:["calculadora.html?v=7bbeb669","Calculadora do débito de alimentos","calculo calcular conta quanto deve divida valor debito planilha 13 pensao alimentos atraso juros correcao selic ipca execucao prisao penhora"],
 jurisprudencia:["jurisprudencia.html?v=7c537011","Pesquisa de jurisprudência","julgado precedente citacao stj tjpb stf tribunal sumula tese ementa acordao"],
-correcao:["correcao.html?v=5f90624c","Correção de peças","corrigir revisar conferir peca protocolo pje"]};
+correcao:["correcao.html?v=9e0de299","Correção de peças","corrigir revisar conferir peca protocolo pje"]};
 const quadros={};
 
 /* ---------- abas ---------- */
@@ -178,8 +192,9 @@ function mostra(){
   $("t-inicio").hidden=v!="inicio";$("t-modelos").hidden=v!="modelos";
   if(FERRAMENTAS[v]&&!quadros[v]){
     const q=document.createElement("iframe");q.src=BASE+FERRAMENTAS[v][0];q.title=FERRAMENTAS[v][1];q.allow="clipboard-write";
-    q.onload=()=>{tema(q);q.dataset.ok=1;if(v=="manifestacoes")entrega();if(v=="jurisprudencia")leva();passa(v)};quadros[v]=q;$("palco").append(q)}
+    q.onload=()=>{tema(q);vigia(q,v);q.dataset.ok=1;if(v=="manifestacoes")entrega();if(v=="jurisprudencia")leva();passa(v)};quadros[v]=q;$("palco").append(q)}
   for(const k in quadros)quadros[k].hidden=k!=v;
+  passa(v);resta(v);
   for(const a of document.querySelectorAll("nav a"))a.hash=="#"+v?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current");
 }
 /* conta da calculadora: guarda até a aba de Manifestações abrir */
@@ -188,7 +203,21 @@ let conta=null;const entrega=()=>{const q=quadros.manifestacoes;if(conta&&q?.dat
 let termo=null;const leva=()=>{const q=quadros.jurisprudencia;if(termo&&q?.dataset.ok){q.contentWindow.postMessage({portal:"pesquisa",valor:termo},"*");termo=null}};
 /* escolhas levadas de uma ferramenta a outra: ficam só na memória da aba, até a outra abrir */
 const pend={},passa=v=>{const q=quadros[v];if(pend[v]&&q?.dataset.ok){q.contentWindow.postMessage({portal:"recebe",valor:pend[v]},"*");delete pend[v]}};
+$("rapida").onclick=()=>{pend.atendimento={acs:["con"]};if(location.hash=="#atendimento")passa("atendimento")};
 addEventListener("hashchange",mostra);
+
+/* ---------- próxima pessoa ----------
+   Marca quando alguém preenche uma ferramenta; daí em diante oferece limpar tudo e avisa antes de fechar a página. */
+const DAPESSOA=["documentos","atendimento","defesa","orientacoes","andamento","manifestacoes","calculadora","correcao"],GUARDA=["roteiro-atendimento-v2","roteiro-defesa-v1","manifestacoes-rapidas-1","calc-debito-1","correcao-pecas"];
+let usou=false;try{usou=sessionStorage.getItem("usou")=="1"}catch(x){}
+const marca=s=>{usou=s;try{s?sessionStorage.setItem("usou","1"):sessionStorage.removeItem("usou")}catch(x){}resta(location.hash.slice(1))};
+function resta(v){$("outra").hidden=!usou||v=="cadastro"||!$("t-inicio").hidden;$("resto").hidden=!usou}
+function vigia(q,v){if(!DAPESSOA.includes(v))return;try{const d=q.contentDocument,s=()=>usou||marca(true);d.addEventListener("input",s,true);d.addEventListener("click",e=>{if(e.target.closest("[aria-pressed]"))s()},true)}catch(x){marca(true)}}
+function limpaTudo(){for(const k of DAPESSOA){quadros[k]?.remove();delete quadros[k];delete pend[k]}conta=null;try{GUARDA.forEach(k=>sessionStorage.removeItem(k))}catch(x){}
+  marca(false);location.hash=="#inicio"?mostra():location.hash="inicio"}
+$("outra").onclick=$("outra2").onclick=()=>$("troca").showModal();
+$("troca").addEventListener("close",()=>{if($("troca").returnValue=="sim")limpaTudo();$("troca").returnValue=""});
+addEventListener("beforeunload",e=>{if(usou){e.preventDefault();e.returnValue=""}});addEventListener("saindo",()=>marca(false));
 new MutationObserver(()=>Object.values(quadros).forEach(tema)).observe(raiz,{attributes:true,attributeFilter:["data-theme"]});
 
 /* ---------- baixar arquivos ---------- */

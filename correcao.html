@@ -888,7 +888,8 @@ const prontas=()=>R.filter(r=>r.g=="cor"&&pode(r)&&!r.s.duv);
 function corr(){$("corr").hidden=!ed;if(!ed)return;const n=prontas().length,c=R.filter(r=>r.g=="cor").length,k=ed.ops.length;
  $("todas").hidden=!n;$("todas").textContent=n==1?"Aplicar a correção pronta":`Aplicar as ${n} correções prontas`;$("bx").disabled=$("bm").disabled=!k;
  $("cs").textContent=!k?(n?"A tela já tem correções prontas. Aplique e confira cada uma.":"Aplique as correções da lista ou mude o texto na aba Peça."):c?`Ainda ${c==1?"há 1 trecho":"há "+c+" trechos"} para corrigir na peça.`:"Nenhum erro certo restou na leitura. Confira o texto antes do protocolo.";
- $("muda").innerHTML=ed.ops.map((o,i)=>`<li><span>${e(o.m)}</span><button data-des="${i}">Desfazer</button></li>`).join("")}
+ const curto=t=>t.length>60?t.slice(0,57)+"...":t,oque=o=>o.tp=="troca"&&o.de?o.para?`${curto(o.de)} virou ${curto(o.para)}`:`Apagado: ${curto(o.de)}`:o.m;
+ $("muda").innerHTML=ed.ops.map((o,i)=>`<li><span>${e(oque(o))}</span><button data-des="${i}">Desfazer</button></li>`).join("")}
 /* redesenha sem a tela pular do lugar */
 function aplicou(at){const a=at?.closest?.("[data-it]")?.dataset.it,y=a&&document.querySelector(`[data-it="${a}"]`).getBoundingClientRect().top;edit=null;tudo();pintaPeca();const n=a&&document.querySelector(`[data-it="${a}"]`);if(n){scrollBy(0,n.getBoundingClientRect().top-y);n.querySelector("button").focus({preventScroll:true})}}
 async function baixa(bytes,nome){const dado=new Blob([bytes],{type:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"});
