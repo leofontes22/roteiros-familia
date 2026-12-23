@@ -350,6 +350,56 @@ window.TEM_MODELOS=[
 "arquivo": "modelos/contestacao-por-negativa-geral-urgencia-sem-documentos.docx"
 },
 {
+"grupo": "Impugnações à contestação",
+"nome": "Impugnação à contestação - Alimentos",
+"arquivo": "modelos/impugnacao-a-contestacao-alimentos.docx"
+},
+{
+"grupo": "Impugnações à contestação",
+"nome": "Impugnação à contestação - Revisional (majoração por doença ou deficiência do filho)",
+"arquivo": "modelos/impugnacao-a-contestacao-revisional-majoracao-por-doenca-ou-deficiencia-do-filho.docx"
+},
+{
+"grupo": "Impugnações à contestação",
+"nome": "Impugnação à contestação - União estável após a morte",
+"arquivo": "modelos/impugnacao-a-contestacao-uniao-estavel-apos-a-morte.docx"
+},
+{
+"grupo": "Impugnações à contestação",
+"nome": "Impugnação à contestação - União estável com partilha",
+"arquivo": "modelos/impugnacao-a-contestacao-uniao-estavel-com-partilha.docx"
+},
+{
+"grupo": "Emendas à inicial",
+"nome": "Emenda à inicial - Cumprir determinação do juízo",
+"arquivo": "modelos/emenda-a-inicial-cumprir-determinacao-do-juizo.docx"
+},
+{
+"grupo": "Emendas à inicial",
+"nome": "Emenda à inicial - Incluir parte no processo",
+"arquivo": "modelos/emenda-a-inicial-incluir-parte-no-processo.docx"
+},
+{
+"grupo": "Apelações",
+"nome": "Apelação - Alimentos (réu pede nulidade ou redução)",
+"arquivo": "modelos/apelacao-alimentos-reu-pede-nulidade-ou-reducao.docx"
+},
+{
+"grupo": "Apelações",
+"nome": "Apelação - Filiação ou registro civil decidido pela revelia",
+"arquivo": "modelos/apelacao-filiacao-ou-registro-civil-decidido-pela-revelia.docx"
+},
+{
+"grupo": "Apelações",
+"nome": "Apelação - Revisional (majoração negada ou insuficiente)",
+"arquivo": "modelos/apelacao-revisional-majoracao-negada-ou-insuficiente.docx"
+},
+{
+"grupo": "Apelações",
+"nome": "Apelação - União estável não reconhecida",
+"arquivo": "modelos/apelacao-uniao-estavel-nao-reconhecida.docx"
+},
+{
 "grupo": "Manifestações",
 "nome": "Endereço da outra parte",
 "arquivo": "modelos/manifestacao-endereco-da-outra-parte.docx"
@@ -493,6 +543,71 @@ window.TEM_MODELOS=[
 "grupo": "Manifestações",
 "nome": "Habilitação da Defensoria",
 "arquivo": "modelos/manifestacao-habilitacao-da-defensoria.docx"
+},
+{
+"grupo": "Declarações e termos",
+"nome": "Autorização para empréstimo em nome de filho menor",
+"arquivo": "modelos/autorizacao-para-emprestimo-em-nome-de-filho-menor.docx"
+},
+{
+"grupo": "Declarações e termos",
+"nome": "Autorização para receber pensão retida no FGTS",
+"arquivo": "modelos/autorizacao-para-receber-pensao-retida-no-fgts.docx"
+},
+{
+"grupo": "Declarações e termos",
+"nome": "Autorização para venda de imóvel de pessoa curatelada",
+"arquivo": "modelos/autorizacao-para-venda-de-imovel-de-pessoa-curatelada.docx"
+},
+{
+"grupo": "Declarações e termos",
+"nome": "Declaração de comparecimento",
+"arquivo": "modelos/declaracao-de-comparecimento.docx"
+},
+{
+"grupo": "Declarações e termos",
+"nome": "Declaração de concordância com a ação",
+"arquivo": "modelos/declaracao-de-concordancia-com-a-acao.docx"
+},
+{
+"grupo": "Declarações e termos",
+"nome": "Declaração de concordância com a exoneração de alimentos",
+"arquivo": "modelos/declaracao-de-concordancia-com-a-exoneracao-de-alimentos.docx"
+},
+{
+"grupo": "Declarações e termos",
+"nome": "Declaração de hipossuficiência (para digitar)",
+"arquivo": "modelos/declaracao-de-hipossuficiencia-para-digitar.docx"
+},
+{
+"grupo": "Declarações e termos",
+"nome": "Declaração de hipossuficiência (para imprimir)",
+"arquivo": "modelos/declaracao-de-hipossuficiencia-para-imprimir.docx"
+},
+{
+"grupo": "Declarações e termos",
+"nome": "Termo de anuência para alvará de valores de pessoa falecida",
+"arquivo": "modelos/termo-de-anuencia-para-alvara-de-valores-de-pessoa-falecida.docx"
+},
+{
+"grupo": "Declarações e termos",
+"nome": "Termo de anuência para curatela",
+"arquivo": "modelos/termo-de-anuencia-para-curatela.docx"
+},
+{
+"grupo": "Declarações e termos",
+"nome": "Termo de anuência para guarda",
+"arquivo": "modelos/termo-de-anuencia-para-guarda.docx"
+},
+{
+"grupo": "Declarações e termos",
+"nome": "Termo de anuência para levantamento da curatela",
+"arquivo": "modelos/termo-de-anuencia-para-levantamento-da-curatela.docx"
+},
+{
+"grupo": "Declarações e termos",
+"nome": "Termo de desistência da ação",
+"arquivo": "modelos/termo-de-desistencia-da-acao.docx"
 },
 {
 "grupo": "Guias e listas de documentos",

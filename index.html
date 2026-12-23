@@ -161,7 +161,7 @@ input{font:inherit;color:inherit;width:100%;max-width:560px;min-height:48px;padd
 </div></div>
 </div>
 <script src="figura.js?v=3783af2e"></script>
-<script src="modelos.js?v=d094f6f9"></script>
+<script src="modelos.js?v=8b667f0b"></script>
 <script>
 {
 const BASE="";  // no zip, os arquivos ficam na pasta "arquivos/"
@@ -177,7 +177,7 @@ orientacoes:["orientacoes.html?v=eed396e5","Orientações para o assistido","fol
 manifestacoes:["manifestacoes.html?v=3e13e07c","Manifestações rápidas","andamento peticao intimacao mandado prisao preso desempregado mudou endereco telefone testemunha audiencia debito quitacao parcelamento dna desistencia habilitacao dados bancarios laudo desconto folha"],
 calculadora:["calculadora.html?v=7bbeb669","Calculadora do débito de alimentos","calculo calcular conta quanto deve divida valor debito planilha 13 pensao alimentos atraso juros correcao selic ipca execucao prisao penhora"],
 jurisprudencia:["jurisprudencia.html?v=7c537011","Pesquisa de jurisprudência","julgado precedente citacao stj tjpb stf tribunal sumula tese ementa acordao"],
-correcao:["correcao.html?v=3cc8cf63","Correção de peças","corrigir revisar conferir peca protocolo pje"]};
+correcao:["correcao.html?v=a1d635f4","Correção de peças","corrigir revisar conferir peca protocolo pje"]};
 const quadros={};
 
 /* ---------- abas ---------- */
@@ -237,7 +237,7 @@ addEventListener("message",e=>{
 const sem=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
 /* a busca entende as palavras do balcão: ignora "de", "minha", "quero"..., troca por sinônimos e aceita uma letra errada */
 const VAZIAS=new Set("a o as os um uma e ou de do da dos das em no na nos nas para pra por pelo pela com sem que se ao aos me meu minha meus minhas seu sua ele ela eu foi fui esta ta tem ter ver quero quer preciso precisa fazer faco como nao recebi recebeu entrar".split(" "));
-const SINONIMOS=[["pensao","alimentos","alimentar","alimenticia"],["visita","convivencia"],["interdicao","curatela","curador","interditar"],["separacao","divorcio","divorciar","separar"],["avo","avoengo","avoenga","neto"],["atrasada","atrasado","atraso","debito","divida","devendo","execucao","cumprimento"],["paternidade","dna","filiacao"],["obito","falecido","falecida","falecimento","morte","morreu"],["casa","imovel","bens","partilha"],["reduzir","reducao","diminuir","revisional"],["desempregado","desemprego","justificativa","revisional"],["aumentar","aumento","majoracao","revisional"],["exoneracao","exonerar","parar","maior"],["socioafetiva","socioafetivo","padrasto","madrasta"],["nome","prenome","sobrenome"],["gravida","gravidez","gestante","gravidicos"],["citado","citacao","intimado","intimacao"],["prisao","preso","prender"],["marido","esposa","conjuge","divorcio"],["companheiro","companheira","uniao"],["conta","bancarios"],["emprego","empresa","folha"],["acordo","parcelamento","proposta"]];
+const SINONIMOS=[["pensao","alimentos","alimentar","alimenticia"],["visita","convivencia"],["interdicao","curatela","curador","interditar"],["separacao","divorcio","divorciar","separar"],["avo","avoengo","avoenga","neto"],["atrasada","atrasado","atraso","debito","divida","devendo","execucao","cumprimento"],["paternidade","dna","filiacao"],["obito","falecido","falecida","falecimento","morte","morreu"],["casa","imovel","bens","partilha"],["reduzir","reducao","diminuir","revisional"],["desempregado","desemprego","justificativa","revisional"],["aumentar","aumento","majoracao","revisional"],["exoneracao","exonerar","parar","maior"],["socioafetiva","socioafetivo","padrasto","madrasta"],["nome","prenome","sobrenome"],["gravida","gravidez","gestante","gravidicos"],["citado","citacao","intimado","intimacao"],["prisao","preso","prender"],["marido","esposa","conjuge","divorcio"],["companheiro","companheira","uniao"],["conta","bancarios"],["emprego","empresa","folha"],["acordo","parcelamento","proposta"],["impugnacao","replica"],["apelacao","recurso","recorrer"],["emenda","emendar","aditar","aditamento","despacho"],["hipossuficiencia","pobreza","gratuidade"],["comparecimento","atestado"],["anuencia","concordancia","concorda","autorizacao"],["desistencia","desistir"]];
 const base=p=>p.length>3?p.replace(/(oes|aes)$/,"ao").replace(/s$/,""):p;
 const GRUPO=new Map();SINONIMOS.forEach(g=>g.forEach(p=>GRUPO.set(base(p),[...(GRUPO.get(base(p))||[]),...g.map(base)])));
 const palavras=s=>sem(s).split(/[^a-z0-9]+/).filter(Boolean).map(base);
@@ -254,7 +254,7 @@ const nota=(t,ps)=>t.map(a=>ps.some(p=>p.startsWith(a[0]))?2:a.slice(1).some(x=>
 /* primeiro o que traz todas as palavras; se nada traz todas, o que traz mais delas */
 function acham(t,l){const r=l.map(x=>{const n=nota(t,x.p);return{x,q:n.filter(Boolean).length,s:n.reduce((a,b)=>a+b,0)}}),m=Math.max(0,...r.map(y=>y.q));return m?r.filter(y=>y.q==m).sort((a,b)=>b.s-a.s).map(y=>y.x):[]}
 const filtra=t=>t.length?acham(t,MODELOS):MODELOS;
-const link=m=>{const a=document.createElement("a");a.href=BASE+m.arquivo+"?v=d094f6f9";a.download=m.nome+".docx";a.textContent=m.nome;return a};
+const link=m=>{const a=document.createElement("a");a.href=BASE+m.arquivo+"?v=8b667f0b";a.download=m.nome+".docx";a.textContent=m.nome;return a};
 $("qt").textContent=MODELOS.length;
 function lista(){
   const t=busca($("busca").value),ac=filtra(t),gs=[...[...new Set(ac.map(m=>m.grupo))].map(g=>[g,ac.filter(m=>m.grupo==g)])];
