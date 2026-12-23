@@ -967,7 +967,10 @@ const start=d=>{if(ok(d))S=d;else try{const x=JSON.parse(sessionStorage.getItem(
 const traz=c=>{if(!c||c.v!=1||!Array.isArray(c.cab)||!Array.isArray(c.grupos)||!Array.isArray(c.grupos[0]?.r))return;undo=JSON.parse(JSON.stringify(S));const f=S.f;S.cal=c;if(!S.m.includes("deb"))S.m=[...S.m,"deb"];
  Object.assign(f,{dcal:"cal",rito:c.rito,dtit:c.fixado});if(c.aju)f.daj=c.aju;if(c.multa||c.hon)f.den="b";if(!f.papel)f.papel="exe";for(const[k,v]of[["proc",c.proc],["vara",c.vara],["nome",c.cre],["onome",c.dev]])if(!limpa(f[k])&&v)f[k]=v;
  form();$("form").scrollIntoView({block:"start"});toast("Conta trazida da Calculadora. Complete os campos em branco.",1)};
-addEventListener("message",e=>{if(parent!==window&&e.source===parent&&e.data?.portal=="debito")traz(e.data.valor)});
+/* assunto e processo trazidos da Defesa, na execução */
+const trazDefesa=c=>{const m=(Array.isArray(c?.m)?c.m:[]).filter(k=>typeof k=="string"&&Object.hasOwn(ASSUNTOS,k));if(!m.length)return;undo=JSON.parse(JSON.stringify(S));S.m=[...new Set([...S.m,...m])];const f=S.f;if(!f.papel)f.papel="dev";
+ for(const k of["proc","vara","nome"])if(!limpa(f[k])&&typeof c[k]=="string"&&c[k])f[k]=c[k];form();$("form").scrollIntoView({block:"start"});toast("Dados trazidos da Defesa. Complete os campos em branco.",1)};
+addEventListener("message",e=>{if(parent===window||e.source!==parent)return;if(e.data?.portal=="debito")traz(e.data.valor);if(e.data?.portal=="recebe")trazDefesa(e.data.valor)});
 const hot=window.portal?.hot;hot?.snapshot?.(()=>S);if(hot?.ready)hot.ready(start);else start(hot?.data);
 }
 </script></body></html>
