@@ -25,6 +25,7 @@ nav a::after{content:"";position:absolute;left:10px;right:10px;bottom:-1px;heigh
 nav a:hover,nav a[aria-current]{color:var(--ink)}nav a[aria-current]::after,nav a:hover::after{transform:none}
 nav .pessoal{margin-left:auto}
 #menu{display:none}
+@media(max-width:1599px){.topo{gap:16px}nav a{padding:0 6px;font-size:13.5px}nav a::after{left:6px;right:6px}}
 @media(max-width:1199px){
  .topo{justify-content:space-between}
  #menu{display:flex;align-items:center;gap:10px;font:inherit;font-weight:600;font-size:15px;color:inherit;background:none;border:0;min-height:48px;padding:0 4px;cursor:pointer}
@@ -109,7 +110,7 @@ input{font:inherit;color:inherit;width:100%;max-width:560px;min-height:48px;padd
 <svg hidden><symbol id="s" viewBox="0 0 24 24"><path d="M4 12h16M13.5 5.5 20 12l-6.5 6.5"/></symbol></svg>
 <header class="topo"><a class="marca" href="#inicio">Núcleo da Família</a>
 <button id="menu" type="button" aria-expanded="false" aria-controls="nav"><span>Menu</span><i></i></button>
-<nav id="nav" aria-label="Ferramentas"><a href="#inicio">Início</a><a href="#documentos">Documentos</a><a href="#atendimento">Atendimento</a><a href="#defesa">Defesa</a><a href="#orientacoes">Orientações</a><a href="#modelos">Modelos</a><a href="#jurisprudencia">Jurisprudência</a><a href="#manifestacoes">Manifestações</a><a href="#calculadora">Cálculo</a><a href="#correcao">Correção</a></nav></header>
+<nav id="nav" aria-label="Ferramentas"><a href="#inicio">Início</a><a href="#documentos">Documentos</a><a href="#atendimento">Atendimento</a><a href="#defesa">Defesa</a><a href="#orientacoes">Orientações</a><a href="#andamento">Andamento</a><a href="#modelos">Modelos</a><a href="#jurisprudencia">Jurisprudência</a><a href="#manifestacoes">Manifestações</a><a href="#calculadora">Cálculo</a><a href="#correcao">Correção</a></nav></header>
 <noscript>Ative o JavaScript para usar o site.</noscript>
 <div class="falta" id="falta" role="alert" hidden><b>O site está incompleto.</b> Extraia o zip inteiro e abra o ABRIR AQUI de dentro da pasta extraída, ao lado da pasta “arquivos”.</div>
 <div id="palco">
@@ -132,6 +133,7 @@ input{font:inherit;color:inherit;width:100%;max-width:560px;min-height:48px;padd
 <li><span class="n">3</span><h3>Elaboração</h3><div class="passo"><a href="#modelos"><span><b>Modelos em Word</b><span>Peças no timbrado da Defensoria, com busca por nome.</span></span><svg class="seta"><use href="#s"/></svg></a><a href="#jurisprudencia"><span><b>Pesquisa de jurisprudência</b><span>Julgados já conferidos, com a citação pronta, e os acórdãos de Família do STJ.</span></span><svg class="seta"><use href="#s"/></svg></a><a href="#manifestacoes"><span><b>Manifestações rápidas</b><span>A petição curta pronta na hora, com um ou mais assuntos.</span></span><svg class="seta"><use href="#s"/></svg></a><a href="#calculadora"><span><b>Calculadora do débito</b><span>Pensão em atraso com correção, juros e pagamentos parciais. Leva o valor para a manifestação.</span></span><svg class="seta"><use href="#s"/></svg></a></div></li>
 <li><span class="n">4</span><h3>Correção</h3><div class="passo"><a href="#correcao"><span><b>Correção de peças</b><span>Confere campos em amarelo, valores e citações, e gera o texto com o que precisa mudar.</span></span><svg class="seta"><use href="#s"/></svg></a></div></li>
 <li><span class="n">5</span><h3>Protocolo</h3><div class="passo"><p>No PJe, depois de confirmar o prazo no processo.</p></div></li>
+<li><span class="n">6</span><h3>Acompanhamento</h3><div class="passo"><a href="#andamento"><span><b>Andamento do processo</b><span>Explica em linguagem simples o que aparece no PJe e gera a folha para a pessoa levar.</span></span><svg class="seta"><use href="#s"/></svg></a></div></li>
 </ol>
 <div class="nota"><p><b>Ferramenta de apoio, em teste.</b> Não é página oficial da Defensoria, e toda peça precisa de revisão antes do protocolo.</p>
 <p>O que você digita nas ferramentas fica só nesta aba do navegador e some quando ela é fechada. Nada é enviado ao SOLAR ou ao PJe, e uma pessoa não vê o que a outra preencheu.</p></div>
@@ -152,14 +154,15 @@ const BASE="";  // no zip, os arquivos ficam na pasta "arquivos/"
 const MODELOS=window.TEM_MODELOS||[],$=i=>document.getElementById(i),raiz=document.documentElement;
 /* Para trocar ou incluir uma ferramenta: nome da aba (#...), arquivo, título e palavras que a busca reconhece */
 const FERRAMENTAS={
-documentos:["documentos.html?v=0246b715","Documentos por ação","lista documento falta faltando certidao cadastro rg cpf identidade comprovante residencia renda hipossuficiencia declaracao luz agua segunda via tutela adocao internacao alimentos guarda divorcio uniao estavel paternidade curatela alvara registro nome"],
-atendimento:["atendimento.html?v=178a9065","Roteiro de atendimento","inicial peticao acao caso novo entrevista autismo deficiencia bpc violencia solar perguntas alimentos pensao gravidicos avos guarda convivencia visitas divorcio uniao estavel paternidade filiacao socioafetiva curatela interdicao decisao apoiada alvara registro nome abandono afetivo"],
+documentos:["documentos.html?v=90c6b995","Documentos por ação","lista documento falta faltando certidao cadastro rg cpf identidade comprovante residencia renda hipossuficiencia declaracao luz agua segunda via tutela adocao internacao alimentos guarda divorcio uniao estavel paternidade curatela alvara registro nome"],
+atendimento:["atendimento.html?v=1d8b2497","Roteiro de atendimento","inicial peticao acao caso novo entrevista autismo deficiencia bpc violencia solar perguntas continuar retorno codigo observacao gastos alimentos pensao gravidicos avos guarda convivencia visitas divorcio uniao estavel paternidade filiacao socioafetiva curatela interdicao decisao apoiada alvara registro nome abandono afetivo"],
 defesa:["defesa.html?v=d69f7dd3","Roteiro de defesa","contestacao defender prazo citacao citado intimacao intimado mandado oficial justica reu audiencia processado resposta"],
-orientacoes:["orientacoes.html?v=05b05a68","Orientações para o assistido","folha explicar voltar assistido proximo passo retorno alimentos guarda divorcio curatela"],
+andamento:["andamento.html?v=f54e3c5f","Andamento do processo","pje movimentacao consulta significa significado explicar processo juiz conclusos despacho decisao liminar sentenca procedente arquivado transito julgado parado suspenso mandado edital recurso folha assistido"],
+orientacoes:["orientacoes.html?v=eed396e5","Orientações para o assistido","folha explicar voltar assistido proximo passo retorno alimentos guarda divorcio curatela"],
 manifestacoes:["manifestacoes.html?v=043446eb","Manifestações rápidas","andamento peticao intimacao mandado prisao preso desempregado mudou endereco telefone testemunha audiencia debito quitacao parcelamento dna desistencia habilitacao dados bancarios laudo desconto folha"],
 calculadora:["calculadora.html?v=7bbeb669","Calculadora do débito de alimentos","calculo calcular conta quanto deve divida valor debito planilha 13 pensao alimentos atraso juros correcao selic ipca execucao prisao penhora"],
 jurisprudencia:["jurisprudencia.html?v=7c537011","Pesquisa de jurisprudência","julgado precedente citacao stj tjpb stf tribunal sumula tese ementa acordao"],
-correcao:["correcao.html?v=488ada43","Correção de peças","corrigir revisar conferir peca protocolo pje"]};
+correcao:["correcao.html?v=5f90624c","Correção de peças","corrigir revisar conferir peca protocolo pje"]};
 const quadros={};
 
 /* ---------- abas ---------- */
@@ -174,7 +177,7 @@ function mostra(){
   $("t-inicio").hidden=v!="inicio";$("t-modelos").hidden=v!="modelos";
   if(FERRAMENTAS[v]&&!quadros[v]){
     const q=document.createElement("iframe");q.src=BASE+FERRAMENTAS[v][0];q.title=FERRAMENTAS[v][1];q.allow="clipboard-write";
-    q.onload=()=>{tema(q);q.dataset.ok=1;if(v=="manifestacoes")entrega();if(v=="jurisprudencia")leva()};quadros[v]=q;$("palco").append(q)}
+    q.onload=()=>{tema(q);q.dataset.ok=1;if(v=="manifestacoes")entrega();if(v=="jurisprudencia")leva();passa(v)};quadros[v]=q;$("palco").append(q)}
   for(const k in quadros)quadros[k].hidden=k!=v;
   for(const a of document.querySelectorAll("nav a"))a.hash=="#"+v?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current");
 }
@@ -182,6 +185,8 @@ function mostra(){
 let conta=null;const entrega=()=>{const q=quadros.manifestacoes;if(conta&&q?.dataset.ok){q.contentWindow.postMessage({portal:"debito",valor:conta},"*");conta=null}};
 /* termo da busca inicial: guarda até a aba de Jurisprudência abrir */
 let termo=null;const leva=()=>{const q=quadros.jurisprudencia;if(termo&&q?.dataset.ok){q.contentWindow.postMessage({portal:"pesquisa",valor:termo},"*");termo=null}};
+/* escolhas levadas de uma ferramenta a outra: ficam só na memória da aba, até a outra abrir */
+const pend={},passa=v=>{const q=quadros[v];if(pend[v]&&q?.dataset.ok){q.contentWindow.postMessage({portal:"recebe",valor:pend[v]},"*");delete pend[v]}};
 addEventListener("hashchange",mostra);
 new MutationObserver(()=>Object.values(quadros).forEach(tema)).observe(raiz,{attributes:true,attributeFilter:["data-theme"]});
 
@@ -193,6 +198,7 @@ addEventListener("message",e=>{
   const r=x=>e.source.postMessage({portal:"resposta",id:m.id,...x},"*");
   if(m.portal=="abrir"&&(FERRAMENTAS[m.valor]||m.valor=="modelos"))location.hash=m.valor;
   if(m.portal=="debito"&&e.source===quadros.calculadora?.contentWindow){conta=m.valor;location.hash="manifestacoes";entrega()}
+  if(m.portal=="levar"&&["atendimento","orientacoes","correcao"].includes(m.para)&&m.valor){pend[m.para]=m.valor;location.hash=m.para;passa(m.para)}
   if(m.portal=="pode")r({ok:true});
   if(m.portal=="baixar"&&m.dado instanceof Blob)try{baixar(String(m.nome),m.dado);r({ok:true})}catch(x){r({ok:false})}
 });

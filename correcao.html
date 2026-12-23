@@ -90,6 +90,7 @@ try{Object.defineProperty(navigator,"clipboard",{value:{writeText:copia},configu
 <aside class="lado"><div class="abas" role="group" aria-label="Painel"><button data-aba-l="res" aria-pressed="true">Resultado</button><button data-aba-l="peca" aria-pressed="false">Peça</button></div>
 <div id="p-res"><p class="res" id="res" role="status"></p><progress id="prog"></progress><p class="mut" id="cont"></p>
 <div class="row"><button id="prox">Próximo sem marcação</button><button class="pri" id="cop">Copiar o resultado</button></div>
+<p class="mut" id="ctav" hidden>Ao copiar, o site soma os tipos de erro marcados, só para o Núcleo saber quais se repetem. Não vai texto, nome, processo nem quem fez ou corrigiu a peça.</p>
 <div class="txt" id="txt" tabindex="0" role="region" aria-label="Texto do resultado"></div>
 <div id="corr" hidden><h2>Peça corrigida</h2><p class="mut" id="cs"></p><div class="row"><button id="todas"></button><button class="pri" id="bx">Baixar peça corrigida</button><button id="bm">Baixar com as mudanças marcadas</button></div><ul class="muda" id="muda"></ul></div></div>
 <div id="p-peca" hidden><p class="mut">Clique em um parágrafo para mudar o texto. O verde é o que já mudou.</p><div class="folha" id="folha" tabindex="0" role="region" aria-label="Texto da peça"></div></div></aside></div>
@@ -434,7 +435,7 @@ function word(s){const f=(x,o={})=>`<w:r><w:rPr><w:rFonts w:ascii="Times New Rom
  ...grupos(s).flatMap((g,i)=>[p(`${i+1}. ${g.n}`,{n:1,an:160,k:1}),...g.ds.map((d,j)=>p("☐  "+d,{re:425,pe:425,k:!!g.c||j<g.ds.length-1})),...(g.c?[p(g.c,{re:425,t:21,de:80})]:[])]),
  ...(s.obs?[p("Observação: "+s.obs,{an:160})]:[]),...prazo(s).map(x=>p(x,{an:200,n:1})),...RODA.map((x,i)=>p(x,{an:i?0:200,n:!i}))].join("");
  const te=new TextEncoder();return pacote(Object.entries(TIMBRE).map(([n,x])=>[n,n.endsWith(".png")?Uint8Array.from(atob(x),c=>c.charCodeAt(0)):te.encode(x.replace("@@CORPO@@",()=>c).replace("@@TITULO@@",()=>"Documentos para trazer à Defensoria"))]))}
-function folha(s){const e=pXml;return`<h3>Documentos para trazer à Defensoria</h3><p class="dn-n">Nome: ${s.nome?e(s.nome):'<span class="dn-l"></span>'}</p><p class="dn-v">Volte em: ${quando(s)||"____/____/______, às ______"}</p>${grupos(s).map((g,i)=>`<div class="dn-g"><h4>${i+1}. ${e(g.n)}</h4><ul>${g.ds.map(d=>`<li>${e(d)}</li>`).join("")}</ul>${g.c?`<p>${e(g.c)}</p>`:""}</div>`).join("")}${s.obs?`<p>Observação: ${e(s.obs)}</p>`:""}${prazo(s).map(x=>`<p><b>${x}</b></p>`).join("")}<p><b>${RODA[0]}</b></p><p>${RODA[1]}</p><p>${SEDE}</p>`}
+function folha(s){const e=pXml;return`<h3>Documentos para trazer à Defensoria</h3><p class="dn-n">Nome: ${s.nome?e(s.nome):'<span class="dn-l"></span>'}</p><p class="dn-v">Volte em: ${quando(s)||"____/____/______, às ______"}</p>${typeof LembreteQR=="undefined"?"":LembreteQR.html(s.data,s.hora)}${grupos(s).map((g,i)=>`<div class="dn-g"><h4>${i+1}. ${e(g.n)}</h4><ul>${g.ds.map(d=>`<li>${e(d)}</li>`).join("")}</ul>${g.c?`<p>${e(g.c)}</p>`:""}</div>`).join("")}${s.obs?`<p>Observação: ${e(s.obs)}</p>`:""}${prazo(s).map(x=>`<p><b>${x}</b></p>`).join("")}<p><b>${RODA[0]}</b></p><p>${RODA[1]}</p><p>${SEDE}</p>`}
 
 const CSS=`
 .dn{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:36px;align-items:start}
@@ -912,7 +913,7 @@ function aba(v){for(const b of document.querySelectorAll("[data-aba-l]"))b.setAt
 const tudo=()=>{le();pintaTipos();pintaLista()};
 async function abre(f){$("erro").hidden=true;const er=t=>{$("erro").textContent=t;$("erro").hidden=false};if(!f)return;
  if(!/\.docx$/i.test(f.name))return er(/\.doc$/i.test(f.name)?"Este é um Word antigo (.doc). Abra no Word, use Salvar como, escolha .docx e anexe de novo.":"Anexe a peça em Word (.docx). PDF e imagem não são lidos aqui.");
- try{const p=await lerPeca(await f.arrayBuffer());if(!p.pars.some(x=>x.t.trim()))return er("O arquivo não tem texto. Pode ser uma peça digitalizada como imagem.");peca=p;ed=editor(p);nome=f.name;edit=null;V=ed.vista()}catch(x){return er("Não consegui abrir este arquivo. Se ele tem senha ou está aberto no Word, feche, salve de novo e tente outra vez.")}
+ try{const p=await lerPeca(await f.arrayBuffer());if(!p.pars.some(x=>x.t.trim()))return er("O arquivo não tem texto. Pode ser uma peça digitalizada como imagem.");peca=p;S.ct=0;ed=editor(p);nome=f.name;edit=null;V=ed.vista()}catch(x){return er("Não consegui abrir este arquivo. Se ele tem senha ou está aberto no Word, feche, salve de novo e tente outra vez.")}
  const s=tipoDe(V);if((!S.acs.length||lidoTipo)&&s.length){S.acs=s;lidoTipo=true;$("dt").open=false}
  tudo();pintaPeca();const c=R.filter(r=>r.g=="cor").length,v=R.length-c;
  $("arq").innerHTML=`<b>${e(f.name)}</b><br>${S.acs.length?(R.length?`A leitura achou ${[c&&c+(c==1?" trecho para corrigir":" trechos para corrigir"),v&&v+(v==1?" ponto para olhar":" pontos para olhar")].filter(Boolean).join(" e ")}. Eles estão na lista abaixo.`:"A leitura não achou erro. Falta a sua conferência."):"Escolha o tipo de peça para começar."}`;$("esc").textContent="Trocar arquivo";
@@ -944,7 +945,12 @@ const bx=async(b,m)=>{b.disabled=true;try{await baixa(await ed.baixa(m),nome.rep
 $("bx").onclick=()=>bx($("bx"),false);$("bm").onclick=()=>bx($("bm"),true);
 document.addEventListener("input",x=>{const n=x.target.dataset?.n;if(n){S.n[n]=x.target.value;delete S.a[n];lado()}if(x.target.id=="obs"){S.obs=x.target.value;lado()}});
 $("prox").onclick=()=>{const D=docs(),i=itens().flatMap(s=>s[1]).find(i=>!S.m[i[0]])?.[0]||(k=>k&&"d-"+k)(D.nec.find(d=>!S.d[d]));if(!i)return;const l=document.querySelector(`[data-it="${i}"]`);l.scrollIntoView({block:"center"});l.querySelector(".op button").focus({preventScroll:true})};
-$("cop").onclick=async()=>{const t=resultado().t;try{await navigator.clipboard.writeText(t);toast("Resultado copiado.")}catch(x){const a=document.createElement("textarea");a.value=t;a.style.cssText="position:fixed;opacity:0";document.body.append(a);a.select();const k=document.execCommand("copy");a.remove();toast(k?"Resultado copiado.":"Não foi possível copiar neste navegador.")}};
+/* só dentro do site com login: soma os tipos de erro, uma vez por peça. Vão códigos da lista, nunca o que foi escrito */
+let conta=false;
+addEventListener("message",x=>{const m=x.data;if(x.source!==parent||parent===window||!m)return;if(m.portal=="recursos"&&m.contagem){conta=true;$("ctav").hidden=false}
+ if(m.portal=="recebe"&&Array.isArray(m.valor?.acs)){const n=m.valor.acs.filter(a=>TIPOS.some(t=>t.id==a));if(!n.length)return;S.acs=[...new Set([...S.acs,...n])];$("dt").open=false;tudo();toast("Tipo de peça recebido.")}});
+const soma=()=>{if(!conta||S.ct)return;const l=[...itens().flatMap(x=>x[1]).filter(i=>S.m[i[0]]=="cor").map(i=>i[0]),...(resultado().f?["documento"]:[])];S.ct=1;guarda();parent.postMessage({portal:"contagem",id:0,itens:l},"*")};
+$("cop").onclick=async()=>{soma();const t=resultado().t;try{await navigator.clipboard.writeText(t);toast("Resultado copiado.")}catch(x){const a=document.createElement("textarea");a.value=t;a.style.cssText="position:fixed;opacity:0";document.body.append(a);a.select();const k=document.execCommand("copy");a.remove();toast(k?"Resultado copiado.":"Não foi possível copiar neste navegador.")}};
 let ant=null;$("novo").onclick=()=>{const z=()=>{clearTimeout(ant);ant=null;$("novo").textContent="Corrigir outra peça"};if(!ant){ant=setTimeout(z,4000);$("novo").textContent="Apagar tudo e começar?";return}z();const s=S.sal;S=vazio();S.sal=s;peca=ed=V=null;lidoTipo=false;$("dt").open=true;$("obs").value="";$("erro").hidden=true;$("esc").textContent="Escolher arquivo";$("arq").textContent="Ou solte o arquivo aqui. É opcional.";aba("res");tudo();pintaPeca();scrollTo(0,0);toast("Pronto para a próxima.")};
 try{const g=JSON.parse(sessionStorage.getItem("correcao-pecas"));if(g&&Array.isArray(g.acs))S={...vazio(),...g,acs:g.acs.filter(a=>TIPOS.some(t=>t.id==a))}}catch(x){}
 $("sal").value=S.sal;$("obs").value=S.obs;avSal();
