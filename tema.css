@@ -1,7 +1,8 @@
+/* --lado usa cqw: na página principal é a largura da área ao lado do menu; dentro de cada ferramenta, a da janela dela */
 /* Visual do site com login. Vale para a página principal e, por cima do estilo próprio, para cada ferramenta. */
 @font-face{font-family:Manrope;src:url(manrope.woff2) format("woff2");font-weight:200 800;font-display:swap}
 @media screen{
-:root{--lado:max(18px,2.4vw,calc((100vw - 1640px)/2));--bg:light-dark(#fff,#0e141b);--ink:light-dark(#15202e,#edf1f5);--mut:light-dark(#526071,#a5b1be);--line:light-dark(#d9e0e7,#2c3743);--soft:light-dark(#f3f6f8,#17202a);
+:root{--lado:max(18px,2.4cqw,calc((100cqw - 1640px)/2));--bg:light-dark(#fff,#0e141b);--ink:light-dark(#15202e,#edf1f5);--mut:light-dark(#526071,#a5b1be);--line:light-dark(#d9e0e7,#2c3743);--soft:light-dark(#f3f6f8,#17202a);
 --az:#2f497c;--az2:#0860a8;--te:#13756e;--p:#28753f;--faixa:linear-gradient(90deg,#0860a8,#188880 55%,#50b070)}
 body{-webkit-font-smoothing:antialiased}
 .wrap>h1,.wrap>header h1{font-weight:500;font-size:clamp(24px,2.3vw,32px);line-height:1.15;letter-spacing:-.03em;color:var(--ink);margin-bottom:4px;text-wrap:balance}
@@ -20,4 +21,10 @@ body{-webkit-font-smoothing:antialiased}
 .wrap input:hover,.wrap select:hover,.wrap textarea:hover{border-color:var(--mut)}
 .wrap .big,.wrap .total{border-radius:14px}.wrap .no,.wrap .nota,.wrap .al,.wrap .alert,.wrap .saida{border-radius:10px}
 #toast{border-radius:12px;padding:12px 18px;box-shadow:0 8px 30px #0003}
+/* escolhas de "Letra e acessibilidade" */
+:root[data-contraste]{--bg:light-dark(#fff,#000);--ink:light-dark(#000,#fff);--mut:light-dark(#2a3542,#e2e8ee);--line:light-dark(#5f6d7b,#97a5b3);--soft:light-dark(#eef2f5,#12181f);--ta:light-dark(#143272,#cbdcff);--tv:light-dark(#0c4a21,#b4f0c5)}
+:root[data-contraste] :is(.wrap,main) a:not(.bt,.portas a,.passo a,nav a){text-decoration:underline;text-underline-offset:3px}
+:root[data-contraste] :is(input,select,textarea){border-color:var(--ink)}:root[data-contraste] ::placeholder{color:var(--mut);opacity:1}
+:root[data-espaco] body *{letter-spacing:.05em!important;word-spacing:.12em!important}:root[data-espaco] :is(p,li,dd,td,summary){line-height:1.8!important}
+:root[data-parado] :is(*,::before,::after){animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }

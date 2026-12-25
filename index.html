@@ -5,6 +5,15 @@
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='10' cy='9' r='5' fill='%232f497c'/%3E%3Crect x='4' y='16' width='12' height='13' rx='5' fill='%232f497c'/%3E%3Ccircle cx='23' cy='14' r='4' fill='%2328753f'/%3E%3Crect x='18' y='20' width='10' height='9' rx='4' fill='%2328753f'/%3E%3C/svg%3E">
 <link rel="preload" href="manrope.woff2" as="font" type="font/woff2" crossorigin>
+<script>
+/* tema, tamanho da letra e leitura. Ficam neste navegador, e valem para a página e para as ferramentas. */
+window.AJUSTES=(()=>{const r=document.documentElement,LIGA=["contraste","espaco","parado"];let k="ajustes",a={};
+const le=c=>{try{return JSON.parse(localStorage.getItem(c))}catch(x){return null}};
+const poe=()=>{const z=[1.1,1.25,1.4,1.6].includes(a.letra)?Math.max(1,Math.min(a.letra,innerWidth/260)):1;r.style.setProperty("--z",z);z>1?r.dataset.letra=z:delete r.dataset.letra;
+  ["light","dark"].includes(a.tema)?r.dataset.theme=a.tema:delete r.dataset.theme;for(const l of LIGA)a[l]?r.dataset[l]="1":delete r.dataset[l]};
+a=le(k)||{};poe();addEventListener("resize",()=>{if(a.letra>1)poe()});  /* em tela estreita, a letra cresce até caber */
+return{LIGA,ler:()=>({tema:"",letra:1,...a}),muda(o){a={...a,...o};try{localStorage.setItem(k,JSON.stringify(a))}catch(x){}poe();dispatchEvent(new CustomEvent("ajustes",{detail:o}))},conta(id){k="ajustes:"+id;a=le(k)||a;poe();dispatchEvent(new CustomEvent("ajustes",{detail:{}}))}}})();
+</script>
 <style>
 :root{color-scheme:light dark;--tv:light-dark(#22683a,#86cf9c);--ta:light-dark(#2f497c,#a9c0f0)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -16,55 +25,79 @@ body::before{content:"";flex:none;height:5px;background:var(--faixa)}
 .seta{flex:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s}
 a:hover>.seta{transform:translateX(5px)}
 
-/* topo */
-.topo{flex:none;display:flex;align-items:center;gap:22px;height:58px;padding:0 var(--lado);border-bottom:1px solid var(--line);position:relative;z-index:5;background:var(--bg)}
-.marca{flex:none;color:inherit;text-decoration:none;font-weight:700;font-size:17px;letter-spacing:-.02em}
-nav{flex:1;display:flex;height:100%}
-nav a{flex:none;display:flex;align-items:center;position:relative;padding:0 13px;color:var(--mut);text-decoration:none;font-weight:500;font-size:15px;outline-offset:-4px;transition:color .15s}
-nav a::after{content:"";position:absolute;left:10px;right:10px;bottom:-1px;height:3px;background:var(--faixa);transform:scaleX(0);transform-origin:left;transition:transform .28s cubic-bezier(.2,.7,.2,1)}
-nav a:hover,nav a[aria-current]{color:var(--ink)}nav a[aria-current]::after,nav a:hover::after{transform:none}
-nav .pessoal{margin-left:auto}
+/* menu: coluna à esquerda no computador, uma barra com o botão Menu no celular */
+:root{--z:1;--lat:calc(212px + (var(--z) - 1)*170px)}
+#pula{position:fixed;left:8px;top:-90px;z-index:20;font:inherit;font-weight:600;min-height:46px;padding:0 18px;border-radius:10px;border:2px solid var(--az);background:var(--bg);color:var(--ink)}#pula:focus{top:8px}
+.topo{flex:none;display:flex;align-items:center;gap:10px;z-index:5;background:var(--bg)}
+.marca{color:inherit;text-decoration:none;font-weight:700;letter-spacing:-.02em}
+nav{display:flex;flex-direction:column}.sub{display:flex;flex-direction:column}
+nav a{display:flex;align-items:center;color:var(--mut);text-decoration:none;font-weight:500}
+nav a:hover,nav a[aria-current]{color:var(--ink)}
+.topo button{font:inherit;cursor:pointer}
+.pes{display:flex;flex-wrap:wrap;gap:6px}.pes button{flex:1 1 auto;font-weight:500;color:var(--mut);background:none;border:1px solid var(--line);border-radius:9px;white-space:nowrap}.pes button:hover{color:var(--ink);border-color:var(--mut)}
+#buscar{flex:none;display:flex;align-items:center;gap:9px;font-weight:500;color:var(--mut);background:var(--bg);border:1px solid var(--line);border-radius:10px}#buscar:hover{color:var(--ink);border-color:var(--mut)}#buscar svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 #menu{display:none}
-@media(max-width:1099px){
- .topo{justify-content:space-between}
- #menu{order:9;display:flex;align-items:center;gap:10px;font:inherit;font-weight:600;font-size:15px;color:inherit;background:none;border:0;min-height:48px;padding:0 4px;cursor:pointer}
- #menu i{width:22px;height:9px;border:solid currentColor;border-width:2px 0;transition:height .2s}.menu #menu i{height:2px;border-bottom-width:0}
- nav{display:none;position:fixed;inset:63px 0 0;height:auto;background:var(--bg);flex-direction:column;overflow:auto;padding:14px max(18px,2.4vw) 40px}
- .menu nav{display:flex;animation:entra .25s both}
- nav a{font-size:clamp(22px,3.6vh,30px);letter-spacing:-.025em;padding:0;min-height:56px;border-bottom:1px solid var(--line)}
- nav a::after{left:0;right:0}nav .pessoal{margin:22px 0 0}
+@media(min-width:1100px){
+ :root:not(.fechado) body{padding-left:var(--lat)}:root:not(.fechado) body::before{margin-left:calc(-1*var(--lat))}
+ .topo{position:fixed;left:0;top:5px;bottom:0;width:var(--lat);flex-direction:column;align-items:stretch;gap:0;padding:8px 10px 10px;background:var(--soft);border-right:1px solid var(--line);overflow:hidden auto;scrollbar-width:thin}
+ .marca{flex:none;font-size:calc(16px*var(--z));line-height:1.3;padding:5px 10px 9px}#aqui{display:none}
+ #buscar{font-size:calc(14px*var(--z));min-height:calc(34px*var(--z));padding:0 10px;margin-bottom:6px}#buscar kbd{margin-left:auto}
+ nav{flex:1 0 auto}
+ nav a{font-size:calc(15px*var(--z));min-height:calc(30px*var(--z));padding:2px 10px;border-radius:9px;line-height:1.25}
+ nav a:hover{background:light-dark(#e6ecf1,#222e3a)}nav>a[aria-current]{font-weight:700}
+ nav>a[aria-current]:not([data-area]){background:var(--az);color:#fff}
+ .sub{gap:1px;margin:0 0 4px 14px;padding-left:6px;border-left:2px solid var(--line)}.sub.fora{display:none}
+ .sub a{font-size:calc(14.5px*var(--z));min-height:calc(27px*var(--z))}.sub a[aria-current]{background:var(--az);color:#fff}
+ .pes{margin-top:auto;padding-top:6px}
+ .pes button{font-size:calc(13px*var(--z));min-height:calc(32px*var(--z));padding:0 8px}
 }
-/* segunda linha: as telas de uma mesma área */
-.sub{flex:none;display:flex;flex-wrap:wrap;gap:4px;padding:6px var(--lado);background:var(--soft);border-bottom:1px solid var(--line)}
-.sub a{flex:none;display:flex;align-items:center;min-height:40px;padding:0 14px;margin-left:-1px;border-radius:10px;color:var(--mut);text-decoration:none;font-weight:500;font-size:15px}
-.sub a:hover{color:var(--ink)}.sub a[aria-current]{background:var(--az);color:#fff}
-@media(max-width:760px){.sub{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-block:5px;gap:2px}}
-@media(max-width:560px){.sub a{padding:0 11px;font-size:14.5px}}
-@media(max-width:480px){.topo{gap:8px}#menu{flex:none}#avisar{font-size:0;padding:6px 9px}#avisar::after{content:"Erro?";font-size:13px}}
-@media(max-width:350px){#menu{font-size:0;gap:0;padding:0 6px}.marca{font-size:15px}#avisar{padding:6px 7px}}
+@media(min-width:1100px) and (max-height:739px){.topo{padding-block:4px 6px}.marca{padding-block:4px 6px}.sub a{min-height:calc(26px*var(--z))}}
+@media(min-width:1100px) and (min-height:740px){.marca{padding-block:9px 13px}#buscar{min-height:calc(40px*var(--z));margin-bottom:10px}nav a{min-height:calc(38px*var(--z))}.sub a{min-height:calc(34px*var(--z))}.pes button{min-height:calc(38px*var(--z))}}
+@media(max-width:1099px){
+ .topo{height:calc(58px + (var(--z) - 1)*20px);padding:0 max(14px,2.4vw);border-bottom:1px solid var(--line);position:relative}
+ .marca,#aqui{font-size:calc(17px + (var(--z) - 1)*7px)}#aqui{flex:1;font-weight:700;letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ #aqui:not(:empty)~*{flex:none}.topo:has(#aqui:not(:empty)) .marca{display:none}
+ #buscar{margin-left:auto;font-size:calc(14px*var(--z));min-width:44px;min-height:44px;padding:0 13px;justify-content:center}#buscar kbd{display:none}
+ #menu{display:flex;align-items:center;gap:10px;font-weight:600;font-size:calc(15px + (var(--z) - 1)*7px);color:inherit;background:none;border:0;min-height:48px;padding:0 4px}
+ #menu i{width:22px;height:9px;border:solid currentColor;border-width:2px 0;transition:height .2s}.menu #menu i{height:2px;border-bottom-width:0}
+ nav{display:none;position:fixed;inset:calc(63px + (var(--z) - 1)*20px) 0 0;background:var(--bg);overflow:auto;padding:8px max(18px,2.4vw) 32px}
+ .menu nav{display:flex;animation:entra .25s both}
+ nav>a{font-size:calc(19px*var(--z));letter-spacing:-.015em;min-height:52px;border-top:1px solid var(--line)}nav>a:first-child{border-top:0}
+ .sub{padding:0 0 8px 16px}.sub a{font-size:calc(16px*var(--z));min-height:44px;padding:0 12px;border-radius:9px}
+ .sub a[aria-current],nav>a[aria-current]:not([data-area]){color:var(--tv);font-weight:700}
+ .pes{padding-top:18px}.pes button{font-size:calc(15px*var(--z));min-height:48px;padding:0 14px}
+}
+@media(max-width:560px){#buscar span{display:none}}
 
 /* busca de qualquer tela (Ctrl K) */
-#buscar{flex:none;display:flex;align-items:center;gap:9px;font:inherit;font-size:14px;font-weight:500;min-height:40px;padding:0 13px;color:var(--mut);background:var(--soft);border:1px solid transparent;border-radius:10px;cursor:pointer}#buscar:hover{color:var(--ink);border-color:var(--line)}#buscar svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 kbd{font:inherit;font-size:12px;border:1px solid var(--line);border-radius:6px;padding:0 6px;background:var(--bg)}
-@media(max-width:1499px){#buscar kbd{display:none}}@media(max-width:1329px) and (min-width:1100px){#buscar span{display:none}}
-@media(max-width:1099px){#buscar{order:8;margin-left:auto}#buscar~#avisar{margin-left:0}}@media(max-width:560px){#buscar span{display:none}#buscar{min-width:44px;min-height:44px;justify-content:center}}
 #cmd{width:min(640px,calc(100vw - 24px));margin:min(12vh,110px) auto auto;padding:0;border:0;border-radius:16px;background:var(--bg);color:var(--ink);box-shadow:0 30px 90px #0006;overflow:hidden}#cmd::backdrop{background:#0b1b2f88}
 #ir2{max-width:none;min-height:62px;font-size:18px;padding:0 20px;border:0;border-bottom:1px solid var(--line);border-radius:0;outline-offset:-3px}#acha2{padding:8px;max-height:min(56vh,480px);overflow:auto}#cmd .pe{margin:0;padding:10px 20px;border-top:1px solid var(--line);font-size:13px;color:var(--mut);max-width:none}@media(hover:none){#cmd .pe{display:none}}
 
 /* limpar tudo entre uma pessoa e outra */
 #outra,#resto button,#troca button{font:inherit;font-weight:600;border-radius:12px;cursor:pointer}
-#outra{flex:none;font-size:14px;min-height:42px;padding:0 16px;color:#fff;background:#28753f;border:0}#outra[hidden]{display:none}
+#outra{flex:none;font-size:calc(14px*var(--z));min-height:42px;padding:0 14px;color:#fff;background:#28753f;border:0}@media(min-width:1100px){#outra{margin-bottom:6px;min-height:38px}}#outra[hidden]{display:none}
 @media(max-width:560px){#outra{display:none}}  /* no celular, o botão fica só no Início */
 #resto{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:0 0 18px;padding:12px 16px;border-radius:12px;background:light-dark(#fff4dc,#3a2f14);color:light-dark(#6b4700,#ffdf9e)}#resto[hidden]{display:none}
 #resto button{min-height:44px;padding:0 16px;background:var(--bg);color:var(--ink);border:1px solid var(--line)}
 #troca{max-width:min(470px,calc(100vw - 36px));padding:26px;border:1px solid var(--line);border-radius:16px;background:var(--bg);color:var(--ink)}#troca::backdrop{background:#0b1b2f88}
 #troca div{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}#troca button{min-height:48px;padding:0 20px;background:var(--bg);color:var(--ink);border:1px solid var(--line)}#troca .sim{background:#28753f;color:#fff;border-color:#28753f}
 
+/* letra maior: a tela e as ferramentas crescem por inteiro e se rearrumam, sem rolar para os lados */
+:root[data-letra] :is(.tela,#palco>iframe){width:calc(100%/var(--z));height:calc(100%/var(--z));transform:scale(var(--z));transform-origin:0 0}
+:root[data-letra] dialog{zoom:var(--z);max-width:calc((100vw - 24px)/var(--z))!important;max-height:calc((100vh - 24px)/var(--z));overflow:auto}:root[data-letra] #toast{font-size:calc(16px*var(--z))}
+#ajustes{width:min(440px,calc(100vw - 24px));padding:0;border:1px solid var(--line);border-radius:16px;background:var(--bg);color:var(--ink)}#ajustes::backdrop{background:#0b1b2f88}
+#ajustes form{padding:20px 24px 22px}#ajustes h2{margin:0 0 4px}#ajustes fieldset{border:0;margin:14px 0 0;padding:0}#ajustes legend{padding:0;font-weight:600;margin-bottom:7px}
+#ajustes .seg{display:flex;border:1px solid light-dark(#8a98a6,#5d6b79);border-radius:10px;overflow:hidden}#ajustes .seg label{flex:1 1 auto;padding:0 4px;font-size:15px;margin:0;position:relative;display:flex;align-items:center;justify-content:center;min-height:46px;font-weight:500;cursor:pointer;border-left:1px solid var(--line)}#ajustes .seg label:first-child{border:0}
+#ajustes .seg input{position:absolute;inset:0;opacity:0;margin:0;width:100%;height:100%;cursor:pointer}#ajustes .seg label:has(:checked){background:var(--az);color:#fff;font-weight:600}#ajustes .seg label:has(:focus-visible){outline:3px solid #2f6fed;outline-offset:-3px}
+#ajustes .ch{display:flex;gap:12px;align-items:center;min-height:46px;margin:0;font-weight:500;cursor:pointer}#ajustes .ch input{flex:none;width:22px;height:22px;min-height:0;margin:0;accent-color:#28753f}
+#ajustes .fim{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}#ajustes .fim button{font:inherit;font-weight:600;min-height:46px;padding:0 20px;border-radius:10px;cursor:pointer;border:1px solid var(--line);background:var(--bg);color:var(--ink)}#ajustes .fim .sim{background:#28753f;border-color:#28753f;color:#fff}
+
 .falta{flex:none;padding:14px max(18px,2.4vw);background:light-dark(#fcebe9,#3a1a18);color:light-dark(#8e1c15,#ffb4ab)}
 
 /* telas */
 #palco{flex:1;min-height:0;position:relative}
-.tela{position:absolute;inset:0;overflow:auto;animation:entra .35s both}
+.tela{position:absolute;inset:0;overflow:auto;container-type:size;animation:entra .35s both}
 iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--bg);animation:entra .35s both}
 @keyframes entra{from{opacity:0}}
 .wrap{padding-block:clamp(28px,4.5vw,60px)}
@@ -73,36 +106,36 @@ h1,h2,p{margin:0 0 10px}p{max-width:66ch}h2{font-size:22px;line-height:1.25}.mut
 /* início */
 .abre{position:relative;z-index:2}.abre canvas{z-index:0}.abre .wrap{position:relative}
 .abre canvas{position:absolute;inset:0;width:100%;height:100%}
-.abre .wrap{display:flex;flex-direction:column;justify-content:center;min-height:clamp(400px,calc(100vh - 330px),600px);padding-block:36px}
+.abre .wrap{display:flex;flex-direction:column;justify-content:center;min-height:clamp(400px,calc(100cqh - 267px),600px);padding-block:36px}
 .abre .dentro{max-width:min(620px,56%)}
-.abre h1{font-weight:400;font-size:clamp(40px,5.6vw,78px);line-height:1.03;letter-spacing:-.045em;color:var(--ink);margin:0 0 28px;text-wrap:balance}
+.abre h1{font-weight:400;font-size:clamp(40px,5.6cqw,78px);line-height:1.03;letter-spacing:-.045em;color:var(--ink);margin:0 0 28px;text-wrap:balance}
 .abre h1 em{font-style:normal;color:var(--tv)}
 #ola{font-size:17px;color:var(--mut);margin-bottom:14px;min-height:1.55em}
 .procura{position:relative}
 .procura input{width:100%;max-width:none;min-height:60px;font-size:17px;padding:0 20px;border-radius:14px;border:1px solid light-dark(#aab6c2,#4a5866);background:var(--bg)}
 .procura input:hover{border-color:var(--mut)}
-#acha{position:absolute;left:0;right:0;top:calc(100% + 8px);z-index:4;background:var(--bg);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 50px #0b1b2f2e;padding:8px;max-height:min(420px,50vh);overflow:auto}
+#acha{position:absolute;left:0;right:0;top:calc(100% + 8px);z-index:4;background:var(--bg);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 50px #0b1b2f2e;padding:8px;max-height:min(420px,50cqh);overflow:auto}
 #acha a,#acha2 a{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:48px;padding:8px 12px;border-radius:9px;color:inherit;text-decoration:none;font-weight:500}
 #acha a:hover,#acha a:focus,#acha2 a:hover,#acha2 a:focus{background:var(--soft)}#acha a:focus-visible,#acha2 a:focus-visible{outline-offset:-3px}#acha small,#acha2 small{flex:none;color:var(--mut);font-size:14px;font-weight:400}#acha p,#acha2 p{padding:10px 12px;margin:0}
 
 /* a faixa do timbrado aberta em quatro portas */
 .portas{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
-.portas a{display:flex;flex-direction:column;gap:8px;min-height:212px;padding:26px max(18px,1.7vw) 22px;color:#fff;background:var(--c);text-decoration:none;position:relative}
+.portas a{display:flex;flex-direction:column;gap:8px;min-height:212px;padding:26px max(18px,1.7cqw) 22px;color:#fff;background:var(--c);text-decoration:none;position:relative}
 .portas a:first-child{padding-left:var(--lado)}
-.portas b{font-weight:500;font-size:clamp(22px,2vw,28px);line-height:1.14;letter-spacing:-.025em;text-wrap:balance}
+.portas b{font-weight:500;font-size:clamp(22px,2cqw,28px);line-height:1.14;letter-spacing:-.025em;text-wrap:balance}
 .portas span{font-size:15px;line-height:1.5;color:#ffffffe6}.portas .seta{margin:auto 0 0 -4px;width:28px;height:28px}
 .portas a:focus-visible{outline:3px solid #fff;outline-offset:-7px}
 
 /* caminho do caso */
-.caminho{padding-top:clamp(56px,8vw,110px)}
-.wrap.caminho>h2{font-weight:400;font-size:clamp(30px,4vw,52px);line-height:1.08;letter-spacing:-.035em;margin:0 0 14px;color:var(--ink)}
+.caminho{padding-top:clamp(56px,8cqw,110px)}
+.wrap.caminho>h2{font-weight:400;font-size:clamp(30px,4cqw,52px);line-height:1.08;letter-spacing:-.035em;margin:0 0 14px;color:var(--ink)}
 .caminho>p{color:var(--mut);font-size:17px;margin-bottom:44px}
 .caminho ol{list-style:none;margin:0;padding:0}
 .caminho li{display:grid;grid-template-columns:44px minmax(150px,1fr) minmax(0,2.6fr);border-top:1px solid var(--line);position:relative}
 .caminho li::before{content:"";position:absolute;left:0;right:0;top:-1px;height:2px;background:var(--faixa);transform:scaleX(0);transform-origin:left;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
 .caminho li:hover::before,.caminho li:focus-within::before{transform:none}
 .caminho .n{padding-top:32px;color:var(--tv);font-weight:600;font-variant-numeric:tabular-nums}
-.caminho h3{margin:0;padding:24px 20px 24px 0;font-weight:400;font-size:clamp(24px,2.5vw,32px);line-height:1.25;letter-spacing:-.03em}
+.caminho h3{margin:0;padding:24px 20px 24px 0;font-weight:400;font-size:clamp(24px,2.5cqw,32px);line-height:1.25;letter-spacing:-.03em}
 .passo>*{display:flex;align-items:center;justify-content:space-between;gap:24px;min-height:86px;padding:18px 0;border-top:1px solid var(--line);color:inherit;text-decoration:none;max-width:none;margin:0}
 .passo>:first-child{border-top:0}.passo b{display:block;font-weight:600;font-size:18px;letter-spacing:-.01em}.passo span span{display:block;color:var(--mut);font-size:15px;max-width:62ch}
 .passo a:hover b{color:var(--tv)}.passo .seta{color:var(--tv)}.passo p{color:var(--mut);font-size:15px}
@@ -113,7 +146,7 @@ h1,h2,p{margin:0 0 10px}p{max-width:66ch}h2{font-size:22px;line-height:1.25}.mut
 /* modelos */
 label{font-weight:600;display:block;margin:20px 0 6px}
 input{font:inherit;color:inherit;width:100%;max-width:560px;min-height:48px;padding:9px 14px;border:1px solid var(--line);background:var(--bg)}
-.estante{display:grid;grid-template-columns:250px minmax(0,1fr);gap:clamp(24px,4vw,64px);margin-top:26px;align-items:start}
+.estante{display:grid;grid-template-columns:250px minmax(0,1fr);gap:clamp(24px,4cqw,64px);margin-top:26px;align-items:start}
 #indice{position:sticky;top:24px;display:grid}
 #indice button{font:inherit;font-size:15px;text-align:left;display:flex;justify-content:space-between;gap:12px;color:var(--mut);background:none;border:0;border-radius:8px;padding:8px 10px;margin-left:-10px;min-height:40px;cursor:pointer;line-height:1.35}
 #indice button:hover{color:var(--ink);background:var(--soft)}#indice span{font-variant-numeric:tabular-nums}
@@ -122,31 +155,44 @@ input{font:inherit;color:inherit;width:100%;max-width:560px;min-height:48px;padd
 .lista a::after{content:"Baixar";flex:none;color:var(--ta);font-weight:600;font-size:15px}.lista a:hover{color:var(--tv)}.lista a:hover::after{text-decoration:underline;text-underline-offset:4px}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);z-index:9;max-width:92vw;width:max-content}
 
-@media(max-width:1199px){.portas{grid-template-columns:repeat(2,minmax(0,1fr))}.portas a:last-child{grid-column:1/-1}.portas a:nth-child(odd){padding-left:var(--lado)}}
-@media(max-width:960px){.portas a{min-height:190px}.portas a:nth-child(odd){padding-left:var(--lado)}.estante{grid-template-columns:minmax(0,1fr)}#indice{display:none}}
-@media(max-width:760px){
- .abre .wrap{min-height:0;padding-top:calc(min(100vw - 60px,330px)*.717 + 40px);padding-bottom:30px}.abre .dentro{max-width:none}.abre h1{margin-bottom:22px}
+@container(max-width:999px){.portas{grid-template-columns:repeat(2,minmax(0,1fr))}.portas a:last-child{grid-column:1/-1}.portas a:nth-child(odd){padding-left:var(--lado)}}
+@container(max-width:960px){.portas a{min-height:190px}.portas a:nth-child(odd){padding-left:var(--lado)}.estante{grid-template-columns:minmax(0,1fr)}#indice{display:none}}
+@container(max-width:760px){
+ .abre .wrap{min-height:0;padding-top:calc(min(100cqw - 60px,330px)*.717 + 40px);padding-bottom:30px}.abre .dentro{max-width:none}.abre h1{margin-bottom:22px}
  .caminho li{grid-template-columns:30px minmax(0,1fr)}.caminho .n{padding-top:24px}.caminho h3{padding:16px 0 0}.passo{grid-column:2}.passo>*{min-height:72px;padding:14px 0}
  .nota{grid-template-columns:minmax(0,1fr)}
 }
-@media(max-width:760px) and (max-height:560px){.abre canvas{display:none}.abre .wrap{padding-top:24px}}
+@container(max-width:760px) and (max-height:497px){.abre canvas{display:none}.abre .wrap{padding-top:24px}}
 /* tela baixa ou site ampliado: os quatro caminhos aparecem sem rolar */
-@media(min-width:761px) and (max-height:660px){.abre .wrap{min-height:max(230px,calc(100vh - 330px));padding-block:20px}.abre h1{font-size:clamp(36px,4.6vw,52px);margin-bottom:18px}}
-@media(min-width:761px) and (max-width:1199px) and (max-height:660px){.abre .wrap{min-height:200px;padding-block:14px}.portas a{min-height:0;padding-block:14px;gap:3px}.portas .seta{display:none}.portas b{font-size:20px}.portas span{font-size:14px}}
-@media(max-width:560px){.portas{grid-template-columns:minmax(0,1fr)}.portas a{min-height:0;padding:20px 60px 20px 18px}.portas .seta{position:absolute;right:18px;top:50%;margin:-14px 0 0}}
+@container(min-width:761px) and (max-height:597px){.abre .wrap{min-height:max(230px,calc(100cqh - 267px));padding-block:20px}.abre h1{font-size:clamp(36px,4.6cqw,52px);margin-bottom:18px}}
+@container(min-width:761px) and (max-width:999px) and (max-height:660px){.abre .wrap{min-height:200px;padding-block:14px}.portas a{min-height:0;padding-block:14px;gap:3px}.portas .seta{display:none}.portas b{font-size:20px}.portas span{font-size:14px}}
+@container(max-width:560px){.portas{grid-template-columns:minmax(0,1fr)}.portas a{min-height:0;padding:20px 60px 20px 18px}.portas .seta{position:absolute;right:18px;top:50%;margin:-14px 0 0}}
 @media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important}}
 </style><link rel="stylesheet" href="tema.css"></head><body>
 <svg hidden><symbol id="s" viewBox="0 0 24 24"><path d="M4 12h16M13.5 5.5 20 12l-6.5 6.5"/></symbol></svg>
-<header class="topo"><a class="marca" href="#inicio">Núcleo da Família</a>
+<button id="pula" type="button">Ir para o conteúdo</button>
+<header class="topo"><a class="marca" href="#inicio">Núcleo da Família</a><b id="aqui"></b>
+<button id="buscar" type="button" aria-label="Buscar em todo o site" aria-keyshortcuts="Control+K"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4.5 4.5"/></svg><span>Buscar</span><kbd>Ctrl K</kbd></button><button id="outra" type="button" hidden>Próxima pessoa</button>
 <button id="menu" type="button" aria-expanded="false" aria-controls="nav"><span>Menu</span><i></i></button>
-<nav id="nav" aria-label="Áreas do site"><a href="#inicio">Início</a><a href="#documentos">Documentos</a><a href="#atendimento" data-area="atendimento">Atendimento</a><a href="#defesa">Defesa</a><a href="#manifestacoes" data-area="pecas">Peças</a></nav><button id="buscar" type="button" aria-label="Buscar em todo o site" aria-keyshortcuts="Control+K"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4.5 4.5"/></svg><span>Buscar</span><kbd>Ctrl K</kbd></button><button id="outra" type="button" hidden>Próxima pessoa</button></header>
-<div class="sub" role="navigation" aria-label="Atendimento" id="sub-atendimento" hidden><a href="#atendimento">Roteiro</a><a href="#orientacoes">Orientações</a><a href="#andamento">Andamento do processo</a><a href="#contatos">Contatos</a></div>
-<div class="sub" role="navigation" aria-label="Peças" id="sub-pecas" hidden><a href="#manifestacoes">Manifestações</a><a href="#modelos">Modelos</a><a href="#jurisprudencia">Jurisprudência</a><a href="#calculadora">Cálculo</a><a href="#correcao">Correção</a></div>
+<nav id="nav" aria-label="Áreas do site"><a href="#inicio">Início</a>
+<a href="#documentos">Documentos</a>
+<a href="#atendimento" data-area="atendimento">Atendimento</a>
+<div class="sub fora" role="group" aria-label="Atendimento" id="sub-atendimento"><a href="#atendimento">Roteiro</a><a href="#orientacoes">Orientações</a><a href="#andamento">Andamento do processo</a><a href="#contatos">Contatos</a></div>
+<a href="#defesa">Defesa</a>
+<a href="#manifestacoes" data-area="pecas">Peças</a>
+<div class="sub fora" role="group" aria-label="Peças" id="sub-pecas"><a href="#manifestacoes">Manifestações</a><a href="#modelos">Modelos</a><a href="#jurisprudencia">Jurisprudência</a><a href="#calculadora">Cálculo</a><a href="#correcao">Correção</a></div>
+<div class="pes"><button id="escuro" type="button">Tema escuro</button><button id="letra" type="button" aria-label="Letra e acessibilidade"><span aria-hidden="true">Aa </span>Letra</button></div>
+</nav></header>
 <dialog id="cmd" aria-label="Buscar em todo o site"><input id="ir2" type="search" aria-label="O que você procura?" placeholder="O que você procura?" autocomplete="off"><div id="acha2"></div><p class="pe">Setas para escolher, Enter para abrir, Esc para fechar.</p></dialog>
+<dialog id="ajustes" aria-labelledby="ajt"><form method="dialog"><h2 id="ajt">Letra e acessibilidade</h2><p class="mut">Vale para todas as telas, neste navegador.</p>
+<fieldset><legend>Tema</legend><div class="seg"><label><input type="radio" name="tema" value="light">Claro</label><label><input type="radio" name="tema" value="dark">Escuro</label><label><input type="radio" name="tema" value="">Do aparelho</label></div></fieldset>
+<fieldset><legend>Tamanho da letra</legend><div class="seg"><label><input type="radio" name="letra" value="1" aria-label="Normal"><span style="font-size:15px">A</span></label><label><input type="radio" name="letra" value="1.1" aria-label="Um pouco maior"><span style="font-size:17px">A</span></label><label><input type="radio" name="letra" value="1.25" aria-label="Grande"><span style="font-size:20px">A</span></label><label><input type="radio" name="letra" value="1.4" aria-label="Muito grande"><span style="font-size:23px">A</span></label><label><input type="radio" name="letra" value="1.6" aria-label="A maior"><span style="font-size:27px">A</span></label></div></fieldset>
+<fieldset><legend>Leitura</legend><label class="ch"><input type="checkbox" name="contraste">Mais contraste nas letras e linhas</label><label class="ch"><input type="checkbox" name="espaco">Mais espaço entre letras e linhas</label><label class="ch"><input type="checkbox" name="parado">Parar os movimentos da tela</label></fieldset>
+<div class="fim"><button class="sim">Pronto</button><button type="button" id="ajpadrao">Voltar ao normal</button></div></form></dialog>
 <dialog id="troca" aria-labelledby="trocat"><form method="dialog"><h2 id="trocat">Atender a próxima pessoa?</h2><p>Isto apaga o que foi preenchido em todas as ferramentas. Antes, confira se você já copiou o texto para o SOLAR e baixou a peça.</p><div><button class="sim" value="sim">Apagar e começar</button><button value="">Voltar</button></div></form></dialog>
 <noscript>Ative o JavaScript para usar o site.</noscript>
 <div class="falta" id="falta" role="alert" hidden><b>O site está incompleto.</b> Extraia o zip inteiro e abra o ABRIR AQUI de dentro da pasta extraída, ao lado da pasta “arquivos”.</div>
-<div id="palco">
+<div id="palco" tabindex="-1">
 <div class="tela" id="t-inicio">
 <div class="abre"><canvas id="figura" aria-hidden="true"></canvas><div class="wrap"><div class="dentro">
 <div id="resto" hidden><span>As ferramentas ainda têm os dados do último atendimento.</span><button type="button" id="outra2">Próxima pessoa</button></div>
@@ -181,7 +227,7 @@ input{font:inherit;color:inherit;width:100%;max-width:560px;min-height:48px;padd
 <div class="estante"><div id="indice" role="group" aria-label="Ir para um grupo"></div><div id="grupos"></div></div>
 </div></div>
 </div>
-<script src="figura.js?v=3783af2e"></script>
+<script src="figura.js?v=d0c1dc86"></script>
 <script src="modelos.js?v=8b667f0b"></script>
 <script>
 {
@@ -189,24 +235,36 @@ const BASE="";  // no zip, os arquivos ficam na pasta "arquivos/"
 const MODELOS=window.TEM_MODELOS||[],$=i=>document.getElementById(i),raiz=document.documentElement;
 /* Para trocar ou incluir uma ferramenta: nome da aba (#...), arquivo, título e palavras que a busca reconhece */
 const FERRAMENTAS={
-documentos:["documentos.html?v=2489ec95","Documentos por ação","espera fila ficha fichas chegada folha perguntas formulario triagem recepcao problema lista documento falta faltando certidao cadastro rg cpf identidade comprovante residencia renda hipossuficiencia declaracao luz agua segunda via tutela adocao internacao alimentos guarda divorcio uniao estavel paternidade curatela alvara registro nome"],
-atendimento:["atendimento.html?v=84b6ca48","Roteiro de atendimento","inicial peticao acao caso novo consulta orientacao rapida duvida registro entrevista autismo deficiencia bpc violencia solar perguntas continuar retorno codigo observacao gastos alimentos pensao gravidicos avos guarda convivencia visitas divorcio uniao estavel paternidade filiacao socioafetiva curatela interdicao decisao apoiada alvara registro nome abandono afetivo internacao afastamento lar protecao separacao"],
-defesa:["defesa.html?v=87e1f44d","Roteiro de defesa","contestacao defender prazo citacao citado intimacao intimado mandado oficial justica reu audiencia processado resposta"],
-andamento:["andamento.html?v=bced7ddc","Andamento do processo","pje movimentacao consulta significa significado explicar processo juiz conclusos despacho decisao liminar sentenca procedente arquivado transito julgado parado suspenso mandado edital recurso folha assistido"],
-contatos:["contatos.html?v=b32d2889","Contatos da Defensoria","contato telefone endereco onde fica local horario lugar nucleo encaminhar whatsapp email mapa bairro municipio mangabeira saude mulher consumidor idoso crime plantao ouvidoria dpu inss feriado recesso alo patos campina grande sousa cajazeiras guarabira bayeux cabedelo conde rita sape"],
-orientacoes:["orientacoes.html?v=2831dfbe","Orientações para o assistido","folha explicar voltar assistido proximo passo retorno alimentos guarda divorcio curatela"],
-manifestacoes:["manifestacoes.html?v=8fd6ffcb","Manifestações rápidas","andamento peticao intimacao mandado prisao preso desempregado mudou endereco telefone testemunha audiencia debito quitacao parcelamento dna desistencia habilitacao dados bancarios laudo desconto folha"],
-calculadora:["calculadora.html?v=c3dbad87","Calculadora do débito de alimentos","calculo calcular conta quanto deve divida valor debito planilha 13 pensao alimentos atraso juros correcao selic ipca execucao prisao penhora"],
-jurisprudencia:["jurisprudencia.html?v=e8f5c8fe","Pesquisa de jurisprudência","julgado precedente citacao stj tjpb stf tribunal sumula tese ementa acordao"],
-correcao:["correcao.html?v=0af33c0a","Correção de peças","corrigir revisar conferir peca protocolo pje"]};
+documentos:["documentos.html?v=09c0bb79","Documentos por ação","espera fila ficha fichas chegada folha perguntas formulario triagem recepcao problema lista documento falta faltando certidao cadastro rg cpf identidade comprovante residencia renda hipossuficiencia declaracao luz agua segunda via tutela adocao internacao alimentos guarda divorcio uniao estavel paternidade curatela alvara registro nome"],
+atendimento:["atendimento.html?v=bd7db221","Roteiro de atendimento","inicial peticao acao caso novo consulta orientacao rapida duvida registro entrevista autismo deficiencia bpc violencia solar perguntas continuar retorno codigo observacao gastos alimentos pensao gravidicos avos guarda convivencia visitas divorcio uniao estavel paternidade filiacao socioafetiva curatela interdicao decisao apoiada alvara registro nome abandono afetivo internacao afastamento lar protecao separacao"],
+defesa:["defesa.html?v=c7b2c79b","Roteiro de defesa","contestacao defender prazo citacao citado intimacao intimado mandado oficial justica reu audiencia processado resposta"],
+andamento:["andamento.html?v=92cc9120","Andamento do processo","pje movimentacao consulta significa significado explicar processo juiz conclusos despacho decisao liminar sentenca procedente arquivado transito julgado parado suspenso mandado edital recurso folha assistido"],
+contatos:["contatos.html?v=1d8554f4","Contatos da Defensoria","contato telefone endereco onde fica local horario lugar nucleo encaminhar whatsapp email mapa bairro municipio mangabeira saude mulher consumidor idoso crime plantao ouvidoria dpu inss feriado recesso alo patos campina grande sousa cajazeiras guarabira bayeux cabedelo conde rita sape"],
+orientacoes:["orientacoes.html?v=0dce664e","Orientações para o assistido","folha explicar voltar assistido proximo passo retorno alimentos guarda divorcio curatela"],
+manifestacoes:["manifestacoes.html?v=dac239fa","Manifestações rápidas","andamento peticao intimacao mandado prisao preso desempregado mudou endereco telefone testemunha audiencia debito quitacao parcelamento dna desistencia habilitacao dados bancarios laudo desconto folha"],
+calculadora:["calculadora.html?v=abbe59e7","Calculadora do débito de alimentos","calculo calcular conta quanto deve divida valor debito planilha 13 pensao alimentos atraso juros correcao selic ipca execucao prisao penhora"],
+jurisprudencia:["jurisprudencia.html?v=a1032730","Pesquisa de jurisprudência","julgado precedente citacao stj tjpb stf tribunal sumula tese ementa acordao"],
+correcao:["correcao.html?v=f6b56643","Correção de peças","corrigir revisar conferir peca protocolo pje"]};
 const quadros={};
 
 /* ---------- abas ---------- */
-const tema=q=>q.contentWindow?.postMessage({portal:"tema",valor:raiz.dataset.theme||""},"*");
+const tema=q=>q.contentWindow?.postMessage({portal:"tema",valor:raiz.dataset.theme||"",leitura:Object.fromEntries(AJUSTES.LIGA.map(l=>[l,!!raiz.dataset[l]]))},"*");
 const menu=s=>{raiz.classList.toggle("menu",s);$("menu").setAttribute("aria-expanded",s);$("menu").firstElementChild.textContent=s?"Fechar":"Menu"};
 $("menu").onclick=()=>menu(!raiz.classList.contains("menu"));
 addEventListener("keydown",e=>{if(e.key=="Escape"&&raiz.classList.contains("menu")){menu(false);$("menu").focus()}});
 $("nav").addEventListener("click",e=>{if(e.target.closest("a"))menu(false)});
+/* no celular, a barra diz em que tela a pessoa está */
+const nomeTela=v=>FERRAMENTAS[v]?.[1]||document.querySelector('nav a[href="#'+v+'"]:not([data-area]):not([data-cad])')?.textContent||document.querySelector('.sub a[href="#'+v+'"]')?.textContent||"Início";
+const aqui=v=>{$("aqui").textContent=v=="inicio"?"":v=="cadastro"?["Cadastro",document.querySelector("nav a[data-cad][aria-current]")?.textContent].filter(Boolean).join(": "):nomeTela(v)};
+$("pula").onclick=()=>{const q=document.querySelector("#palco>iframe:not([hidden]),.tela:not([hidden]) iframe");q?(q.focus(),q.contentWindow?.focus()):$("palco").focus()};
+/* tema, letra e leitura */
+{const d=$("ajustes"),f=d.querySelector("form"),esc=matchMedia("(prefers-color-scheme:dark)"),ligado=()=>{const t=raiz.dataset.theme;return t?t=="dark":esc.matches};
+const pinta=()=>{const a=AJUSTES.ler();$("escuro").textContent=ligado()?"Tema claro":"Tema escuro";f.elements.tema.value=a.tema;f.elements.letra.value=String(a.letra);for(const l of AJUSTES.LIGA)f.elements[l].checked=!!a[l]};
+$("escuro").onclick=()=>AJUSTES.muda({tema:ligado()?"light":"dark"});
+$("letra").onclick=()=>{menu(false);pinta();d.showModal()};d.addEventListener("click",e=>{if(e.target==d)d.close()});
+f.addEventListener("change",e=>{const c=e.target;AJUSTES.muda({[c.name]:c.type=="checkbox"?c.checked:c.name=="letra"?+c.value:c.value})});
+$("ajpadrao").onclick=()=>AJUSTES.muda({tema:"",letra:1,contraste:false,espaco:false,parado:false});
+addEventListener("ajustes",pinta);esc.addEventListener("change",pinta);pinta()}
 function mostra(){
   let v=location.hash.slice(1);if(!FERRAMENTAS[v]&&v!="modelos")v="inicio";
   menu(false);fecha();
@@ -216,10 +274,10 @@ function mostra(){
     q.onload=()=>{tema(q);vigia(q,v);try{q.contentWindow.addEventListener("keydown",ATALHO)}catch(x){}q.dataset.ok=1;if(v=="manifestacoes")entrega();if(v=="jurisprudencia")leva();passa(v)};quadros[v]=q;$("palco").append(q)}
   for(const k in quadros)quadros[k].hidden=k!=v;
   passa(v);resta(v);
-  /* a área acesa no menu é a que contém a tela; a segunda linha mostra as telas dela */
-  let area="";for(const s of document.querySelectorAll(".sub")){const n=s.id.slice(4);if(s.querySelector('a[href="#'+v+'"]'))area=n;s.hidden=area!=n}
-  for(const a of document.querySelectorAll("nav a,.sub a"))a.hash=="#"+v||area&&a.dataset.area==area?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current");
-  document.querySelector(".sub:not([hidden]) [aria-current]")?.scrollIntoView({block:"nearest",inline:"center"});
+  /* a área acesa no menu é a que contém a tela; abaixo dela ficam as telas da área. As telas do Cadastro (data-cad) quem acende é o próprio Cadastro */
+  let area="";for(const s of document.querySelectorAll(".sub")){const n=s.id.slice(4),tem=!!s.querySelector('a[href="#'+v+'"]');if(tem)area=n;s.classList.toggle("fora",!tem)}
+  for(const a of document.querySelectorAll("nav a:not([data-cad])"))a.hash=="#"+v||area&&a.dataset.area==area?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current");
+  aqui(v)
 }
 /* conta da calculadora: guarda até a aba de Manifestações abrir */
 let conta=null;const entrega=()=>{const q=quadros.manifestacoes;if(conta&&q?.dataset.ok){q.contentWindow.postMessage({portal:"debito",valor:conta},"*");conta=null}};
@@ -242,7 +300,7 @@ function limpaTudo(){for(const k of DAPESSOA){quadros[k]?.remove();delete quadro
 $("outra").onclick=$("outra2").onclick=()=>$("troca").showModal();
 $("troca").addEventListener("close",()=>{if($("troca").returnValue=="sim")limpaTudo();$("troca").returnValue=""});
 addEventListener("beforeunload",e=>{if(usou){e.preventDefault();e.returnValue=""}});addEventListener("saindo",()=>marca(false));
-new MutationObserver(()=>Object.values(quadros).forEach(tema)).observe(raiz,{attributes:true,attributeFilter:["data-theme"]});
+new MutationObserver(()=>Object.values(quadros).forEach(tema)).observe(raiz,{attributes:true,attributeFilter:["data-theme",...AJUSTES.LIGA.map(l=>"data-"+l)]});
 
 /* ---------- baixar arquivos ---------- */
 function baixar(nome,dado){const a=document.createElement("a");a.href=URL.createObjectURL(dado);a.download=nome;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),9e3)}
@@ -308,8 +366,8 @@ function resultados(txt){
 function acha(){const v=$("ir").value,c=$("acha");if(!busca(v).length)return fecha();c.replaceChildren(...resultados(v));c.scrollTop=0;c.hidden=false}
 /* a mesma busca em qualquer tela. Vazia, mostra todas as telas */
 function acha2(){const v=$("ir2").value,c=$("acha2");
-  c.replaceChildren(...(busca(v).length?resultados(v):[...document.querySelectorAll("nav a:not([data-area]),.sub a:not([hidden])")].map(x=>{const a=document.createElement("a");a.href=x.hash;a.textContent=FERRAMENTAS[x.hash.slice(1)]?.[1]||x.textContent;return a})));c.scrollTop=0}
-const abreBusca=()=>{if($("cmd").open||raiz.classList.contains("fechado")||$("troca").open)return;menu(false);$("ir2").value="";acha2();$("cmd").showModal();$("ir2").focus()};
+  c.replaceChildren(...(busca(v).length?resultados(v):[...document.querySelectorAll("nav a:not([data-area]):not([data-cad]):not([hidden])")].map(x=>{const a=document.createElement("a");a.href=x.hash;a.textContent=FERRAMENTAS[x.hash.slice(1)]?.[1]||x.textContent;return a})));c.scrollTop=0}
+const abreBusca=()=>{if($("cmd").open||raiz.classList.contains("fechado")||$("troca").open||$("ajustes").open)return;menu(false);$("ir2").value="";acha2();$("cmd").showModal();$("ir2").focus()};
 const ATALHO=e=>{if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&!e.altKey&&e.key.toLowerCase()=="k"){e.preventDefault();$("cmd").open?$("cmd").close():abreBusca()}};window.ATALHO=ATALHO;addEventListener("keydown",ATALHO);
 $("buscar").onclick=abreBusca;$("ir2").addEventListener("input",acha2);if(/Mac|iPhone|iPad/.test(navigator.platform))document.querySelector("#buscar kbd").textContent="⌘ K";
 $("cmd").addEventListener("click",e=>{if(e.target==$("cmd")||e.target.closest("a"))$("cmd").close()});

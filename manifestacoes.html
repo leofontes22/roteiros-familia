@@ -350,7 +350,7 @@ if(parent!==window){
   const pede=(portal,x)=>new Promise(r=>{const id=++n;espera[id]=r;parent.postMessage({portal,id,...x},"*")});
   addEventListener("message",e=>{if(e.source!==parent||!e.data)return;const m=e.data;
     if(m.portal=="resposta"&&espera[m.id]){espera[m.id](m.ok);delete espera[m.id]}
-    if(m.portal=="tema"){if(m.valor)document.documentElement.dataset.theme=m.valor;else delete document.documentElement.dataset.theme}});
+    if(m.portal=="tema"){if(m.valor)document.documentElement.dataset.theme=m.valor;else delete document.documentElement.dataset.theme;for(const k in m.leitura||{})m.leitura[k]?document.documentElement.dataset[k]="1":delete document.documentElement.dataset[k]}});
   addEventListener("click",e=>{const a=e.target.closest?.("[data-aba]");if(a){e.preventDefault();parent.postMessage({portal:"abrir",id:0,valor:a.dataset.aba},"*")}});
   window.portal={use:async c=>c=="downloads"&&await pede("pode")?{save:async({filename,data})=>{if(!await pede("baixar",{nome:filename,dado:data instanceof Blob?data:new Blob([data])}))throw Error("não salvo")}}:null};
 }

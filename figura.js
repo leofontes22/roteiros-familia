@@ -1,7 +1,7 @@
 /* Figura de pontos: uma família e uma pessoa em cadeira de rodas, nas cores da faixa do timbrado.
    Os pontos se juntam ao abrir e se afastam do ponteiro. Parada, não gasta processamento. */
 window.FIGURA=(()=>{
-const L=600,A=430,calmo=matchMedia("(prefers-reduced-motion:reduce)"),escuro=matchMedia("(prefers-color-scheme:dark)");
+const L=600,A=430,menos=matchMedia("(prefers-reduced-motion:reduce)"),calmo={get matches(){return menos.matches||!!document.documentElement.dataset.parado}},escuro=matchMedia("(prefers-color-scheme:dark)");
 let base;
 function pontos(){
   if(base)return base;
@@ -28,7 +28,7 @@ return (cv,pos)=>{
   const dark=()=>{const t=document.documentElement.dataset.theme;return t?t=="dark":escuro.matches};
   const monta=()=>{
     const r=cv.getBoundingClientRect();if(!r.width||!r.height)return;
-    w=r.width;h=r.height;const dp=Math.min(2,devicePixelRatio||1);cv.width=w*dp;cv.height=h*dp;x.setTransform(dp,0,0,dp,0,0);
+    w=cv.clientWidth;h=cv.clientHeight;const dp=Math.min(2,(devicePixelRatio||1)*r.width/w);cv.width=w*dp;cv.height=h*dp;x.setTransform(dp,0,0,dp,0,0);
     const q=pos(w,h);k=q.larg/L;const l=dark()?ES:CL,ant=P;
     P=pontos().map(([a,b],i)=>{const X=q.x+a*k,Y=q.y+b*k,o=ant[i];return {X,Y,x:o?o.x:X+(Math.random()-.5)*w*.9,y:o?o.y:Y+(Math.random()-.5)*h*1.1,u:0,v:0,m:.045+Math.random()*.05,r:(2.05+Math.sin(a*.05+b*.03)*.55)*k,c:cor((a-60)/500,l)}});
     if(calmo.matches)for(const p of P){p.x=p.X;p.y=p.Y}
@@ -43,7 +43,7 @@ return (cv,pos)=>{
     desenha();if(e>.02)vai()};
   const vai=()=>{if(!anda&&!calmo.matches)anda=requestAnimationFrame(passo)};
   const dono=cv.parentElement;
-  dono.addEventListener("pointermove",e=>{if(e.pointerType=="touch")return;const r=cv.getBoundingClientRect();mx=e.clientX-r.left;my=e.clientY-r.top;vai()});
+  dono.addEventListener("pointermove",e=>{if(e.pointerType=="touch")return;const r=cv.getBoundingClientRect();const z=r.width/(w||r.width);mx=(e.clientX-r.left)/z;my=(e.clientY-r.top)/z;vai()});
   dono.addEventListener("pointerleave",()=>{mx=my=-1e4;vai()});
   const ob=new ResizeObserver(()=>{if(!cv.isConnected)return fim();monta()});ob.observe(cv);
   const tm=new MutationObserver(monta);tm.observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
