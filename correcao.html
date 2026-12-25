@@ -617,7 +617,7 @@ const DIGITA={incialmente:"inicialmente","côjuge":"cônjuge","cônjugue":"cônj
 const LT="A-Za-zÀ-ÖØ-öø-ÿ",ESCRITA=[
 [new RegExp(`(?<![${LT}@./-])(${Object.keys(DIGITA).join("|")})(?![${LT}@-]|\\.[a-z])`,"gi"),m=>{const p=DIGITA[m.toLowerCase()];return m==m.toUpperCase()?p.toUpperCase():m[0]!=m[0].toLowerCase()?p[0].toUpperCase()+p.slice(1):p},"Há palavra escrita errado."],
 [/(?<![\w@./-])(?:whats?[zs]?app?|whatzapp?|watts?app?|whatssapp?|WHATZAPP)(?![\w@-]|\.[a-z])/gi,m=>m=="WHATSAPP"?m:"WhatsApp","Há palavra escrita errado."],
-[/(?<=[vV][êe]m,? respeitosamente,? |, |^)pelos através d/g,()=>"através d","Há palavra escrita errado."],
+[/(?<=[vV][êe]m,? respeitosamente,? |, |^)pelos através (?=d)/g,()=>"através ","Há palavra escrita errado."],
 [/(?<=[\s(])á(?=\s+[a-zà-ÿ]{3,})(?!\s+(?:anos|meses|dias|muito|cerca|mais|quase|aproximadamente|pouco|tempos|\d))/g,()=>"à","Há crase escrita com acento trocado."],
 [new RegExp(`(?<![${LT}-])(de|da|do|das|dos|que|em|no|na|nos|nas|com|para|por|ao|os|as|um|uma|ocorra|pela|pelo|seu|sua) \\1(?![${LT}-])`,"g"),(m)=>m.split(" ")[0],"Há palavra repetida."],
 [/(?<=[\wÀ-ÿ,;.)]) {2,}(?=[\wÀ-ÿ(“"])/g,()=>" ","Há espaços a mais entre as palavras."],
@@ -662,8 +662,8 @@ function conferir(peca,{acs=[],salario=0,hoje=new Date(),antigos=[]}={}){
    const rp=(de,para)=>{const x=t.slice(m.index).match(de);return x&&!(rep&&ass)&&(t.match(/nascid[oa]/gi)||[]).length<2?{k:m.index+x.index,n:x[0].length,to:x[0].replace(de,para)}:null},so1=(t.match(/nascid[oa]/gi)||[]).length<2?"cor":"ver",rep=/neste ato,?\s+(devidamente\s+)?representad/i.test(r),ass=/neste ato,?\s+(devidamente\s+)?assistid/i.test(r),men=/\bmenor\b|imp[úu]bere/i.test(t.slice(Math.max(0,m.index-60),m.index));
    if(d>hoje)add("repres","cor","Há data de nascimento no futuro.",p,q);
    else if(id>=18&&(rep||ass||men))add("repres",so1,"Pela data de nascimento, a pessoa já é maior de idade. Corrigir quem figura como parte.",p,q);
-   else if(id>=16&&id<18&&(rep||/imp[úu]bere/i.test(t.slice(Math.max(0,m.index-60),m.index))))add("repres",so1,"Pela data de nascimento, tem 16 ou 17 anos: é assistido(a), não representado(a).",p,q,rp(/(neste ato,?\s+(?:devidamente\s+)?)representad/i,"$1assistid"));
-   else if(id<16&&ass)add("repres",so1,"Pela data de nascimento, tem menos de 16 anos: é representado(a), não assistido(a).",p,q,rp(/(neste ato,?\s+(?:devidamente\s+)?)assistid/i,"$1representad"))}});
+   else if(id>=16&&id<18&&(rep||/imp[úu]bere/i.test(t.slice(Math.max(0,m.index-60),m.index))))add("repres",so1,"Pela data de nascimento, tem 16 ou 17 anos: é assistido(a), não representado(a).",p,q,rp(/(neste ato,?\s+(?:devidamente\s+)?)representad([oa]s?(?:\(a\))?)/i,"$1assistid$2"));
+   else if(id<16&&ass)add("repres",so1,"Pela data de nascimento, tem menos de 16 anos: é representado(a), não assistido(a).",p,q,rp(/(neste ato,?\s+(?:devidamente\s+)?)assistid([oa]s?(?:\(a\))?)/i,"$1representad$2"))}});
  if(tem(...PROC,"exe")){const n=[...new Set(corpo.flatMap(p=>p.t.match(/\d{7}-\d{2}\.\d{4}\.\d\.\d{2}\.\d{4}/g)||[]))];if(!n.length)add("nproc","ver","Não achei o número do processo.");else if(n.length>1)add("nproc","ver",`Aparecem ${n.length} números de processo diferentes. Conferir se todos são deste caso.`,acha(new RegExp(n[1].replace(/\./g,"\\.")))?.p,n[1])}
  const cab=P.slice(0,12).map(p=>p.t).join("\n");if(!/vara|ju[íi]zo|juizado|tribunal/i.test(cab))add(tem(...PROC)?"nproc":"juizo","ver","Não achei o endereçamento no começo da peça.");
 
