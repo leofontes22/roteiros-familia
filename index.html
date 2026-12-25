@@ -104,6 +104,7 @@ iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(
 h1,h2,p{margin:0 0 10px}p{max-width:66ch}h2{font-size:22px;line-height:1.25}.mut{color:var(--mut);font-size:14px}
 
 /* início */
+#t-modelos .wrap{padding-top:clamp(16px,1.8cqw,24px)}#t-modelos h1{font-size:clamp(24px,2.3cqw,32px)}
 .abre{position:relative;z-index:2}.abre canvas{z-index:0}.abre .wrap{position:relative}
 .abre canvas{position:absolute;inset:0;width:100%;height:100%}
 .abre .wrap{display:flex;flex-direction:column;justify-content:center;min-height:clamp(400px,calc(100cqh - 267px),600px);padding-block:36px}
@@ -220,8 +221,9 @@ input{font:inherit;color:inherit;width:100%;max-width:560px;min-height:48px;padd
 <details><summary>O que fica salvo e o que não fica</summary><p>O que você digita nas ferramentas fica só nesta aba do navegador e some quando ela é fechada. Nada é enviado ao SOLAR ou ao PJe, e uma pessoa não vê o que a outra preencheu.</p></details></div>
 </div></div>
 <div class="tela" id="t-modelos" hidden><div class="wrap">
-<h1>Modelos em Word</h1>
-<p>Amarelo é campo para preencher. Cinza é orientação, para apagar antes de protocolar. Os modelos não têm dados de assistidos e ainda aguardam a revisão final do Núcleo.</p>
+<header><h1>Modelos em Word</h1>
+<p>Escolha o modelo e baixe em Word, já no timbrado.</p>
+<details class="como"><summary>Como funciona</summary><p>Amarelo é campo para preencher. Cinza é orientação, para apagar antes de protocolar. Os modelos não têm dados de assistidos e ainda aguardam a revisão final do Núcleo.</p></details></header>
 <label for="busca">Buscar modelo</label><input id="busca" type="search" placeholder="Ex.: guarda, parcelamento, DNA" autocomplete="off">
 <p class="mut" id="achou" role="status" style="margin-top:8px"></p>
 <div class="estante"><div id="indice" role="group" aria-label="Ir para um grupo"></div><div id="grupos"></div></div>
@@ -239,11 +241,11 @@ documentos:["documentos.html?v=09c0bb79","Documentos por ação","espera fila fi
 atendimento:["atendimento.html?v=bd7db221","Roteiro de atendimento","inicial peticao acao caso novo consulta orientacao rapida duvida registro entrevista autismo deficiencia bpc violencia solar perguntas continuar retorno codigo observacao gastos alimentos pensao gravidicos avos guarda convivencia visitas divorcio uniao estavel paternidade filiacao socioafetiva curatela interdicao decisao apoiada alvara registro nome abandono afetivo internacao afastamento lar protecao separacao"],
 defesa:["defesa.html?v=c7b2c79b","Roteiro de defesa","contestacao defender prazo citacao citado intimacao intimado mandado oficial justica reu audiencia processado resposta"],
 andamento:["andamento.html?v=92cc9120","Andamento do processo","pje movimentacao consulta significa significado explicar processo juiz conclusos despacho decisao liminar sentenca procedente arquivado transito julgado parado suspenso mandado edital recurso folha assistido"],
-contatos:["contatos.html?v=1d8554f4","Contatos da Defensoria","contato telefone endereco onde fica local horario lugar nucleo encaminhar whatsapp email mapa bairro municipio mangabeira saude mulher consumidor idoso crime plantao ouvidoria dpu inss feriado recesso alo patos campina grande sousa cajazeiras guarabira bayeux cabedelo conde rita sape"],
+contatos:["contatos.html?v=8a97321b","Contatos da Defensoria","contato telefone endereco onde fica local horario lugar nucleo encaminhar whatsapp email mapa bairro municipio mangabeira saude mulher consumidor idoso crime plantao ouvidoria dpu inss feriado recesso alo patos campina grande sousa cajazeiras guarabira bayeux cabedelo conde rita sape"],
 orientacoes:["orientacoes.html?v=0dce664e","Orientações para o assistido","folha explicar voltar assistido proximo passo retorno alimentos guarda divorcio curatela"],
 manifestacoes:["manifestacoes.html?v=dac239fa","Manifestações rápidas","andamento peticao intimacao mandado prisao preso desempregado mudou endereco telefone testemunha audiencia debito quitacao parcelamento dna desistencia habilitacao dados bancarios laudo desconto folha"],
-calculadora:["calculadora.html?v=abbe59e7","Calculadora do débito de alimentos","calculo calcular conta quanto deve divida valor debito planilha 13 pensao alimentos atraso juros correcao selic ipca execucao prisao penhora"],
-jurisprudencia:["jurisprudencia.html?v=a1032730","Pesquisa de jurisprudência","julgado precedente citacao stj tjpb stf tribunal sumula tese ementa acordao"],
+calculadora:["calculadora.html?v=e7434a3f","Cálculo do débito de alimentos","calculadora calculo calcular conta quanto deve divida valor debito planilha 13 pensao alimentos atraso juros correcao selic ipca execucao prisao penhora"],
+jurisprudencia:["jurisprudencia.html?v=fee731fd","Jurisprudência","pesquisa pesquisar julgado precedente citacao stj tjpb stf tribunal sumula tese ementa acordao"],
 correcao:["correcao.html?v=8ca621a3","Correção de peças","corrigir revisar conferir peca protocolo pje"]};
 const quadros={};
 

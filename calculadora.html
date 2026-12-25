@@ -82,9 +82,10 @@ try{Object.defineProperty(navigator,"clipboard",{value:{writeText:copia},configu
 </script>
 <link rel="stylesheet" href="tema.css"></head><body>
 <div class="wrap">
-<h1>Calculadora do débito de alimentos</h1>
+<header><h1>Cálculo do débito de alimentos</h1>
 <p>Preencha o que foi fixado e o que está em atraso. O total muda na hora.</p>
 <details class="como"><summary>Como funciona</summary><p>Soma as parcelas em atraso com correção, juros e pagamentos parciais. O total muda enquanto você preenche, e o que você digita fica só nesta aba do navegador.</p></details>
+</header>
 <div class="row" role="group" aria-label="O que calcular"><button data-aba-c="pen">Pensão em atraso</button><button data-aba-c="des">Despesas extras</button><button data-aba-c="val">Atualizar um valor</button><button data-aba-c="rap">Contas rápidas</button></div>
 <div id="corpo"></div>
 </div>

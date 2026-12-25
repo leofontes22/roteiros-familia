@@ -14,7 +14,7 @@ button{min-height:44px;padding:8px 14px;cursor:pointer;font-weight:600;font-size
 :focus-visible{outline:3px solid #2f6fed;outline-offset:2px}
 a{color:var(--ta);text-underline-offset:3px}
 #q{width:100%;min-height:60px;font-size:17px;padding:0 20px;border-color:light-dark(#aab6c2,#4a5866)}
-.wrap #q{border-radius:14px}.wrap{padding-top:clamp(22px,3vw,40px)!important}
+.wrap #q{border-radius:14px}.wrap h1{margin-top:0}
 .fora{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;margin:12px 0 0;font-size:15px}
 .fora a,.fora button{min-height:44px;display:inline-flex;align-items:center;font-weight:600;font-size:15px}
 .fora button{border:0;padding:0;color:var(--ta);background:none;text-decoration:underline;text-underline-offset:3px}
@@ -65,8 +65,9 @@ try{Object.defineProperty(navigator,"clipboard",{value:{writeText:copia},configu
 </script>
 <link rel="stylesheet" href="tema.css"></head><body>
 <div class="wrap">
-<header><h1>Pesquisa de jurisprudência</h1>
-<p>Escreva o assunto como você falaria, ou cole uma citação para saber se ela já foi conferida.</p></header>
+<header><h1>Jurisprudência</h1>
+<p>Escreva o assunto como você falaria, ou cole uma citação para conferir.</p>
+<details class="como"><summary>Como funciona</summary><p>A pesquisa mostra primeiro os julgados já lidos no site do tribunal, com a citação pronta para copiar. Os outros acórdãos vêm da base oficial do tribunal, sem seleção por tese: leia antes de citar. Colando uma citação, a tela diz se ela já foi conferida.</p></details></header>
 <input id="q" type="search" aria-label="Pesquisar jurisprudência" placeholder="Ex.: pai desempregado, avó pede guarda, REsp 2.204.793" autocomplete="off">
 <div class="fora"><span>Pesquisar também em:</span><a id="e-stj" target="_blank" rel="noopener noreferrer">STJ</a><button type="button" id="e-tjpb">TJPB</button><a id="e-stf" target="_blank" rel="noopener noreferrer">STF</a><button type="button" id="e-maria">Maria</button></div>
 <p class="mut">Esses sites recebem o que você escreveu: não use nome nem dado de assistido.</p>
