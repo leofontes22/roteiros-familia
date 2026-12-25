@@ -1206,7 +1206,7 @@ const TIMBRE={
 /* PETIÇÃO INICIAL: monta a peça a partir das respostas.
    Os textos de lei e julgados estão em T, tirados dos modelos corrigidos do Núcleo. Para mudar o texto de uma ação, procure o nome dela abaixo.
    O que não foi respondido vira [campo em amarelo§pergunta]. Nada é presumido. */
-const SALARIO={2026:1621};
+const SALARIO={2026:1621,2027:1743};
 const T={
 adc:"“[...] a presunção relativa de hipossuficiência a que se refere este item também se aplica aos assistidos pela Defensoria Pública [...]” (STF, ADC 80, Redator para o acórdão Min. Gilmar Mendes, Plenário, julgado em 03/09/2026, ata publicada no DJe em 16/09/2026)",
 gratM:"A parte autora é criança/adolescente, não possui renda própria e é assistida pela Defensoria Pública, não dispondo de recursos para arcar com as custas e despesas do processo, conforme declaração de hipossuficiência e comprovantes de renda do núcleo familiar em anexo. Faz jus, portanto, à gratuidade da justiça, com fundamento no art. 5º, inciso LXXIV, da Constituição Federal, nos arts. 98 e 99 do CPC, no art. 1º, §§ 2º e 3º, da Lei nº 5.478/68 e no art. 141, § 1º, da Lei nº 8.069/90 (ECA).",
@@ -1532,7 +1532,7 @@ function peticao(pc){if(pc.id=="exep")pc={...pc,id:"exe"};
   const c=smv?Math.round(smv*x)/100:0;return{p:pct(n+"%"),r:c?reais(c.toFixed(2).replace(".",",")):"R$ "+Y("VALOR SOBRE O SALÁRIO MÍNIMO VIGENTE, POR EXTENSO"),n:c}}
  const VP=valorPensao(idV,cru(idV),tipoV=="Percentual do salário mínimo");
  const usaPensao=is("ali")||oferta||pc.id=="gra"||pc.id=="avo";
- if(usaPensao){if(tipoV=="Valor em reais"){const m=reais(cru(idV)).match(/R\$ ([\d.,]+)/);const n=m&&smv?parseFloat(m[1].replace(/\./g,"").replace(",","."))/smv*100:0;al.push("O Núcleo pede a pensão sempre em percentual do salário mínimo."+(n?` ${m[0]} equivalem a cerca de ${n.toFixed(2).replace(".",",")}% do salário mínimo de 2026.`:" Converta o valor em percentual."))}
+ if(usaPensao){if(tipoV=="Valor em reais"){const m=reais(cru(idV)).match(/R\$ ([\d.,]+)/);const n=m&&smv?parseFloat(m[1].replace(/\./g,"").replace(",","."))/smv*100:0;al.push("O Núcleo pede a pensão sempre em percentual do salário mínimo."+(n?` ${m[0]} equivalem a cerca de ${n.toFixed(2).replace(".",",")}% do salário mínimo de ${new Date().getFullYear()}.`:" Converta o valor em percentual."))}
   if(tipoV=="Percentual da renda")al.push("O Núcleo pede a pensão sempre em percentual do salário mínimo. O percentual ficou em amarelo na peça.")}
  if(usaPensao&&!smv)al.push("O salário mínimo deste ano ainda não está nesta página. O valor em reais ficou em amarelo.");
  const conta=(()=>{const t=marc("pc")[0];if(!t)return Y("BANCO, AGÊNCIA, CONTA E TITULAR","pc");return t=="Precisa abrir conta"?Y("CONTA A SER ABERTA E INFORMADA NOS AUTOS","pc"):(t=="Pix"?"chave Pix ":"")+v("pc",0,"BANCO, AGÊNCIA, CONTA E TITULAR")})();
