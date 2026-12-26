@@ -643,7 +643,7 @@ function conferir(peca,{acs=[],salario=0,hoje=new Date(),antigos=[]}={}){
 
  /* campos por preencher */
  P.forEach(({t,y},p)=>{const v=[...y];for(const[a,b]of y){const q=t.slice(a,b);
-   if(/Fundo/i.test(t)&&/CNPJ|Fundo|dados banc|conta/i.test(q)&&!/\[Se /.test(q))add("amarelo","ver","Dados do Fundo Especial ainda não confirmados pelo Núcleo. Preencher ou retirar o trecho entre parênteses.",p,q,{k:a,n:b-a,campo:1});
+   if(/Fundo/i.test(t)&&/CNPJ|Fundo|dados banc|conta/i.test(q)&&!/\[Se /.test(q))add("amarelo","cor","Faltam os dados do Fundo Especial. São os que estão nos modelos do Núcleo.",p,q,{k:a,n:b-a,to:"CNPJ nº 10.733.319/0001-80, Conta Corrente nº 9475-7, Agência 1618-7, Banco do Brasil S/A",duv:/Fundo/i.test(q)?0:1});
    else add("amarelo","cor",/^\s*\[(Se|Usar|Caso|Tópico|Conferir|Responder|Repetir|Trocar|A tese)\b/.test(q)?"Apagar as orientações do modelo que ficaram no texto.":"Preencher os campos que ainda estão em amarelo ou destacados.",p,q,{k:a,n:b-a,campo:1})}
   const fora=(re,g,m)=>{for(const k of t.matchAll(re)){if(v.some(([a,b])=>k.index<b&&k.index+k[0].length>a))continue;add("amarelo",g,m,p,t.slice(Math.max(0,k.index-30),k.index+k[0].length+30),{k:k.index,n:k[0].trimEnd().length,campo:1})}};
   if(!cit[p])fora(/\[(?!\s*(\.{3}|…|sic)?\s*\])[^\]]{1,200}\]/gi,"cor","Preencher os campos que ficaram entre colchetes.");
