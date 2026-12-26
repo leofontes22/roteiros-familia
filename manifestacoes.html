@@ -342,7 +342,7 @@ function criar(el,dest){
   return{limpa,atualiza:()=>{if(R)pintaDocs()},temProcesso:()=>!!R}}
 return{criar}})();
 </script>
-<!--<LP--><style>body::before{display:none!important}</style>
+<style>.nocaso header{display:none!important}.nocaso .wrap{padding-top:16px}#lpd summary{cursor:pointer;min-height:44px;padding:10px 0;font-weight:600}</style><!--<LP--><style>body::before{display:none!important}</style>
 <script>
 /* Ponte com o site: baixar arquivos, copiar texto e seguir o tema claro ou escuro */
 if(parent!==window){
@@ -368,7 +368,7 @@ try{Object.defineProperty(navigator,"clipboard",{value:{writeText:copia},configu
 <!--LP>--><div id="lp"></div><!--<LP--><div class="grupos" id="ass"></div>
 <div class="cols"><main id="form"></main>
 <aside id="lado"><div class="st"><b id="n"></b><span id="nt" aria-live="polite"></span><button id="prox">Ir para o próximo</button></div><div id="al"></div>
-<div class="row"><button class="pri" id="baixa">Baixar em Word</button><button id="copia">Copiar texto</button><button id="solar">Copiar registro para o SOLAR</button><button id="novo">Nova manifestação</button><button id="ex">Ver exemplo fictício</button></div>
+<div class="row"><button class="pri" id="envia" hidden>Enviar para correção</button><button class="pri" id="baixa">Baixar em Word</button><button id="copia">Copiar texto</button><button id="solar">Copiar registro para o SOLAR</button><button id="novo">Nova manifestação</button><button id="ex">Ver exemplo fictício</button></div>
 <div id="folha" tabindex="0" role="region" aria-label="Prévia da peça"></div>
 <div id="docs"></div></aside></div></div>
 <div id="bar"><span id="barn"></span><button id="barb">Ver a peça</button></div>
@@ -751,6 +751,8 @@ function montar(S,modelo){
  else ab=N(V("nome"))+rep+", já "+ga("qualificado","qualificada","qualificado(a)")+" nos autos do processo em epígrafe, em que figura como "+PA+(tem("onome")||modelo||L.some(m=>!["hab","livre","cien"].includes(m))?", tendo como parte contrária "+N(V("onome")):"")+", por intermédio da Defensoria Pública do Estado da Paraíba, vem, respeitosamente, à presença de Vossa Excelência"+ate+", apresentar "+N("MANIFESTAÇÃO")+", para informar e ao final requerer:";
  cab.push({t:"p",x:ab});
  L.forEach(m=>MONTA[m]());
+ /* julgados escolhidos em "Procurar jurisprudência". O que o site do tribunal ainda precisa completar, como [UF], fica em amarelo */
+ const jl=(S.j||[]).filter(x=>limpa(x));if(jl.length){corpo.push({t:"p",x:"Nesse sentido é a jurisprudência:"});let br=false;for(const x of jl)corpo.push({t:"cit",x:limpa(x).replace(/\[(UF|RELATOR|CONFERIR[^\]]*)\]/g,(m,y)=>{br=true;return LAC+y+LSEP+"juris"+LFIM})});if(br)al.push("Há dado do julgado para completar, em amarelo. Confira no site do tribunal.");al.push("Leia a decisão inteira antes de citar.")}
  const fim=[];
  if(ped.length){fim.push({t:"h",x:"DOS PEDIDOS"},{t:"p",x:"Ante o exposto, requer-se a Vossa Excelência:"});
   ped.forEach((x,i)=>fim.push({t:"ped",x:String.fromCharCode(97+i)+") "+x+(i==ped.length-1?".":i==ped.length-2?"; e":";")}))}
@@ -877,7 +879,30 @@ const TIMBRE={
 </script>
 <script>
 {
-const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";"),KEY="manifestacoes-rapidas-1";
+/* Pesquisa de jurisprudência aberta por cima da peça que está sendo escrita (Manifestações e Cadastro).
+   É a própria jurisprudencia.html, com #usar no endereço. A peça recebe {q:trecho,c:citação,n:número} do julgado escolhido.
+   JurisPainel.abre(termo, aoEscolher, {base:"endereço do site", tjpb:async ano=>dados ou null}) */
+const JurisPainel=(()=>{let dl,q,ao,o,pronta=false,termo="";
+ const manda=()=>{if(pronta&&termo){q.contentWindow.postMessage({portal:"pesquisa",valor:termo},"*");termo=""}};
+ /* o tema, o tamanho da letra e o bloqueio por tempo parado valem também aqui dentro */
+ const veste=w=>{const r=document.documentElement;w.postMessage({portal:"tema",valor:r.dataset.theme||"",leitura:Object.fromEntries(["contraste","espaco","parado"].map(k=>[k,k in r.dataset]))},"*");try{let p=window;while(p!==p.parent){p=p.parent;if(p.VIGIA){p.VIGIA(w);break}}}catch(x){}};
+ const cria=()=>{dl=document.createElement("dialog");dl.setAttribute("aria-label","Procurar jurisprudência");dl.className="jp";
+  dl.innerHTML='<style>.jp{width:min(1180px,96vw);max-width:none;height:92vh;max-height:none;padding:0;border:0;border-radius:14px;overflow:hidden;background:var(--bg);color:var(--ink)}.jp[open]{display:flex;flex-direction:column}.jp::backdrop{background:#0008}.jp>div{display:flex;gap:8px 16px;align-items:center;justify-content:space-between;padding:10px 18px;border-bottom:1px solid var(--line)}.jp p{margin:0}.jp iframe{flex:1;width:100%;border:0;display:block}</style><div><p><b>Procurar jurisprudência.</b> Leia o julgado antes de usar.</p><button type="button">Fechar</button></div>';
+  dl.querySelector("button").onclick=()=>dl.close();document.body.append(dl);
+  q=document.createElement("iframe");q.title="Jurisprudência";q.onload=()=>{pronta=true;veste(q.contentWindow);manda()};q.src=(o.base||"")+"jurisprudencia.html#usar";dl.append(q);
+  addEventListener("message",async e=>{if(!q||e.source!==q.contentWindow)return;const m=e.data||{};
+   if(m.portal=="tjpb"){let v=null;try{v=await o.tjpb?.(m.a)}catch(x){}q.contentWindow.postMessage({portal:"tjpb",a:m.a,valor:v??null},"*")}
+   if(m.portal=="julgado"&&typeof m.c=="string"&&dl.open){dl.close();ao({q:String(m.q||""),c:m.c,n:String(m.n||"")})}})};
+ return{veste,abre(t,f,x={}){o=x;ao=f;termo=t||"";if(!dl)cria();dl.showModal();manda()}}})();
+
+/* aberta de dentro de um caso do Cadastro (#caso=ID): os dados vêm da ficha e a peça volta para o caso. O rascunho fica separado do da aba Manifestações */
+const NOCASO=parent!==window&&/^#caso=(\d+)$/.exec(location.hash)?.[1];let CASO=null;
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";"),KEY=NOCASO?"cadastro-nucleo-demo-man-"+NOCASO:"manifestacoes-rapidas-1";
+const temPainel=()=>typeof JurisPainel!="undefined"&&!!window.portal,JP={
+ tjpb:a=>new Promise(ok=>{const f=e=>{if(e.source!==parent||e.data?.portal!="tjpb"||e.data.a!=a)return;removeEventListener("message",f);clearTimeout(t);ok(e.data.valor)},t=setTimeout(()=>{removeEventListener("message",f);ok(null)},45000);addEventListener("message",f);parent.postMessage({portal:"tjpb",a},"*")})};
+/* o que pesquisar primeiro, pelo assunto marcado */
+const TERMO={end:"intimação endereço",nloc:"citação por edital endereço",pros:"abandono da causa",deb:"execução de alimentos prisão",parc:"parcelamento débito alimentar",prop:"parcelamento débito alimentar",just:"justificativa desemprego prisão",quit:"pagamento prisão alimentos",folha:"desconto em folha",banc:"levantamento alimentos",dna:"exame de dna",hab:"defensoria pública prazo em dobro"};
+const secJuris=()=>!temPainel()&&!(S.j||[]).length?"":`<section id="f-juris" tabindex="-1"><h2>Jurisprudência, se precisar</h2>${(S.j||[]).map((x,i)=>`<div class="campos" style="margin-bottom:10px"><label class="larga">Julgado ${i+1}<textarea rows="5" data-j="${i}">${esc(x)}</textarea></label><div class="row"><button type="button" data-tj="${i}">Retirar</button></div></div>`).join("")}${temPainel()?'<div class="row"><button type="button" id="juris">Procurar jurisprudência</button></div>':""}</section>`;
 const vazio=()=>({m:[],f:{},r:[{p:"",d:"",v:""}]});let S=vazio(),R=null,undo=null,tm;
 const save=()=>{try{sessionStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 function campo(c){const[k0,l,t,o]=c,k=nomeCampo(c),v=S.f[k]??"",op=k0.endsWith("?")?" <i>(se houver)</i>":"";
@@ -892,7 +917,7 @@ function form(){const foco=document.activeElement?.id;
  const T={Localizar:"Localizar e dar andamento",Débito:"Cobrar ou negociar o débito",Pagamento:"Pagamento e conta",Outros:"Outros"};
  $("ass").innerHTML=Object.entries(g).map(([n,b])=>`<div><h3>${T[n]}</h3>${b.join("")}</div>`).join("");
  const L=ativos(S);let tb=false;
- $("form").innerHTML=!L.length?"":`<section><h2>Processo e partes</h2><div class="campos">${GERAL.map(campo).join("")}</div></section>`+L.map(m=>`<section><h2>${esc(m=="banc"&&!S.m.includes("banc")?"Conta para o desconto em folha":ASSUNTOS[m][0])}</h2><div class="campos">${camposDe(S,m).filter(c=>c[2]!="tab"||(!tb&&(tb=true))).map(campo).join("")}</div></section>`).join("");
+ $("form").innerHTML=!L.length?"":`<section><h2>Processo e partes</h2><div class="campos">${GERAL.map(campo).join("")}</div></section>`+L.map(m=>`<section><h2>${esc(m=="banc"&&!S.m.includes("banc")?"Conta para o desconto em folha":ASSUNTOS[m][0])}</h2><div class="campos">${camposDe(S,m).filter(c=>c[2]!="tab"||(!tb&&(tb=true))).map(campo).join("")}</div></section>`).join("")+secJuris();
  /*LP>*/lpc.atualiza();/*<LP*/if(foco&&$(foco))$(foco).focus({preventScroll:true});ver()}
 const sp=s=>pedacos(s).map(p=>{let x=esc(p.x);if(p.k)x=`<mark data-ir="${esc(p.k)}">${x}</mark>`;if(p.i)x=`<i>${x}</i>`;return p.n?`<b>${x}</b>`:x}).join("");
 function folha(b){switch(b.t){case"end":return`<p class="c"><b>${sp(b.x)}</b></p>`;case"proc":case"h":return`<p class="e"><b>${sp(b.x)}</b></p>`;case"cit":return`<p class="cit">${sp(b.x)}</p>`;case"ped":return`<p class="ped">${sp(b.x)}</p>`;
@@ -917,15 +942,16 @@ const ehDin=t=>t.inputMode=="decimal",emTab=t=>!!t.dataset.r;
 function mascTab(t,tipo){digita(t,tipo);if(emTab(t)){const f=t.selectionStart,n=t.value.replace(/^R\$ ?/,"");if(n!=t.value){t.value=n;const i=Math.max(0,f-3);try{t.setSelectionRange(i,i)}catch(e){}}}}
 function ver(){const on=S.m.length;R=on?montar(S):null;const n=on?R.faltam.length:0;
  $("n").textContent=on?n:"";$("nt").textContent=!on?"Marque um assunto para começar.":n==1?"campo ainda em branco":n?"campos ainda em branco":"Tudo preenchido. Leia a peça antes de baixar.";$("prox").hidden=!n;
- $("al").innerHTML=on?R.alertas.map(x=>`<div class="al">${esc(x)}</div>`).join(""):"";
- $("baixa").disabled=$("copia").disabled=$("solar").disabled=!on;$("folha").hidden=!on;$("folha").innerHTML=on?CAB+R.blocos.map(folha).join("")+ROD:"";
+ const av=on?R.alertas.filter(x=>!CASO?.demo||!/dígito verificador/.test(x)):[];if(CASO?.sigilo&&S.f.ede=="a")av.unshift("A ficha marca o endereço desta pessoa como protegido. Por isso ele não veio preenchido. Combine com a defensora antes de colocar na peça.");
+ $("al").innerHTML=on?av.map(x=>`<div class="al">${esc(x)}</div>`).join(""):"";
+ $("envia").disabled=$("baixa").disabled=$("copia").disabled=$("solar").disabled=!on;$("folha").hidden=!on;$("folha").innerHTML=on?CAB+R.blocos.map(folha).join("")+ROD:"";
  $("docs").innerHTML=on&&R.docs.length?`<h2>O que juntar</h2><ul>${R.docs.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:"";
  $("barn").textContent=on?(n?`Faltam ${n}`:"Tudo preenchido"):"Marque um assunto";save()}
 /* registro do atendimento: só o processo e o que foi feito, sem nome, endereço nem conta */
 function registro(){const f=S.f,j=a=>a.length<2?a.join(""):a.slice(0,-1).join("; ")+" e "+a.at(-1),as=ativos(S).filter(m=>S.m.includes(m)).map(m=>ASSUNTOS[m][0].toLowerCase());
  return[`Atendimento sobre processo em andamento${f.proc?`, nº ${f.proc}`:""}${f.vara?`, ${f.vara}`:""}.`,`Foi preparada manifestação sobre: ${j(as)}.`,R.docs.length?`Documentos para juntar: ${j(R.docs)}.`:"",R.faltam.length?`A peça ainda tem ${R.faltam.length==1?"1 campo":R.faltam.length+" campos"} em branco para completar antes da correção.`:"A peça segue para correção e protocolo no PJe."].filter(Boolean).join("\n\n")}
 function toast(x,u){$("toast").innerHTML=`<span>${esc(x)}</span>${u?'<button id="undo">Desfazer</button>':""}`;$("toast").hidden=false;clearTimeout(tm);tm=setTimeout(()=>{$("toast").hidden=true;undo=null},u?12000:3500)}
-function ir(k){const e=$("f-"+k);if(!e)return;e.scrollIntoView({block:"center"});(k=="rows"?[...e.querySelectorAll("input")].find(i=>!i.value)||e:e).focus({preventScroll:true})}
+function ir(k){const e=$("f-"+k);if(!e)return;if(k=="juris"){e.scrollIntoView({block:"center"});e.querySelector("textarea")?.focus({preventScroll:true});return}e.scrollIntoView({block:"center"});(k=="rows"?[...e.querySelectorAll("input")].find(i=>!i.value)||e:e).focus({preventScroll:true})}
 async function baixar(){const nome=R.nomeArq+".docx",n=R.faltam.length,dado=new Blob([gerarWord(R.blocos,R.nomeArq)],{type:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"});
  const aviso=n?`Baixado. ${n==1?"Falta 1 campo, marcado":"Faltam "+n+" campos, marcados"} em amarelo.`:"Baixado";
  if(window.portal?.use){try{const d=await portal.use("downloads");if(d){await d.save({filename:nome,data:dado});toast(aviso);return}}catch(e){toast("O arquivo não foi salvo. Tente de novo ou use “Copiar texto”.");return}toast("Este navegador não deixa baixar por aqui. Use “Copiar texto”.");return}
@@ -933,6 +959,10 @@ async function baixar(){const nome=R.nomeArq+".docx",n=R.faltam.length,dado=new 
 const EX={m:["end","deb","banc"],r:[{p:"09/2026",d:"486,30",v:"200,00"},{p:"10/2026",d:"486,30",v:""},{p:"11/2026",d:"486,30",v:""}],f:{vara:VARAS[0],proc:"9999999-51.2026.8.15.2001",papel:"exe",nome:"Maria Exemplo da Silva",sx:"f",onome:"João Exemplo de Souza",osx:"m",idint:"100000001",ede:"o",eti:"trab",endereco:"Rua Fictícia, nº 100, Centro, CEP 58000-000, João Pessoa – PB",etel:"(83) 90000-0000",ewpp:true,ehor:"dias úteis, das 8h às 17h",efim:"int",rito:"pri",daj:"10/2026",dtit:"30% do salário mínimo",dtid:"100000002",dcal:"tab",dep:"a",bfim:"pen",bban:"Banco Exemplo",bage:"0001",bcon:"poupança 00000-0",btit:"Maria Exemplo da Silva",bcpf:"000.000.000-00"}};
 document.addEventListener("click",e=>{const mk=e.target.closest("[data-ir]");if(mk){ir(mk.dataset.ir);return}const b=e.target.closest("button");if(!b)return;const d=b.dataset;
  if(d.m){S.m=S.m.includes(d.m)?S.m.filter(x=>x!=d.m):[...S.m,d.m];form()}
+ else if(b.id=="juris")JurisPainel.abre(S.m.map(m=>TERMO[m]).find(Boolean),x=>{undo=JSON.parse(JSON.stringify(S));(S.j??=[]).push((x.q?x.q+" ":"")+"("+x.c+")");CASO&&parent.postMessage({portal:"julgado",n:x.c},"*");form();ir("juris");toast("Julgado incluído na peça",1)},JP);
+ else if(d.tj){undo=JSON.parse(JSON.stringify(S));S.j.splice(+d.tj,1);form();toast("Julgado retirado",1)}
+ else if(b.id=="envia")parent.postMessage({portal:"peca",nome:"Manifestação: "+ativos(S).filter(m=>S.m.includes(m)).map(m=>ASSUNTOS[m][0][0].toLowerCase()+ASSUNTOS[m][0].slice(1)).join("; "),txt:emTexto(R.blocos),faltam:R.faltam.length},"*");
+ else if(b.id=="novo"&&CASO){undo=S;lpc.limpa();S=vazio();trazCaso(CASO);scrollTo(0,0);toast("Campos apagados",1)}
  else if(d.del){S.r.splice(+d.del,1);if(!S.r.length)S.r.push({p:"",d:"",v:""});form()}
  else if(b.id=="mais"){const u=S.r[S.r.length-1],n=mesNum(u.p);S.r.push({p:n==null?"":mesTxt(n+1),d:u.d,v:""});form();$(`r-${S.r.length-1}-v`).focus()}
  else if(b.id=="branca"){S.r.push({p:"",d:"",v:""});form();$(`r-${S.r.length-1}-p`).focus()}
@@ -943,7 +973,7 @@ document.addEventListener("click",e=>{const mk=e.target.closest("[data-ir]");if(
  else if(b.id=="copia")navigator.clipboard.writeText(emTexto(R.blocos)).then(()=>toast("Texto copiado"),()=>toast("Não consegui copiar. Selecione o texto da peça e copie."));
  else if(b.id=="solar")navigator.clipboard.writeText(registro()).then(()=>toast("Registro copiado. Cole no atendimento do SOLAR."),()=>toast("Não consegui copiar neste navegador."));
  else if(b.id=="barb")$("lado").scrollIntoView()});
-const muda=e=>{const t=e.target,k=t.dataset.k;if(ehCpf(k))digCpf(t,e.inputType);if(ehDin(t)&&(k||t.dataset.r))mascTab(t,e.inputType||"");if(k){S.f[k]=t.type=="checkbox"?t.checked:t.value;if(t.tagName=="SELECT"){if(e.type=="change")form()}else ver()}else if(t.dataset.r){S.r[+t.dataset.r][t.dataset.z]=t.value;ver()}};
+const muda=e=>{const t=e.target,k=t.dataset.k;if(ehCpf(k))digCpf(t,e.inputType);if(ehDin(t)&&(k||t.dataset.r))mascTab(t,e.inputType||"");if(t.dataset.j){S.j[+t.dataset.j]=t.value;ver()}else if(k){S.f[k]=t.type=="checkbox"?t.checked:t.value;if(t.tagName=="SELECT"){if(e.type=="change"){if(k=="ede")meuEnd();form()}}else ver()}else if(t.dataset.r){S.r[+t.dataset.r][t.dataset.z]=t.value;ver()}};
 document.addEventListener("input",muda);document.addEventListener("change",e=>{if(e.target.tagName=="SELECT"||ehDin(e.target))muda(e)});
 /*LP>*//* ---------- cópia do processo ---------- */
 const lpGrupo=["pros","end","nloc","cien","desi"];
@@ -976,7 +1006,11 @@ const traz=c=>{if(!c||c.v!=1||!Array.isArray(c.cab)||!Array.isArray(c.grupos)||!
 /* assunto e processo trazidos da Defesa, na execução */
 const trazDefesa=c=>{const m=(Array.isArray(c?.m)?c.m:[]).filter(k=>typeof k=="string"&&Object.hasOwn(ASSUNTOS,k));if(!m.length)return;undo=JSON.parse(JSON.stringify(S));S.m=[...new Set([...S.m,...m])];const f=S.f;if(!f.papel)f.papel="dev";
  for(const k of["proc","vara","nome"])if(!limpa(f[k])&&typeof c[k]=="string"&&c[k])f[k]=c[k];form();$("form").scrollIntoView({block:"start"});toast("Dados trazidos da Defesa. Complete os campos em branco.",1)};
-addEventListener("message",e=>{if(parent===window||e.source!==parent)return;if(e.data?.portal=="debito")traz(e.data.valor);if(e.data?.portal=="recebe")trazDefesa(e.data.valor)});
+/* dados da ficha: preenchem só o que está em branco. O endereço da pessoa entra quando o assunto é o endereço dela */
+const CPM=["endereco","eref","etel","ewpp"],meuEnd=()=>{if(!CASO)return;const f=S.f,m=CASO.meu||{};if(f.ede=="a"){for(const k of CPM)if(!limpa(f[k])&&m[k])f[k]=m[k]}else for(const k of CPM)if(m[k]&&f[k]===m[k])f[k]=k=="ewpp"?false:""};
+const trazCaso=c=>{if(!c?.f)return;CASO=c;const f=S.f,vr=/^([1-7]ª)/.exec(c.f.vara||"");if(vr)c.f.vara=VARAS.find(v=>v.startsWith(vr[1]))||c.f.vara;for(const k in c.f)if(!limpa(f[k])&&typeof c.f[k]=="string")f[k]=c.f[k];meuEnd();form()};
+if(NOCASO){document.documentElement.classList.add("nocaso");$("envia").hidden=false;$("baixa").className="";$("solar").hidden=$("ex").hidden=true;$("novo").textContent="Começar de novo";const t=document.createElement("details"),s=document.createElement("summary");t.id="lpd";s.textContent="Anexar a cópia do processo (opcional)";$("lp").before(t);t.append(s,$("lp"))}
+addEventListener("message",e=>{if(parent===window||e.source!==parent)return;if(NOCASO&&e.data?.portal=="caso")return trazCaso(e.data.valor);if(e.data?.portal=="debito")traz(e.data.valor);if(e.data?.portal=="recebe")trazDefesa(e.data.valor)});
 const hot=window.portal?.hot;hot?.snapshot?.(()=>S);if(hot?.ready)hot.ready(start);else start(hot?.data);
 }
 </script></body></html>
