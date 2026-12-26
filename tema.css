@@ -11,7 +11,7 @@ body{-webkit-font-smoothing:antialiased}
 /* título e "Como funciona" na mesma linha, para o trabalho começar mais acima */
 .wrap>header:has(>.como){display:flex;flex-wrap:wrap;align-items:baseline;gap:0 22px}.wrap>header>*{order:2;flex:0 0 100%}.wrap>header>h1{order:0;flex:0 1 auto}.wrap>header>.como{order:1;flex:0 1 auto;margin:0}.wrap>header>.como[open]{order:2;flex:0 0 100%}
 #filtrob{margin:14px 0 12px}#filtro{display:block;width:100%;max-width:420px;min-height:46px;margin:0}#filtron{margin:8px 0 0}
-.como{margin:0 0 14px;color:var(--mut);font-size:15px}.como summary{cursor:pointer;font-weight:600;color:var(--ta);min-height:32px}.como p{margin:6px 0 0}
+.como{margin:0 0 14px;color:var(--mut);font-size:15px}.como summary{cursor:pointer;font-weight:600;color:var(--ta);min-height:32px}@media(max-width:900px),(pointer:coarse){.como summary{min-height:44px;padding:9px 0}}.como p{margin:6px 0 0}
 .wrap>header>p:not(.mut){font-size:16px;color:var(--mut);margin-bottom:10px}
 .wrap h2{font-weight:600;letter-spacing:-.015em}
 .wrap section,#pec,#peca,#doc,.lp,.wrap .grupo h2{border-top-width:1px;border-top-color:var(--line)}
