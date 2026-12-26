@@ -274,6 +274,61 @@ function corpoXml(D){const T=9071,sep=h=>pw("",{li:h||120}),valor=(a,b,o={})=>pw
  if(D.geral)x+=sep()+tb([T],[{f:VERDE,c:[valor(D.geral[0],D.geral[1],{n:1,cor:"#ffffff",tam:23,de:0,fim:1})]}],{bor:VERDE,v:90,l:150});
  return x+sep()+D.notas.map(s=>pw(run(s,{tam:18}),{de:60})).join("")}
 
+/* FORMATO DOS CAMPOS ENQUANTO SE DIGITA: a única versão, usada no Cadastro, no Atendimento, na Defesa, nas Manifestações e na calculadora.
+   Pedido de Leonardo (26/12/2026, 10h44, hora dele): data como 00/00/0000, valor como R$ 538,00 (digitando 53800), 20 vira 20% e o valor do percentual em salário mínimo aparece ao lado.
+   Mudou aqui: rodar formatos.py (nesta pasta) e todos os montar.py.
+   Tipos: rs dinheiro | tab dinheiro sem o R$ | pc percentual | mx dinheiro ou percentual | dt data | dts várias datas | ms mês e ano.
+   Só o que é digitado conta como centavos. O que é colado ou já vem preenchido ("1200", "R$ 1.200") vale como está escrito. Com letras ("há dois anos"), data e percentual ficam livres. */
+const Fmt=globalThis.Fmt=(()=>{const so=s=>String(s||"").replace(/\D/g,""),milhar=i=>i.replace(/\B(?=(\d{3})+$)/g,".");
+const cent=z=>{z=z.replace(/^0+/,"").slice(0,11).padStart(3,"0");return milhar(z.slice(0,-2))+","+z.slice(-2)};
+/* texto pronto em dinheiro: o ponto separa milhar, a vírgula separa centavos */
+const inteiro=s=>{const m=String(s).replace(/^\s*R\$?/i,"").replace(/reais/i,"").trim().match(/^(\d{1,3}(?:\.\d{3})+|\d+)(?:[.,](\d{1,2}))?$/);return m?cent(so(m[1])+(m[2]||"").padEnd(2,"0")):null};
+const moeda=c=>"R$ "+cent(String(Math.round(c)));
+const vale=(d,m,a)=>{const x=new Date(Date.UTC(+a,m-1,+d));return x.getUTCMonth()===m-1&&x.getUTCDate()===+d&&+a>=1850&&+a<2200};
+const uma=z=>[z.slice(0,2),z.slice(2,4),z.slice(4,8)].filter(Boolean).join("/");
+/* 1/2/2020 digitado com barras também serve */
+const zeros=s=>s.replace(/(^|[,;\s]|\/)(\d)(?=\/)/g,"$10$2");
+const livre=s=>/[^\d\s\/.,;-]/.test(s.replace(/\s+e\s+/g," "));
+function data(s,varias,apaga){if(livre(s))return s;const z=so(apaga?s:zeros(s));if(!varias)return uma(z.slice(0,8));const l=[];for(let i=0;i<z.length;i+=8)l.push(uma(z.slice(i,i+8)));return l.join(", ")}
+function fimData(s){return livre(s)?s:s.split(/\s*[,;]\s*|\s+e\s+/).filter(Boolean).map(x=>{const z=so(x),y=+z.slice(2);
+ if(z.length===4&&/^(19|20)/.test(z))return z;if(z.length===6&&/^(19|20)/.test(z.slice(2))&&+z.slice(0,2)>0&&+z.slice(0,2)<13)return z.slice(0,2)+"/"+z.slice(2);
+ if(z.length===6){const a=+z.slice(4),n=(a>new Date().getFullYear()%100+5?"19":"20")+z.slice(4);if(vale(z.slice(0,2),+z.slice(2,4),n))return uma(z.slice(0,4)+n)}return x}).join(", ")}
+const ruimData=s=>!livre(s)&&s.split(/,\s*/).some(x=>{const z=so(x);return z.length===8?!vale(z.slice(0,2),+z.slice(2,4),z.slice(4)):z.length>0&&!/^(\d\d\/)?(19|20)\d\d$/.test(x)});
+const perc=s=>{const m=s.replace(/[%\s]/g,"").replace(".",",").match(/^(\d{0,3})(,\d{0,2})?/);return(m?.[1]||"")+(m?.[1]&&m[2]||"")};
+/* o que o campo mostra depois de cada tecla */
+function forma(k,s,tipo="",antes=""){const colado=!tipo||/Paste|Drop|Replacement|Undo|Redo/i.test(tipo),apaga=/^delete/.test(tipo);
+ if(k==="rs"||k==="tab"){const p=k==="rs"?"R$ ":"";if(colado){const v=inteiro(s);if(v!==null)return p+v;if(!so(s))return""}const z=so(s);return!z||apaga&&!+z?"":p+cent(z)}
+ if(k==="pc"){if(/R\$/i.test(s))return forma("rs",s,tipo);if(/[^\d.,%\s]/.test(s))return s;let v=perc(s);if(apaga&&antes===v+"%"&&!s.includes("%"))v=v.slice(0,-1);return v?v+"%":""}
+ if(k==="mx"){if(/%/.test(s)||/[^\d.,R$\s]/i.test(s))return s;if(colado)return s;const z=so(s);return/R\$/i.test(antes)||z.length>2&&z!=="100"?forma("rs",s,tipo):s}
+ if(k==="dt"||k==="dts")return data(s,k==="dts",apaga);
+ if(k==="ms"){if(livre(s))return s;const z=so(apaga?s:zeros(s)).slice(0,6);return z.slice(0,2)+(z.length>2?"/"+z.slice(2):"")}
+ return s}
+/* o que o campo mostra ao sair dele */
+function fim(k,s){s=s.trim();if(!s)return s;if(k==="pc"&&!/[^\d.,%\s]/.test(s)){const v=perc(s).replace(/,$/,"");return v?v+"%":""}
+ if(k==="mx"&&/^\d{1,3}([.,]\d{1,2})?$/.test(s)&&parseFloat(s.replace(",","."))<=100)return perc(s).replace(/,$/,"")+"%";if(k==="dt"||k==="dts")return fimData(s);
+ if(k==="rs"||k==="tab"||k==="mx"){const v=inteiro(s);return v===null?s:(k==="tab"?"":"R$ ")+v}return s}
+/* aplica no campo e deixa o cursor onde a pessoa estava */
+function digita(i,k,tipo=""){const a=i.value,p=i.selectionStart,n=forma(k,a,tipo,i.fmtAntes||"");i.fmtAntes=n;if(n===a)return;
+ const dir=(a.slice(p).match(/\d/g)||[]).length;i.value=n;let x=n.length;if(k==="pc"&&n.endsWith("%"))x--;for(let q=dir;q&&x>0;)if(/\d/.test(n[--x]))q--;try{i.setSelectionRange(x,x)}catch{}}
+const sai=(i,k)=>{const n=fim(k,i.value);i.fmtAntes=n;if(n!==i.value)i.value=n;return n};
+/* tipo do campo das perguntas, pela dica escrita na opção */
+const tipo=c=>c.rs?"rs":c.pc?"pc":/^(novo )?valor ou %$/.test(c.h)?"mx":/^datas de nascimento/.test(c.h)?"dts":/^(data( de nascimento| provável)?|início|fim|quando|desde quando)$/.test(c.h)?"dt":"";
+const DICA={rs:"R$ 0,00",tab:"0,00",pc:"0%",mx:"R$ 0,00 ou 0%",dt:"00/00/0000",dts:"00/00/0000, 00/00/0000",ms:"00/0000"};
+/* sm: "s" percentual do salário mínimo com certeza, "t" talvez (a pessoa ainda pode escrever sobre o quê) */
+const atr=(k,sm="")=>k?` data-fmt="${k}"${sm?` data-sm="${sm}"`:""} placeholder="${DICA[k]}"${k==="mx"||k==="pc"?' inputmode="decimal"':k==="dt"||k==="dts"?"":' inputmode="numeric"'}`:"";
+/* 20% em reais, pelo salário mínimo do ano (tabela única, salarios.js) */
+const salario=(s,tab=Fmt.tabela,ano=new Date().getFullYear())=>{const m=String(s||"").match(/^\s*(\d{1,3}(?:[.,]\d{1,2})?)\s*%(?!.*(?:renda|rendimento|líquido|bruto))/i),b=tab?.[ano];if(!m||!b)return"";const x=parseFloat(m[1].replace(",","."));return x?`${moeda(Math.round(b*x))} por mês, pelo salário mínimo de ${ano} (${moeda(b*100)})`:""};
+const emSal=(s,sm)=>{const t=sm&&salario(s);return t?sm==="t"&&!/salário mínimo/i.test(s)?`Se for do salário mínimo: ${t}`:t:""};
+const nota=(v,sm)=>{const t=emSal(v,sm);return t?`<small class="fmtd" role="status">${t}</small>`:""};
+/* aviso embaixo do campo: quanto dá em reais, ou data que não existe */
+function aviso(i,t,ruim){let s=i.parentElement.querySelector(".fmtd");if(!s){if(!t)return;s=document.createElement("small");s.className="fmtd";s.setAttribute("role","status");i.after(s)}if(s.textContent!==t)s.textContent=t;s.style.color=ruim?"var(--fmt-ruim,#b3261e)":""}
+const mostra=(i,saiu)=>{const k=i.dataset.fmt,x=saiu&&(k==="dt"||k==="dts")&&ruimData(i.value);aviso(i,x?"Esta data não existe ou está incompleta. Confira.":emSal(i.value,i.dataset.sm),x)};
+/* uma vez por página: cuida de todo campo com data-fmt, antes do que a página faz com o valor */
+function liga(){addEventListener("input",ev=>{const i=ev.target,k=i.dataset?.fmt;if(!k)return;/* vários números de uma vez é texto pronto, como o que se cola */digita(i,k,ev.inputType==="insertText"&&ev.data?.length>1?"insertFromPaste":ev.inputType);mostra(i)},true);
+ addEventListener("change",ev=>{const i=ev.target,k=i.dataset?.fmt;if(!k)return;const a=i.value;if(sai(i,k)!==a)i.dispatchEvent(new Event("input",{bubbles:true}));mostra(i,1)},true)}
+return{nota,mostra,liga,forma,fim,digita,sai,tipo,atr,salario,aviso,moeda,ruimData,DICA}})();
+
+Fmt.tabela={2026:1621,2027:1743};Fmt.liga();
 /* TELA */
 const $=i=>document.getElementById(i),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const KEY="calc-debito-1",hojeD=(()=>{const h=new Date();return Math.round(Date.UTC(h.getFullYear(),h.getMonth(),h.getDate())/864e5)})();
@@ -295,7 +350,9 @@ const EXPL={lei:"Regra legal quando a decisão não fixou índice. Selic: STJ, T
  sem:"Só a soma das parcelas, como nas tabelas simples das peças de prisão."};
 
 /* ---------- campos ---------- */
-const inp=(k,l,t="text",x={})=>`<label${x.cl?` class="${x.cl}"`:""}>${l}<input id="${k.replace(/\./g,"-")}" data-k="${k}" type="${t}" autocomplete="off" value="${esc(le(k))}"${x.ph?` placeholder="${esc(x.ph)}"`:""}${x.n?' inputmode="decimal"':""}${x.min?` min="${x.min}"`:""}>${x.aj?`<small>${x.aj}</small>`:""}</label>`;
+/* formato pelo rótulo: R$ 538,00 ou 20% */
+const fmtL=(k,l)=>/\(R\$\)$/.test(l)?"rs":/\(%\)$/.test(l)?"pc":"";
+const inp=(k,l,t="text",x={})=>`<label${x.cl?` class="${x.cl}"`:""}>${l}<input id="${k.replace(/\./g,"-")}" data-k="${k}" type="${t}" autocomplete="off" value="${esc(le(k))}"${fmtL(k,l)?Fmt.atr(fmtL(k,l),k=="pen.pct"&&S.pen.base!="ren"?"s":""):`${x.ph?` placeholder="${esc(x.ph)}"`:""}${x.n?' inputmode="decimal"':""}`}${x.min?` min="${x.min}"`:""}>${x.aj?`<small>${x.aj}</small>`:""}</label>`;
 const sel=(k,l,o,x={})=>`<label${x.cl?` class="${x.cl}"`:""}>${l}<select id="${k.replace(/\./g,"-")}" data-k="${k}" data-re="1">${Object.entries(o).map(([a,b])=>`<option value="${a}"${le(k)==a?" selected":""}>${esc(b)}</option>`).join("")}</select>${x.aj?`<small>${x.aj}</small>`:""}</label>`;
 const chk=(k,l)=>`<label class="chk larga"><input type="checkbox" id="${k.replace(/\./g,"-")}" data-k="${k}" data-re="1"${le(k)?" checked":""}><span>${l}</span></label>`;
 const le=k=>k.split(".").reduce((o,p)=>o?.[p],S);
@@ -398,7 +455,7 @@ function desenha(){const ok=R&&!R.falta,b=$("levar"),site=!!window.portal;
  $("al").innerHTML=R.al.map(x=>`<div class="al">${esc(x)}</div>`).join("")+R.no.map(x=>`<div class="no">${esc(x)}</div>`).join("")+(S.aba=="pen"&&S.pen.fora.length?voltar():"");
  const pen=R.a=="pen",key=JSON.stringify([R.a,R.g.map(g=>[g.t,g.L.map(x=>x.id)]),R.C.L.length]);
  if(key!=chaves){chaves=key;const cel=(x,k,t)=>`<td data-t="${t}" id="c-${x.id}-${k}"></td>`;
-  $("tab").innerHTML=`<div class="rola"><table class="tv"><thead><tr><th>${pen?"Mês":"Item"}</th><th>Venceu em</th><th>Devido (R$)</th>${pen?"<th>Pago (R$)</th><th>Pago em</th>":"<th>Pago</th>"}<th>Fator de correção</th><th>Saldo corrigido</th><th>Juros</th><th>Saldo devedor</th>${pen?"<th><span class='mut'>Tirar</span></th>":""}</tr></thead><tbody>${R.g.map(g=>(g.t?`<tr class="gr"><td colspan="${pen?10:8}">${g.t}${R.fora.includes(g)?": fora do total":""}</td></tr>`:"")+g.L.map(x=>`<tr><td>${esc(x.n)}</td><td data-t="Venceu em">${brDia(x.venc)}</td>${pen?`<td data-t="Devido (R$)"><input inputmode="decimal" id="o-${x.id}" data-o="${x.id}" aria-label="Valor devido em ${x.n}" value="${esc(S.pen.ov[x.id]??"")}"></td><td data-t="Pago (R$)"><input inputmode="decimal" id="p-${x.id}" data-p="${x.id}" aria-label="Valor pago em ${x.n}" value="${esc(S.pen.pg[x.id]??"")}"></td><td data-t="Pago em"><input type="date" id="q-${x.id}" data-q="${x.id}" aria-label="Data do pagamento de ${x.n}" value="${esc(S.pen.pd[x.id]??"")}"></td>`:cel(x,"valor","Devido")+cel(x,"pago","Pago")}${cel(x,"fator","Fator de correção")}${cel(x,"corrigido","Saldo corrigido")}${cel(x,"juros","Juros")}${cel(x,"saldo","Saldo devedor")}${pen?`<td><button data-fora="${x.id}" aria-label="Tirar ${x.n} da conta">×</button></td>`:""}</tr>`).join("")).join("")}</tbody></table></div>${pen?'<p class="mut">Deixe “Pago em” vazio se o pagamento foi no dia do vencimento. Tire da conta os meses pagos em dia.</p>':""}<details id="cmp"><summary>Comparar com os outros critérios</summary><div class="rola"><table><tbody id="cmpb"></tbody></table></div></details>`}
+  $("tab").innerHTML=`<div class="rola"><table class="tv"><thead><tr><th>${pen?"Mês":"Item"}</th><th>Venceu em</th><th>Devido (R$)</th>${pen?"<th>Pago (R$)</th><th>Pago em</th>":"<th>Pago</th>"}<th>Fator de correção</th><th>Saldo corrigido</th><th>Juros</th><th>Saldo devedor</th>${pen?"<th><span class='mut'>Tirar</span></th>":""}</tr></thead><tbody>${R.g.map(g=>(g.t?`<tr class="gr"><td colspan="${pen?10:8}">${g.t}${R.fora.includes(g)?": fora do total":""}</td></tr>`:"")+g.L.map(x=>`<tr><td>${esc(x.n)}</td><td data-t="Venceu em">${brDia(x.venc)}</td>${pen?`<td data-t="Devido (R$)"><input inputmode="numeric" data-fmt="tab" id="o-${x.id}" data-o="${x.id}" aria-label="Valor devido em ${x.n}" value="${esc(S.pen.ov[x.id]??"")}"></td><td data-t="Pago (R$)"><input inputmode="numeric" data-fmt="tab" id="p-${x.id}" data-p="${x.id}" aria-label="Valor pago em ${x.n}" value="${esc(S.pen.pg[x.id]??"")}"></td><td data-t="Pago em"><input type="date" id="q-${x.id}" data-q="${x.id}" aria-label="Data do pagamento de ${x.n}" value="${esc(S.pen.pd[x.id]??"")}"></td>`:cel(x,"valor","Devido")+cel(x,"pago","Pago")}${cel(x,"fator","Fator de correção")}${cel(x,"corrigido","Saldo corrigido")}${cel(x,"juros","Juros")}${cel(x,"saldo","Saldo devedor")}${pen?`<td><button data-fora="${x.id}" aria-label="Tirar ${x.n} da conta">×</button></td>`:""}</tr>`).join("")).join("")}</tbody></table></div>${pen?'<p class="mut">Deixe “Pago em” vazio se o pagamento foi no dia do vencimento. Tire da conta os meses pagos em dia.</p>':""}<details id="cmp"><summary>Comparar com os outros critérios</summary><div class="rola"><table><tbody id="cmpb"></tbody></table></div></details>`}
  for(const x of R.C.L){for(const k of["valor","pago","corrigido","juros","saldo"]){const e=$("c-"+x.id+"-"+k);if(e)e.textContent=rs(x[k])}$("c-"+x.id+"-fator").textContent=x.fator.toLocaleString("pt-BR",{minimumFractionDigits:6,maximumFractionDigits:6});
   if(pen)$("o-"+x.id).placeholder=reais(x.valor).slice(3)}
  $("cmpb").innerHTML=R.cmp.map(([k,v])=>`<tr class="${k==R.o.crit?"sub":""}"><td style="white-space:normal">${CRIT[k].n}${k==R.o.crit?" (em uso)":""}</td><td>${rs(v)}</td></tr>`).join("")+(t.m||t.h?`<tr><td colspan="2" class="mut">Valores sem multa e honorários.</td></tr>`:"")}
