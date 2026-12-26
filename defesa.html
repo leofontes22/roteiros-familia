@@ -839,6 +839,11 @@ const tipo=c=>c.rs?"rs":c.pc?"pc":/^(novo )?valor ou %$/.test(c.h)?"mx":/^datas 
 const DICA={rs:"R$ 0,00",tab:"0,00",pc:"0%",mx:"R$ 0,00 ou 0%",dt:"00/00/0000",dts:"00/00/0000, 00/00/0000",ms:"00/0000"};
 /* sm: "s" percentual do salário mínimo com certeza, "t" talvez (a pessoa ainda pode escrever sobre o quê) */
 const atr=(k,sm="")=>k?` data-fmt="${k}"${sm?` data-sm="${sm}"`:""} placeholder="${DICA[k]}"${k==="mx"||k==="pc"?' inputmode="decimal"':k==="dt"||k==="dts"?"":' inputmode="numeric"'}`:"";
+/* respostas mais comuns de um campo, para tocar em vez de escrever: [o que entra no campo, o que aparece no botão]. Pedido de Leonardo (26/12/2026, 12h33, hora dele).
+   O campo continua livre. A frase é acertada em acerta(), no Roteiro. */
+const COMUNS=c=>c.r==="Dia do depósito"?[["quinto dia útil","Quinto dia útil"],["5","Dia 5"],["10","Dia 10"],["15","Dia 15"],["20","Dia 20"]]:/^fmora·Com a (pessoa|outra)/.test(c.k)?[["o nascimento","Desde o nascimento"],["a separação dos pais","Desde a separação"]]:c.k==="gaj·Não ajuda·0"?[["nunca ajudou","Nunca ajudou"],["a separação dos pais","Desde a separação"]]:[];
+const sug=(c,v="")=>{const l=COMUNS(c);return l.length?`<span class="sugs" role="group" aria-label="Respostas mais comuns" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">${l.map(([x,t])=>`<button type="button" data-sug="${x}" aria-pressed="${x===v}">${t}</button>`).join("")}</span>`:""};
+const marcaSug=i=>{for(const b of i.parentElement.parentElement.querySelectorAll("[data-sug]"))if(b.closest(".sugw")===i.closest(".sugw"))b.setAttribute("aria-pressed",b.dataset.sug===i.value.trim())};
 /* 20% em reais, pelo salário mínimo do ano (tabela única, salarios.js) */
 const salario=(s,tab=Fmt.tabela,ano=new Date().getFullYear())=>{const m=String(s||"").match(/^\s*(\d{1,3}(?:[.,]\d{1,2})?)\s*%(?!.*(?:renda|rendimento|líquido|bruto))/i),b=tab?.[ano];if(!m||!b)return"";const x=parseFloat(m[1].replace(",","."));return x?`${moeda(Math.round(b*x))} por mês, pelo salário mínimo de ${ano} (${moeda(b*100)})`:""};
 const emSal=(s,sm)=>{const t=sm&&salario(s);return t?sm==="t"&&!/salário mínimo/i.test(s)?`Se for do salário mínimo: ${t}`:t:""};
@@ -847,9 +852,11 @@ const nota=(v,sm)=>{const t=emSal(v,sm);return t?`<small class="fmtd" role="stat
 function aviso(i,t,ruim){let s=i.parentElement.querySelector(".fmtd");if(!s){if(!t)return;s=document.createElement("small");s.className="fmtd";s.setAttribute("role","status");i.after(s)}if(s.textContent!==t)s.textContent=t;s.style.color=ruim?"var(--fmt-ruim,#b3261e)":""}
 const mostra=(i,saiu)=>{const k=i.dataset.fmt,x=saiu&&(k==="dt"||k==="dts")&&ruimData(i.value);aviso(i,x?"Esta data não existe ou está incompleta. Confira.":emSal(i.value,i.dataset.sm),x)};
 /* uma vez por página: cuida de todo campo com data-fmt, antes do que a página faz com o valor */
-function liga(){addEventListener("input",ev=>{const i=ev.target,k=i.dataset?.fmt;if(!k)return;/* vários números de uma vez é texto pronto, como o que se cola */digita(i,k,ev.inputType==="insertText"&&ev.data?.length>1?"insertFromPaste":ev.inputType);mostra(i)},true);
+function liga(){addEventListener("click",ev=>{const b=ev.target.closest?.("[data-sug]"),i=b?.closest(".sugw")?.querySelector("input");if(!i)return;ev.preventDefault();i.value=i.value.trim()===b.dataset.sug?"":b.dataset.sug;i.fmtAntes=i.value;for(const t of["input","change"])i.dispatchEvent(new Event(t,{bubbles:true}));marcaSug(i)});
+ addEventListener("input",ev=>{if(ev.target.closest?.(".sugw"))marcaSug(ev.target)});
+ addEventListener("input",ev=>{const i=ev.target,k=i.dataset?.fmt;if(!k)return;/* vários números de uma vez é texto pronto, como o que se cola */digita(i,k,ev.inputType==="insertText"&&ev.data?.length>1?"insertFromPaste":ev.inputType);mostra(i)},true);
  addEventListener("change",ev=>{const i=ev.target,k=i.dataset?.fmt;if(!k)return;const a=i.value;if(sai(i,k)!==a)i.dispatchEvent(new Event("input",{bubbles:true}));mostra(i,1)},true)}
-return{nota,mostra,liga,forma,fim,digita,sai,tipo,atr,salario,aviso,moeda,ruimData,DICA}})();
+return{sug,nota,mostra,liga,forma,fim,digita,sai,tipo,atr,salario,aviso,moeda,ruimData,DICA}})();
 Fmt.tabela={2026:1621,2027:1743};Fmt.liga();
 /* <<< formatos.js */
 function mascara(s,fim){s=s.replace(/^\s*R\$?/i,"").replace(/[^\d.,]/g,"");
