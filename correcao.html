@@ -990,7 +990,7 @@ document.addEventListener("drop",x=>{x.preventDefault();$("solta").classList.rem
 $("sal").onchange=()=>{S.sal=$("sal").value;avSal();auto(1);tudo();pintaPeca()};
 function avSal(){$("salav").textContent=salario()?"":ANO>2026?`Digite o valor de ${ANO}. Sem ele, a conta do percentual não é feita.`:"Sem o valor, a conta do percentual não é feita."}
 document.addEventListener("click",x=>{const b=x.target.closest("button");if(!b)return;const d=b.dataset;
- if(d.ac){S.acs=S.acs.includes(d.ac)?S.acs.filter(a=>a!=d.ac):[...S.acs,d.ac];lidoTipo=false;auto(1);tudo();pintaPeca();$("tipos").querySelector(`[data-ac=${d.ac}]`).focus({preventScroll:true})}
+ if(d.ac){S.acs=S.acs.includes(d.ac)?S.acs.filter(a=>a!=d.ac):[...S.acs,d.ac];lidoTipo=false;auto(1);tudo();pintaPeca();if(S.acs.includes(d.ac)){$("dt").open=false;$("st").focus({preventScroll:true})}else $("tipos").querySelector(`[data-ac=${d.ac}]`).focus({preventScroll:true})}
  if(d.m||d.d){const k=d.m||d.d,o=d.m?S.m:S.d;if(d.m)delete S.a[k];o[k]==d.v?delete o[k]:o[k]=d.v;
   /* só a linha mexida é redesenhada, para não perder o lugar na tela */
   const l=document.querySelector(`[data-it="${d.m?k:"d-"+k}"]`),t=document.createElement("template");t.innerHTML=d.m?item(SECOES.flatMap(s=>s[1]).find(i=>i[0]==k)):doc(k,docs().nec.includes(k));l.replaceWith(t.content);

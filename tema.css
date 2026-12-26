@@ -21,6 +21,15 @@ body{-webkit-font-smoothing:antialiased}
 .wrap input:hover,.wrap select:hover,.wrap textarea:hover{border-color:var(--mut)}
 .wrap .big,.wrap .total{border-radius:14px}.wrap .no,.wrap .nota,.wrap .al,.wrap .alert,.wrap .saida{border-radius:10px}
 #toast{border-radius:12px;padding:12px 18px;box-shadow:0 8px 30px #0003}
+/* depois da escolha, a lista fica só com o que foi escolhido (filtro.js) */
+#somar{margin:12px 0 4px}.escolheu #escolha{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 20px}.escolheu #somar{margin:0;border-color:transparent;color:var(--ta);text-decoration:underline;text-underline-offset:3px}
+.escolheu :is(#acs,#acts,#ass,#lista[role=group]){display:flex;flex-wrap:wrap;gap:8px;margin:0}.escolheu #escolha :is(.gr,.grupos>div){display:contents}.escolheu #escolha :is(.gr>b,h3,button[aria-pressed=false]),.escolheu :is(#filtrob,#pb,.bq,#nada,#ha,#segue){display:none!important}
+.escolheu #escolha :is(.gr,.grupos>div):not(:has([aria-pressed=true])){display:none!important}
+.escolheu #escolha button{width:auto;margin-bottom:0}.escolheu #escolha button[aria-pressed=true]::after{content:"×"/"";margin-left:10px;font-weight:400}
+.grupos{grid-template-columns:repeat(auto-fit,minmax(min(225px,100%),1fr))}
+/* perguntas mais juntas e uma linha só entre uma seção e outra */
+.cols main>section,#form>section{padding:12px 0 10px}.cols .q{padding:9px 0 11px}.cols section>.q:last-child{border-bottom:0}
+.lp>.mut{max-width:none}
 /* escolhas de "Letra e acessibilidade" */
 :root[data-contraste]{--bg:light-dark(#fff,#000);--ink:light-dark(#000,#fff);--mut:light-dark(#2a3542,#e2e8ee);--line:light-dark(#5f6d7b,#97a5b3);--soft:light-dark(#eef2f5,#12181f);--ta:light-dark(#143272,#cbdcff);--tv:light-dark(#0c4a21,#b4f0c5)}
 :root[data-contraste] :is(.wrap,main) a:not(.bt,.portas a,.passo a,nav a){text-decoration:underline;text-underline-offset:3px}

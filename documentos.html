@@ -50,9 +50,9 @@ try{Object.defineProperty(navigator,"clipboard",{value:{writeText:copia},configu
 </header>
 <div id="pb"><button id="pbb" type="button" aria-expanded="false" aria-controls="pbl">Não sabe qual é a ação? Comece pelo que a pessoa contou</button><div id="pbl" hidden></div></div>
 <div id="acs" role="group" aria-label="Tipo de ação"></div>
-<div id="esp"><h2>Fichas para entregar na chegada</h2><div class="row"><button id="espb" type="button">Imprimir ficha Inicial</button><button type="button" data-fi="consulta">Imprimir ficha Consulta</button><button type="button" data-fi="orientacao">Imprimir ficha Orientação</button></div><p class="mut">Folhas em branco para a pessoa responder enquanto espera. A Inicial sai com perguntas gerais ou, se a ação estiver marcada acima, com as perguntas dela. Consulta e Orientação saem duas por página. A ficha não pergunta se é urgente: confira o papel da Justiça. Se houver sinal de violência e a pessoa estiver acompanhada, não entregue: pergunte em particular.</p></div>
 <div id="lista"></div>
 <div id="lev" hidden><h2>Continuar com estas escolhas</h2><div class="row"><button type="button" class="pri" data-lev="atendimento">Ir para o Atendimento</button><button type="button" data-lev="orientacoes">Ir para Orientações</button></div></div>
+<div id="esp"><h2>Fichas para entregar na chegada</h2><div class="row"><button id="espb" type="button">Imprimir ficha Inicial</button><button type="button" data-fi="consulta">Imprimir ficha Consulta</button><button type="button" data-fi="orientacao">Imprimir ficha Orientação</button></div><p class="mut">Folhas em branco para a pessoa responder enquanto espera. A Inicial sai com perguntas gerais ou, se a ação estiver marcada acima, com as perguntas dela. Consulta e Orientação saem duas por página. A ficha não pergunta se é urgente: confira o papel da Justiça. Se houver sinal de violência e a pessoa estiver acompanhada, não entregue: pergunte em particular.</p></div>
 <div id="pe"><button id="novo">Novo atendimento</button><p class="mut" style="margin-top:12px">Ferramenta de apoio, em teste. Conselhos Tutelares, identidade, INSS, Caixa, delegacia e gratuidade das certidões foram conferidos nos sites oficiais em 22/12/2026. Endereços e telefones mudam: oriente a pessoa a ligar antes de ir.</p></div>
 </div>
 <div id="segue" hidden><span id="segt"></span><button type="button" id="segb">Marcar os documentos</button></div>
@@ -615,6 +615,21 @@ $("lev").addEventListener("click",e=>{const p=e.target.closest("button")?.datase
 pinta();
 }
 </script><script>
+/* Escolheu, a lista de opções se recolhe: ficam à vista só as escolhidas e um botão para somar ou trocar. Assim o trabalho começa no alto,
+   sem rolar a tela. Vale em Documentos, Orientações, Atendimento, Andamento (#lista) e Manifestações (#ass). */
+{const alvo=document.getElementById("acs")||document.getElementById("acts")||document.getElementById("ass")||document.querySelector("#lista[role=group]");
+if(alvo){
+  const NOME={acts:"assunto",ass:"assunto",lista:"andamento"}[alvo.id],somar=NOME?`Somar ou trocar o ${NOME}`:"Somar ou trocar a ação";
+  const cx=document.createElement("div"),b=document.createElement("button");cx.id="escolha";b.type="button";b.id="somar";alvo.before(cx);cx.append(alvo,b);b.setAttribute("aria-controls",alvo.id);
+  const campo=()=>document.getElementById("filtro")||document.querySelector(".bq #q");let aberta=false,antes=0;
+  const ve=()=>{const n=alvo.querySelectorAll("[aria-pressed=true]").length;if(!n||n>antes)aberta=!n;antes=n;
+    const r=!!n&&!aberta;document.body.classList.toggle("escolheu",r);b.hidden=!n;b.textContent=r?somar:"Recolher a lista";b.setAttribute("aria-expanded",String(!r))};
+  /* a escolha feita com um clique limpa a busca e deixa o começo do trabalho à vista */
+  alvo.addEventListener("click",e=>{if(!e.target.closest("[aria-pressed]"))return;setTimeout(()=>{const c=campo();if(document.body.classList.contains("escolheu")){if(c?.value){c.value="";c.dispatchEvent(new Event("input",{bubbles:true}))}
+    if(cx.getBoundingClientRect().top<0)cx.scrollIntoView({block:"start"})}})});
+  b.addEventListener("click",()=>{aberta=!aberta;ve();if(aberta&&matchMedia("(pointer:fine)").matches)campo()?.focus()});
+  new MutationObserver(ve).observe(alvo,{childList:true,subtree:true,attributes:true,attributeFilter:["aria-pressed"]});ve();
+}}
 /* Campo que filtra as opções de ação em Documentos, Orientações e Atendimento. Posto dentro de cada ferramenta pelos dois montar.py.
    Usa a busca da página principal (sinônimos e uma letra errada); fora do site, procura o trecho digitado. */
 {const alvo=document.getElementById("acs")||document.getElementById("acts");
@@ -623,7 +638,7 @@ if(alvo){
   const serve=(q,t)=>{try{if(parent!==window&&parent.COMBINA)return parent.COMBINA(q,t)}catch(x){}return sem(q).split(/\s+/).filter(Boolean).every(p=>sem(t).includes(p))};
   const cx=document.createElement("div");cx.id="filtrob";cx.setAttribute("role","search");
   cx.innerHTML='<input id="filtro" type="search" autocomplete="off" aria-label="Procurar a ação" placeholder="Procurar a ação: pensão, visita, DNA"><p class="mut" id="filtron" role="status" hidden></p>';
-  alvo.before(cx);const i=cx.firstChild,n=cx.lastChild;
+  (document.getElementById("escolha")||alvo).before(cx);const i=cx.firstChild,n=cx.lastChild;
   const filtra=()=>{const q=i.value.trim(),l=[...alvo.querySelectorAll("button")];let v=0;
     for(const b of l){const s=!q||b.getAttribute("aria-pressed")=="true"||serve(q,b.textContent);b.style.display=s?"":"none";if(s)v++}
     for(const g of alvo.querySelectorAll(".gr"))g.style.display=[...g.querySelectorAll("button")].some(b=>!b.style.display)?"":"none";

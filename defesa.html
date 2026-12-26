@@ -1253,7 +1253,7 @@ function lpPeca(t){const P=S.pe||{},v=k=>limpo(P[k]),n=v("nome").toUpperCase(),o
  const id=(re,x)=>{if(x)t=t.split("\n").map(l=>re.test(l)?l.replace("(ID [NÚMERO])",()=>`(ID ${x})`):l).join("\n")};id(/^A parte autora requer /,v("idini"));id(/^Nos termos do art\. 186 do CPC e do art\. 128/,v("idcit"));id(/^Os alimentos provisórios foram fixados/,v("idprov"));return t}
 const lpBase=t=>{const m=t.match(/(\d{1,3}(?:[.,]\d+)?)\s*%([^.;]{0,90}?)(sal[áa]rios?[- ]m[íi]nimo|rendimentos|vencimentos|remunera[çc][ãa]o)/i);return m?m[1]+"% "+(/m[íi]nimo/i.test(m[3])?"do salário mínimo":/remun/i.test(m[3])?"da remuneração":"dos "+m[3].toLowerCase()):""};
 const lpTem=k=>qs().some(q=>q.id==k);
-const lpc=LeitorProcesso.criar($("lp"),{titulo:"Cópia do processo (opcional)",texto:"Sem o PDF, siga e preencha à mão. Se tiver, anexe a cópia integral baixada do PJe para levar os nomes, o número, os IDs e os fatos da inicial para a contestação.",
+const lpc=LeitorProcesso.criar($("lp"),{titulo:"Cópia do processo (opcional)",texto:"A cópia integral do PJe preenche nomes, número, IDs e os fatos da inicial. Sem ela, preencha à mão.",
  antes:"Escolha para preencher número, vara, nomes, ID da inicial e tipo de ação. Os campos do processo que já tiver preenchido serão trocados.",depois:"Dados levados para o formulário. Confira cada um abaixo antes de baixar a peça.",toast:x=>toast(x),
  pessoa(x){undo=JSON.parse(JSON.stringify(S));S.pe={...S.pe,proc:x.proc,vara:x.vara,nome:x.nome,outra:x.outra,rep:x.rep,idini:x.R.inicial?.id||"",idcit:"",idprov:""};S.a=[...new Set([...S.a,...x.acoes])];tudo();
   toast(x.polo=="a"?"Atenção: você escolheu a parte autora. Quem contesta costuma ser a parte ré.":"Dados do processo preenchidos",1)},

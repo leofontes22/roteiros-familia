@@ -977,7 +977,7 @@ const muda=e=>{const t=e.target,k=t.dataset.k;if(ehCpf(k))digCpf(t,e.inputType);
 document.addEventListener("input",muda);document.addEventListener("change",e=>{if(e.target.tagName=="SELECT"||ehDin(e.target))muda(e)});
 /*LP>*//* ---------- cópia do processo ---------- */
 const lpGrupo=["pros","end","nloc","cien","desi"];
-const lpc=LeitorProcesso.criar($("lp"),{titulo:"Cópia do processo (opcional)",texto:"Sem o PDF, siga e preencha à mão. Se tiver, anexe a cópia integral baixada do PJe para preencher número, vara, nomes e IDs, e para ver o que o juiz mandou responder.",
+const lpc=LeitorProcesso.criar($("lp"),{titulo:"Cópia do processo (opcional)",texto:"A cópia integral do PJe preenche número, vara, nomes e IDs e mostra o que o juiz mandou responder. Sem ela, preencha à mão.",
  antes:"Escolha para preencher número, vara, nomes e posição no processo. Os campos do processo que já tiver preenchido serão trocados.",depois:"Dados levados para o formulário. Confira cada um antes de baixar a peça.",toast:x=>toast(x),
  pessoa(x){undo=JSON.parse(JSON.stringify(S));const troca=x.nome!=S.f.nome;Object.assign(S.f,{proc:x.proc,vara:x.vara,nome:x.nome,onome:x.outra,papel:x.polo=="a"?x.exec?"exe":"aut":x.exec?"dev":"reu",rep:x.polo=="a"?x.rep:""});
   if(troca){S.f.sx="";S.f.osx="";S.f.idint=""}form();toast("Dados do processo preenchidos",1)},
@@ -1013,4 +1013,37 @@ if(NOCASO){document.documentElement.classList.add("nocaso");$("envia").hidden=fa
 addEventListener("message",e=>{if(parent===window||e.source!==parent)return;if(NOCASO&&e.data?.portal=="caso")return trazCaso(e.data.valor);if(e.data?.portal=="debito")traz(e.data.valor);if(e.data?.portal=="recebe")trazDefesa(e.data.valor)});
 const hot=window.portal?.hot;hot?.snapshot?.(()=>S);if(hot?.ready)hot.ready(start);else start(hot?.data);
 }
+</script><script>
+/* Escolheu, a lista de opções se recolhe: ficam à vista só as escolhidas e um botão para somar ou trocar. Assim o trabalho começa no alto,
+   sem rolar a tela. Vale em Documentos, Orientações, Atendimento, Andamento (#lista) e Manifestações (#ass). */
+{const alvo=document.getElementById("acs")||document.getElementById("acts")||document.getElementById("ass")||document.querySelector("#lista[role=group]");
+if(alvo){
+  const NOME={acts:"assunto",ass:"assunto",lista:"andamento"}[alvo.id],somar=NOME?`Somar ou trocar o ${NOME}`:"Somar ou trocar a ação";
+  const cx=document.createElement("div"),b=document.createElement("button");cx.id="escolha";b.type="button";b.id="somar";alvo.before(cx);cx.append(alvo,b);b.setAttribute("aria-controls",alvo.id);
+  const campo=()=>document.getElementById("filtro")||document.querySelector(".bq #q");let aberta=false,antes=0;
+  const ve=()=>{const n=alvo.querySelectorAll("[aria-pressed=true]").length;if(!n||n>antes)aberta=!n;antes=n;
+    const r=!!n&&!aberta;document.body.classList.toggle("escolheu",r);b.hidden=!n;b.textContent=r?somar:"Recolher a lista";b.setAttribute("aria-expanded",String(!r))};
+  /* a escolha feita com um clique limpa a busca e deixa o começo do trabalho à vista */
+  alvo.addEventListener("click",e=>{if(!e.target.closest("[aria-pressed]"))return;setTimeout(()=>{const c=campo();if(document.body.classList.contains("escolheu")){if(c?.value){c.value="";c.dispatchEvent(new Event("input",{bubbles:true}))}
+    if(cx.getBoundingClientRect().top<0)cx.scrollIntoView({block:"start"})}})});
+  b.addEventListener("click",()=>{aberta=!aberta;ve();if(aberta&&matchMedia("(pointer:fine)").matches)campo()?.focus()});
+  new MutationObserver(ve).observe(alvo,{childList:true,subtree:true,attributes:true,attributeFilter:["aria-pressed"]});ve();
+}}
+/* Campo que filtra as opções de ação em Documentos, Orientações e Atendimento. Posto dentro de cada ferramenta pelos dois montar.py.
+   Usa a busca da página principal (sinônimos e uma letra errada); fora do site, procura o trecho digitado. */
+{const alvo=document.getElementById("acs")||document.getElementById("acts");
+if(alvo){
+  const sem=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+  const serve=(q,t)=>{try{if(parent!==window&&parent.COMBINA)return parent.COMBINA(q,t)}catch(x){}return sem(q).split(/\s+/).filter(Boolean).every(p=>sem(t).includes(p))};
+  const cx=document.createElement("div");cx.id="filtrob";cx.setAttribute("role","search");
+  cx.innerHTML='<input id="filtro" type="search" autocomplete="off" aria-label="Procurar a ação" placeholder="Procurar a ação: pensão, visita, DNA"><p class="mut" id="filtron" role="status" hidden></p>';
+  (document.getElementById("escolha")||alvo).before(cx);const i=cx.firstChild,n=cx.lastChild;
+  const filtra=()=>{const q=i.value.trim(),l=[...alvo.querySelectorAll("button")];let v=0;
+    for(const b of l){const s=!q||b.getAttribute("aria-pressed")=="true"||serve(q,b.textContent);b.style.display=s?"":"none";if(s)v++}
+    for(const g of alvo.querySelectorAll(".gr"))g.style.display=[...g.querySelectorAll("button")].some(b=>!b.style.display)?"":"none";
+    n.hidden=!q||v>0;if(!n.hidden)n.textContent="Nenhuma ação com essa palavra. Tente outra ou apague a busca."};
+  i.addEventListener("input",filtra);
+  i.addEventListener("keydown",e=>{if(e.key=="Escape"){i.value="";filtra()}if(e.key=="Enter"&&i.value.trim()){const b=[...alvo.querySelectorAll("button")].find(b=>!b.style.display&&b.getAttribute("aria-pressed")!="true");if(b){e.preventDefault();b.click();i.value="";filtra()}}});
+  new MutationObserver(filtra).observe(alvo,{childList:true});
+}}
 </script></body></html>
